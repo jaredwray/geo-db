@@ -1,4 +1,8 @@
-import type { QualityMetric, QualitySegment } from "@geo-db/contracts";
+import type {
+	AccuracyStatus,
+	QualityMetric,
+	QualitySegment,
+} from "@geo-db/contracts";
 
 export interface Prediction {
 	found: boolean;
@@ -49,6 +53,7 @@ export interface QualityReport {
 	};
 	benchmarkVersion: string;
 	policyVersion: string;
+	accuracyStatus: AccuracyStatus;
 	verdict: Status;
 	selection: {
 		supplied: number;

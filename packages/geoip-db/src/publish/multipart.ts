@@ -14,6 +14,12 @@ import { assertEqual } from "./bundle.js";
 import { encode, type RecordStore } from "./records.js";
 
 const partBytes = 10 * 1024 * 1024;
+/** The object key has two long hashes. A browser saves the file with this name. */
+const downloadNames = {
+	cityMmdb: ["geo-db-city", "mmdb"],
+	asnMmdb: ["geo-db-asn", "mmdb"],
+	sqliteGzip: ["geo-db", "sqlite.gz"],
+} as const;
 const inputSchema = z.strictObject({
 	releaseId: identifier,
 	name: z.enum(["cityMmdb", "asnMmdb", "sqliteGzip"]),
@@ -37,7 +43,7 @@ export class R2MultipartUploader implements ReleaseUploader {
 	async upload(input: UploadInput) {
 		const { releaseId, name, file } = inputSchema.parse(input);
 		const attemptId = randomUUID();
-		const suffix = name === "sqliteGzip" ? "sqlite.gz" : "mmdb";
+		const [label, suffix] = downloadNames[name];
 		const objectKey = `releases/${releaseId}/${name}.${file.sha256}.${attemptId}.${suffix}`;
 		const prefix = `runs/${releaseId}/uploads/${attemptId}`;
 		const params = { Bucket: this.bucket, Key: objectKey };
@@ -60,6 +66,7 @@ export class R2MultipartUploader implements ReleaseUploader {
 					name === "sqliteGzip"
 						? "application/gzip"
 						: "application/octet-stream",
+				ContentDisposition: `attachment; filename="${label}-${releaseId}.${suffix}"`,
 				CacheControl: "public, max-age=31536000, immutable",
 			}),
 		);

@@ -47,6 +47,26 @@ it.each(["latest", "pinned", "fallback"] as const)(
 			expect(html).toContain(artifact.sha256);
 	},
 );
+it.each([
+	["measured", false],
+	["not-measured", true],
+] as const)(
+	"states next to the downloads if the accuracy is %s",
+	async (accuracyStatus, labelled) => {
+		const selection = await selectReleases(
+			data.config,
+			data.current.store,
+			data.directory,
+			checkedAt,
+			async () => pointer(data.current),
+		);
+		if (selection.current)
+			selection.current.report.accuracyStatus = accuracyStatus;
+		expect(
+			renderHome(data.config, selection).includes("Accuracy not measured."),
+		).toBe(labelled);
+	},
+);
 it("credits and links each data source and its license before a release exists", () => {
 	const html = renderHome(empty, {
 		state: "empty",

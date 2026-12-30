@@ -30,6 +30,9 @@ export const qualityMetricSchema = z.enum([
 	"within100km",
 ]);
 export type QualityMetric = z.infer<typeof qualityMetricSchema>;
+/** States if a benchmark measured the accuracy of a release. */
+export const accuracyStatusSchema = z.enum(["measured", "not-measured"]);
+export type AccuracyStatus = z.infer<typeof accuracyStatusSchema>;
 const asn = count.positive().max(4294967295);
 const review = z
 	.strictObject({
@@ -125,6 +128,7 @@ export const qualityPolicySchema = z
 		version: identifier,
 		review,
 		calibrationSha256: sha256.nullable(),
+		accuracyStatus: accuracyStatusSchema,
 		holdoutAfter: timestamp,
 		maxObservationAgeDays: count.positive().max(3650),
 		maxUncertaintyKm: z.number().nonnegative().max(20040),
@@ -165,14 +169,21 @@ export const qualityPolicySchema = z
 	)
 	.refine(
 		(value) =>
+			value.accuracyStatus === "measured" ||
+			value.segments.every((row) => Object.keys(row.minimumRates).length === 0),
+		"A policy without an accuracy measurement cannot have accuracy floors",
+	)
+	.refine(
+		(value) =>
 			value.review.state !== "approved" ||
+			value.accuracyStatus === "not-measured" ||
 			(value.calibrationSha256 !== null &&
 				value.segments.every(
 					(row) =>
 						row.minimumRates.lookup !== undefined &&
 						row.minimumRates.country !== undefined,
 				)),
-		"Approved policies require calibration evidence and lookup/country floors for every required segment",
+		"Approved policies that measure accuracy require calibration evidence and lookup/country floors for every required segment",
 	)
 	.refine(
 		(value) =>

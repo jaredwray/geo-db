@@ -10,8 +10,8 @@ Review date: December 29, 2026. Commit: `28c3928`.
 
 ## Summary
 
-The pipeline code is complete, but it never ran against live R2 storage. No release exists.
-`https://dev.geo-db.org` is online since December 29, 2026. `https://geo-db.org` is not online.
+The pipeline made one full private build with the live R2 storage on December 30, 2026. No data release exists.
+`https://dev.geo-db.org` is online since December 29, 2026. `https://geo-db.org` is online since December 30, 2026.
 
 | Question | Answer |
 | --- | --- |
@@ -19,7 +19,7 @@ The pipeline code is complete, but it never ran against live R2 storage. No rele
 | How do the source files get to R2? | The build downloads four fixed URLs and saves the files to the `geo-db` bucket. The code exists. |
 | Does an agent do that work through MCP? | No. A Grok agent monitors and diagnoses. It does not move files and does not publish. |
 | Where do downloads go? | To one bucket, `geo-db`. `https://download.geo-db.org/` serves only the releases from it. |
-| How does the site launch? | Cloudflare Workers. `main` goes to `dev.geo-db.org`. A GitHub release goes to `geo-db.org`. The first target works. |
+| How does the site launch? | Cloudflare Workers. `main` goes to `dev.geo-db.org`. A GitHub release goes to `geo-db.org`. The two targets work. |
 
 ## Current state
 
@@ -37,7 +37,7 @@ These facts come from the live services and the code on the review date.
 
 The September data comes from [the profile](./MMDB_PROFILE_2026-09-20.json) on 2 CPUs.
 The December data comes from a machine with 4 CPUs and 15 GB of memory.
-No measurement comes from a GitHub runner.
+The row "GitHub build" comes from a GitHub runner with 2 CPUs and 8 GB of memory.
 
 | Stage | Time | Peak memory | Peak scratch |
 | --- | --- | --- | --- |
@@ -45,6 +45,7 @@ No measurement comes from a GitHub runner.
 | SQLite, December 29 | 5 min 38 s | 1.3 GiB | 5.1 GiB |
 | All build stages, September | 74 minutes | 2.84 GiB | 5.18 GiB |
 | Full private build, December 30 | 49 minutes | 2.86 GiB | 6.75 GiB |
+| GitHub build, December 30 | 60 minutes | 2.96 GiB | 6.75 GiB |
 
 The December database has 7,524,254 location ranges and 584,893 ASN ranges.
 The full private build used the weekly settings and a local folder in place of R2. It saved the three files.
@@ -280,7 +281,10 @@ This review compared the December 29 database with the public locations of conne
 | B. Make a benchmark from RIPE Atlas anchors | It needs an importer and an approved policy. The current contracts already accept this data. |
 | C. Collect observations from users | The best evidence for home networks. It needs a retention policy and much more time. |
 
-**Recommendation: do B. Use A only if RIPE NCC refuses.**
+The owner selected option A for the first release on December 30, 2026. The policy field `accuracyStatus` controls the label.
+Option B stays the goal. Do it when RIPE NCC answers.
+
+**The recommendation before this decision: do B. Use A only if RIPE NCC refuses.**
 
 - The RIPE Atlas terms require permission for commercial use. Ask RIPE NCC in writing before publication.
 - Set `requireBaseline` to `false` for the first release. No previous release exists.
@@ -356,9 +360,9 @@ Exit: a merge to `main` changes `https://dev.geo-db.org`.
 - [x] **[code]** Remove the Google Cloud path in `infrastructure/geo-db` and the `cloud-run` executor.
 - [x] **[code]** Put the settings in `packages/geoip-db/config/weekly-build.json`. They use one bucket, 6,144 MiB of memory, and 13 GiB of scratch.
 - [x] **[code]** Set `weeklySlot` in `monitor.ts` to Tuesday at 14:17 UTC.
-- [ ] **[owner]** Make one R2 key that can read and write only the `geo-db` bucket.
+- [x] **[owner]** Make one R2 key that can read and write only the `geo-db` bucket.
 - [x] **[owner]** Set `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` on the `production` environment.
-- [ ] Run the build in `build` mode. Record the time, the memory, the disk, and the file sizes in the progress log.
+- [x] Run the build in `build` mode. Record the time, the memory, the disk, and the file sizes in the progress log.
 
 The first run ends with a warning because the draft policy and the empty benchmark have no approval. The stored files are the goal.
 
@@ -366,11 +370,14 @@ Exit: the bucket has all three files and the reports of one full build.
 
 ### Phase 3. Publish the first releases
 
-- [ ] **[owner]** Connect `download.geo-db.org` to the `geo-db` bucket. Add the cache rule in D3.
-- [ ] **[code]** Set a short download name for each release file. The key contains the hash.
+- [x] **[owner]** Connect `download.geo-db.org` to the `geo-db` bucket.
+- [ ] **[owner]** Add the cache rule in D3.
+- [x] **[code]** Permit a first release with the label "accuracy not measured" (D6 option A).
+- [x] **[code]** Set a short download name for each release file. The key contains the hash.
 - [ ] **[code]** Add the anchor importer for D6 option B.
-- [ ] **[owner]** Examine and approve the benchmark and the policy. Use the Phase 2 measurements for the limits.
-- [ ] **[owner]** Make sure that Cloudflare does not send a challenge or a redirect on `download.geo-db.org`. The publisher downloads each file through this domain.
+- [x] **[code]** Set the limits in the policy from the Phase 2 measurements. Set `publicationEnabled` to `true` in `weekly-build.json`.
+- [ ] **[owner]** Examine and approve the policy.
+- [x] **[owner]** Make sure that Cloudflare does not send a challenge or a redirect on `download.geo-db.org`. The publisher downloads each file through this domain.
 - [ ] Run one manual `publish`. Download each file and check the hashes.
 - [ ] **[code]** Set the development site configuration to `https://download.geo-db.org/`.
 - [ ] Publish a second release. It tests the baseline comparison and the disk use.
@@ -384,7 +391,7 @@ Exit: `dev.geo-db.org` shows two releases, and the rollback has a recorded resul
 - [ ] **[owner]** Publish a GitHub release. Check `https://geo-db.org` and each download.
 - [ ] **[code]** Start `deploy-geodb` from `geo-db-weekly-build` after each data publication.
 - [ ] **[code]** Set `publishedSite` in the two configurations.
-- [ ] **[code]** Add the Tuesday schedule to `geo-db-weekly-build`. Set `publicationEnabled` to `true` in `weekly-build.json`. Then the scheduled runs publish.
+- [ ] **[code]** Add the Tuesday schedule to `geo-db-weekly-build`. Then the scheduled runs publish.
 - [ ] **[code]** Send an alert when `geo-db-weekly-build` fails.
 
 Exit: two consecutive weekly releases publish and appear on the site with no manual step.
@@ -462,3 +469,6 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-30 | Decreased the peak disk use of the SQLite stage from 8.4 GiB to 4.7 GiB. |
 | 2026-12-30 | The `tests` workflow now sends the coverage to Codecov. It also runs for each push to `main`. |
 | 2026-12-30 | Prepared the first release, `v0.1.0`. The GitHub release starts the first deployment of `https://geo-db.org`. |
+| 2026-12-30 | The first full build on a GitHub runner passed, release `2026-12-30.52838827526.1`. It used 60 minutes, 3,027 MiB of memory, and 6,912 MiB of scratch. The files are 138 MB (City), 14 MB (ASN), and 153 MB (SQLite). |
+| 2026-12-30 | The first deployment of `https://geo-db.org` passed. It has no downloads. |
+| 2026-12-30 | The owner selected D6 option A for the first release. The policy, the reports, and the site can now show "Accuracy not measured". |

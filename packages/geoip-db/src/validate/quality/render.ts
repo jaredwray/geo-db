@@ -7,6 +7,9 @@ export const escapeHtml = (value: string) =>
 		.replaceAll(">", "&gt;")
 		.replaceAll('"', "&quot;")
 		.replaceAll("'", "&#39;");
+/** Each public page shows this text for a release without an accuracy measurement. */
+export const accuracyNotMeasured =
+	"We did not measure how often the locations in this release are correct. The release passed the source, format, and integrity checks. These checks do not show that a location is correct.";
 const percent = (value: number | null) =>
 	value === null ? "—" : `${(value * 100).toFixed(2)}%`;
 function metric(value: Metric): string {
@@ -46,13 +49,8 @@ export function renderQualityContent(report: PublicQualityResult): string {
 					`<tr><th scope="row">${escapeHtml(check.id)}</th><td>${escapeHtml(check.status)}${check.required ? "" : " (optional)"}</td><td>${escapeHtml(check.reason)}</td></tr>`,
 			)
 			.join("");
-		const excluded = Object.entries(report.selection.excluded)
-			.map(([reason, total]) => `<li>${escapeHtml(reason)}: ${total}</li>`)
-			.join("");
-		const limits = report.methodology.limitations
-			.map((value) => `<li>${escapeHtml(value)}</li>`)
-			.join("");
-		content = `<p class="eyebrow">geo-db.org · Quality report</p><h1>Benchmark quality: ${escapeHtml(report.verdict)}</h1><p>Release <strong>${escapeHtml(report.releaseId)}</strong> · assessed ${escapeHtml(report.assessedAt)}</p><p>${report.selection.selected} of ${report.selection.supplied} observations selected. Benchmark ${escapeHtml(report.benchmarkVersion)} · policy ${escapeHtml(report.policyVersion)}.</p><p class="notice">This evaluates a canonical database against a reviewed benchmark. It is one part of release validation. A passing benchmark does not establish artifact integrity or authorize publication.</p><section><h2>Selection and limitations</h2><p>${escapeHtml(report.methodology.selection)}</p><ul>${limits}</ul><p>Results describe this sample. They do not establish population-wide accuracy. Small or underrepresented groups remain unvalidated. ASNs are the clustering unit; correlated observations and selection bias can remain across ASNs.</p><p>${escapeHtml(report.methodology.confidence)} (${report.methodology.replicates} replicates). ${escapeHtml(report.methodology.distance)}. Missing predictions remain in eligible denominators; distance percentiles use only paired coordinates.</p><h3>Excluded observations</h3>${excluded ? `<ul>${excluded}</ul>` : "<p>None.</p>"}</section><section><h2>Checks</h2><table><thead><tr><th>Check</th><th>Result</th><th>Requirement</th></tr></thead><tbody>${checks}</tbody></table></section>${segments}<section><h2>Frozen input digests</h2><dl>${Object.entries(
+		const checksTable = `<section><h2>Checks</h2><table><thead><tr><th>Check</th><th>Result</th><th>Requirement</th></tr></thead><tbody>${checks}</tbody></table></section>`;
+		const digests = `<section><h2>Frozen input digests</h2><dl>${Object.entries(
 			report.inputs,
 		)
 			.map(
@@ -60,6 +58,16 @@ export function renderQualityContent(report: PublicQualityResult): string {
 					`<dt>${escapeHtml(key)}</dt><dd>${value === null ? "No baseline" : escapeHtml(value)}</dd>`,
 			)
 			.join("")}</dl></section>`;
+		// A segment table without a sample can look like a result. Do not show one.
+		if (report.accuracyStatus === "not-measured")
+			return `<h1>Accuracy not measured</h1><p class="notice">${accuracyNotMeasured}</p>${checksTable}${digests}`;
+		const excluded = Object.entries(report.selection.excluded)
+			.map(([reason, total]) => `<li>${escapeHtml(reason)}: ${total}</li>`)
+			.join("");
+		const limits = report.methodology.limitations
+			.map((value) => `<li>${escapeHtml(value)}</li>`)
+			.join("");
+		content = `<p class="eyebrow">geo-db.org · Quality report</p><h1>Benchmark quality: ${escapeHtml(report.verdict)}</h1><p>Release <strong>${escapeHtml(report.releaseId)}</strong> · assessed ${escapeHtml(report.assessedAt)}</p><p>${report.selection.selected} of ${report.selection.supplied} observations selected. Benchmark ${escapeHtml(report.benchmarkVersion)} · policy ${escapeHtml(report.policyVersion)}.</p><p class="notice">This evaluates a canonical database against a reviewed benchmark. It is one part of release validation. A passing benchmark does not establish artifact integrity or authorize publication.</p><section><h2>Selection and limitations</h2><p>${escapeHtml(report.methodology.selection)}</p><ul>${limits}</ul><p>Results describe this sample. They do not establish population-wide accuracy. Small or underrepresented groups remain unvalidated. ASNs are the clustering unit; correlated observations and selection bias can remain across ASNs.</p><p>${escapeHtml(report.methodology.confidence)} (${report.methodology.replicates} replicates). ${escapeHtml(report.methodology.distance)}. Missing predictions remain in eligible denominators; distance percentiles use only paired coordinates.</p><h3>Excluded observations</h3>${excluded ? `<ul>${excluded}</ul>` : "<p>None.</p>"}</section>${checksTable}${segments}${digests}`;
 	}
 	return content;
 }

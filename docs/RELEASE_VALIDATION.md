@@ -28,13 +28,32 @@ The command snapshots the actual Go verifier executable and checks its version/m
 ## Required checks
 
 - **Sources:** exactly the implemented DB-IP, GeoNames places, and two IPtoASN definitions, formats, public permissions, notices, and URLs; complete matching compressed bytes; no future checks or modification times; recent upstream checks; bounded intake and ASN check skew. Normal builds require retrieval under the current request. Replays retain the original release/archive identity and timestamps and can fail current freshness requirements.
-- **DB-IP edition:** the current UTC month, or the immediately previous month only when explicitly enabled inside the policy's month-boundary grace. The checked-in draft proposes 24-hour checks/intake/skew and a 72-hour grace, with previous-edition reuse disabled. These are review inputs, not approved operating targets.
+- **DB-IP edition:** the current UTC month, or the immediately previous month only when explicitly enabled inside the policy's month-boundary grace. The checked-in policy proposes 24-hour checks/intake/skew and a 72-hour grace, with previous-edition reuse disabled. These are review inputs, not approved operating targets.
 - **Canonical SQLite:** exact schema/metadata allowlists; no extra tables, columns, views or triggers; no free-list pages, WAL mode or trailing bytes; integrity checks; a streaming scan of every row for range widths/order/nonoverlap, supported country/territory codes, matching English country names, coordinates, cleared provenance, forbidden postal/timezone values, and global-address scope. Real zero coordinates remain populated. Both families must have location and ASN coverage. Stored counts and source identities must match independently calculated values.
 - **Exports:** complete decoded interval/value parity against SQLite with both existing MMDB readers, original range-boundary/gap/seeded-interior probes, and frozen metadata. Gzip must round-trip to the candidate's exact size/hash and match canonical recompression; extra gzip headers or members cannot hide additional payloads. The verifier checks these files directly and does not accept `export.json` as proof of success.
 - **Independent quality:** E1 evaluates candidate and baseline on the identical selected observations using the nested reviewed policy. Missing predictions stay in denominators. The nested policy's canonical JSON digest is reported inside the detailed benchmark result; the version-2 release report binds the entire outer policy's exact file digest.
 - **Release changes:** row/address coverage loss, unknown-field increases by both row and address count, coalesced range churn, artifact growth, build duration, peak process RSS, and peak scratch. Limits use integer basis points. IPv6 counts are decimal strings and comparisons use integer arithmetic, including single-address changes above JavaScript's safe-integer range. Churn counts added/removed/changed/unchanged coalesced intervals; it is not an estimate of affected people or traffic.
 
-An approved release policy requires an approved benchmark policy, calibration evidence, all release-change limits, and absolute resource budgets. The checked-in [draft](../packages/geoip-db/config/release-validation-policy-v1.draft.json) has no approved thresholds or budgets and cannot pass. Unsupported or unreviewed evidence cannot become passing merely because the files open successfully.
+An approved release policy requires an approved benchmark policy, calibration evidence, all release-change limits, and absolute resource budgets. The checked-in [policy](../packages/geoip-db/config/release-validation-policy-v1.json) has limits from the [calibration file](../packages/geoip-db/config/release-calibration-v1.json). `calibrationSha256` is the hash of that file. The policy cannot pass until the owner approves it. It uses `accuracyStatus: "not-measured"`; see the [benchmark guide](./QUALITY_BENCHMARK.md). Unsupported or unreviewed evidence cannot become passing merely because the files open successfully.
+
+### Limits of the checked-in policy
+
+The largest measured change is between the DB-IP editions of November and December 2026, or between the ASN files of September and December 2026.
+
+| Limit | Largest measured value | Limit value |
+| --- | --- | --- |
+| Row decrease | 6.1% (IPv6 locations) | 15% |
+| Address decrease | 1.2% (IPv6 ASN) | 10% |
+| Increase of unknown fields | 0.8 percentage points | 5 percentage points |
+| Range churn | 56.6% (IPv6 locations) | 75% |
+| Growth of a file | Not measured | 15% |
+| Growth of the build time | Not measured | 100% |
+| Growth of memory and scratch | Not measured | 50% |
+| Build time, without validation | 37 minutes | 2 hours |
+| Peak memory | 2.96 GiB | 4 GiB |
+| Peak scratch | 6.75 GiB | 9 GiB |
+
+The change limits apply when a previous release exists. The first release uses only the last three limits.
 
 ## Previous release and measurements
 

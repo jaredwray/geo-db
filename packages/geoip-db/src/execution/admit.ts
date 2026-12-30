@@ -116,6 +116,7 @@ export async function admitExecution(
 		);
 		return ticketFor(frozen, existing.text);
 	}
+	let measured = true;
 	const retain = async (name: "policy" | "benchmark") => {
 		const pin = settings[name];
 		const path = join(directory, `${name}.json`);
@@ -126,6 +127,7 @@ export async function admitExecution(
 			);
 			if (invocation.mode === "publish" && policy.review.state !== "approved")
 				throw new Error("Publication requires a reviewed release policy");
+			measured = policy.quality.accuracyStatus === "measured";
 		} else {
 			const benchmark = benchmarkSchema.parse(
 				JSON.parse(readFileSync(path, "utf8")),
@@ -133,10 +135,10 @@ export async function admitExecution(
 			if (
 				invocation.mode === "publish" &&
 				(benchmark.kind !== "independent" ||
-					benchmark.observations.length === 0)
+					benchmark.observations.length > 0 !== measured)
 			)
 				throw new Error(
-					"Publication requires independent benchmark observations",
+					"Publication requires independent benchmark observations, or none if the policy does not measure accuracy",
 				);
 		}
 		const objectKey = `runs/${releaseId}/inputs/${name}.${pin.sha256}.${randomUUID()}.json`;

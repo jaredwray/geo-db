@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { identifier, sha256, text, timestamp } from "./common";
+import { accuracyStatusSchema } from "./quality";
 import {
 	artifactSchema,
 	sourceSnapshotSchema,
-	verificationReportSchema,
+	verificationEvidenceSchema,
 } from "./release";
 
 /** R2 ETags are opaque conditional-write tokens, never Google object generations. */
@@ -95,8 +96,9 @@ export const releaseArtifactDigestsSchema = z.strictObject({
 /** Keep v1's denominator/verdict checks, adding the identities of the bytes checked. */
 export const releaseReportSchema = z
 	.strictObject({
-		...verificationReportSchema.shape,
+		...verificationEvidenceSchema.shape,
 		schemaVersion: z.literal("2"),
+		accuracyStatus: accuracyStatusSchema,
 		requestSha256: sha256,
 		sourceSetSha256: sha256,
 		candidateSha256: sha256,
@@ -105,7 +107,7 @@ export const releaseReportSchema = z
 	})
 	.refine(
 		(report) =>
-			verificationReportSchema.safeParse({
+			verificationEvidenceSchema.safeParse({
 				schemaVersion: "1",
 				releaseId: report.releaseId,
 				createdAt: report.createdAt,
@@ -117,6 +119,13 @@ export const releaseReportSchema = z
 				checks: report.checks,
 			}).success,
 		"Report counters and verdict must satisfy the verification contract",
+	)
+	.refine(
+		(report) =>
+			report.accuracyStatus === "measured"
+				? report.verdict !== "pass" || report.coverage.eligible > 0
+				: report.coverage.eligible === 0,
+		"Only a passing report without an accuracy measurement can have no sample",
 	);
 export type ReleaseReport = z.infer<typeof releaseReportSchema>;
 

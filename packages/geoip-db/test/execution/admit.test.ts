@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { admitExecution } from "../../src/execution/admit.js";
 import {
@@ -20,6 +20,8 @@ import {
 	defaultReleaseSources,
 	sourceArchiveSchema,
 } from "../../src/sources/archive.js";
+import { unmeasured } from "../validate/quality/fixtures.js";
+import { policy } from "../validate/release/fixtures.js";
 import { fixture } from "./fixture.js";
 
 let root: string, env: ReturnType<typeof fixture>;
@@ -71,7 +73,7 @@ it.each(["settings", "runtime"])(
 		await expect(admit()).rejects.toThrow("duplicate");
 	},
 );
-it.each(["disabled", "policy", "synthetic", "empty", "pin"])(
+it.each(["disabled", "policy", "synthetic", "empty", "unmeasured", "pin"])(
 	"rejects unsafe %s admission",
 	async (reason) => {
 		if (reason === "disabled") env.settings.publicationEnabled = false;
@@ -83,6 +85,11 @@ it.each(["disabled", "policy", "synthetic", "empty", "pin"])(
 			policy.calibrationSha256 = null;
 			env.settings.policy = env.retain("config/policy-2.json", policy);
 		}
+		if (reason === "unmeasured")
+			env.settings.policy = env.retain("config/policy-2.json", {
+				...policy(),
+				quality: unmeasured().policy,
+			});
 		if (reason === "synthetic" || reason === "empty") {
 			const data = JSON.parse(
 				env.control.objects.get(env.settings.benchmark.key)?.bytes.toString(),
@@ -135,6 +142,27 @@ it("admits the committed weekly settings with an empty bucket", async () => {
 	env.settings = settingsSchema.parse(committed);
 	env.control.objects.clear();
 	await expect(admit()).rejects.toThrow("committed");
+});
+it("publishes with the committed settings after the owner approves the policy", async () => {
+	const directory = resolve(import.meta.dirname, "../../config");
+	const read = (name: string) =>
+		JSON.parse(readFileSync(join(directory, name), "utf8"));
+	const committed = read("weekly-build.json");
+	committed.storage.endpoint = env.settings.storage.endpoint;
+	const approved = read(basename(committed.policy.key));
+	approved.review = approved.quality.review = {
+		state: "approved",
+		reviewerId: "synthetic-reviewer",
+		reviewedAt: "2026-09-03T00:00:00Z",
+	};
+	committed.policy = env.retain("config/approved-policy.json", approved);
+	env.settings = settingsSchema.parse(committed);
+	expect((await readExecution(env.control, await admit())).request.mode).toBe(
+		"publish",
+	);
+	expect(approved.calibrationSha256).toBe(
+		hash(readFileSync(join(directory, "release-calibration-v1.json"))),
+	);
 });
 it("captures the direct API baseline rather than public cached discovery", async () => {
 	const id = "2026-09-19.123456789.1";

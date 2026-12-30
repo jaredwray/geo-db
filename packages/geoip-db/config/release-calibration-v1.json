@@ -1,0 +1,300 @@
+{
+  "schemaVersion": "1",
+  "kind": "release-limit-calibration",
+  "measuredOn": "2026-12-30",
+  "build": {
+    "description": "The first full build on a GitHub runner. The stage times come from the job log. durationMs is the sum of the stages from inputs to export.",
+    "releaseId": "2026-12-30.52838827526.1",
+    "durationMs": 2215000,
+    "peakRssMiB": 3027,
+    "peakScratchMiB": 6912,
+    "artifactBytes": {
+      "cityMmdb": 137513491,
+      "asnMmdb": 14095795,
+      "sqliteGzip": 153472430
+    }
+  },
+  "editions": {
+    "description": "Two SQLite databases from the DB-IP editions of November and December 2026. The GeoNames and IPtoASN files are the same in the two databases, thus the ASN tables show no change.",
+    "sources": {
+      "dbip-2026-12": "2abbd3e236894e0ac2e4c618da9a9eb107409a9a672dc6cdb23537bb08882584",
+      "dbip-2026-11": "f796ba4f3e999259080cc90fb695633bc22c524b1e72e804c96029a79dc1f637",
+      "geonames": "5020c968997c656e3cd7b0b16bd6e8125469c2136ddcd82ae56bd91b3bd572eb",
+      "iptoasn_v4": "54dd2d2a11bdd9847d988b9b5bdcff0c938da2db57a6bcef88c47dbf3c6eeb5b",
+      "iptoasn_v6": "b56314cd6bd088ab8312beff62f90a70a4de7b48cac62311b1a40e8503f22b22"
+    },
+    "previous": {
+      "locations4": {
+        "rows": 3598805,
+        "addresses": "3702258689",
+        "unknown": {
+          "country": {
+            "rows": 3,
+            "addresses": "257"
+          },
+          "countryCode": {
+            "rows": 3,
+            "addresses": "257"
+          },
+          "region": {
+            "rows": 20972,
+            "addresses": "20806103"
+          },
+          "city": {
+            "rows": 7,
+            "addresses": "1793"
+          },
+          "lat": {
+            "rows": 0,
+            "addresses": "0"
+          },
+          "lng": {
+            "rows": 0,
+            "addresses": "0"
+          },
+          "postalCode": {
+            "rows": 3598805,
+            "addresses": "3702258689"
+          },
+          "timezone": {
+            "rows": 3598805,
+            "addresses": "3702258689"
+          },
+          "geonameId": {
+            "rows": 763437,
+            "addresses": "1048078542"
+          }
+        }
+      },
+      "locations6": {
+        "rows": 4178990,
+        "addresses": "335956821168935449252570725369946046467",
+        "unknown": {
+          "country": {
+            "rows": 4,
+            "addresses": "42535295865116098970208723143787282432"
+          },
+          "countryCode": {
+            "rows": 4,
+            "addresses": "42535295865116098970208723143787282432"
+          },
+          "region": {
+            "rows": 13042,
+            "addresses": "42537962365498675737672509787220213914"
+          },
+          "city": {
+            "rows": 71,
+            "addresses": "42535295871454497042448223906771763200"
+          },
+          "lat": {
+            "rows": 0,
+            "addresses": "0"
+          },
+          "lng": {
+            "rows": 0,
+            "addresses": "0"
+          },
+          "postalCode": {
+            "rows": 4178990,
+            "addresses": "335956821168935449252570725369946046467"
+          },
+          "timezone": {
+            "rows": 4178990,
+            "addresses": "335956821168935449252570725369946046467"
+          },
+          "geonameId": {
+            "rows": 684460,
+            "addresses": "42789965949201796749412761960495519013"
+          }
+        }
+      },
+      "asns4": {
+        "rows": 462759,
+        "addresses": "3134581882",
+        "unknown": {
+          "organization": {
+            "rows": 0,
+            "addresses": "0"
+          },
+          "registrationCountryCode": {
+            "rows": 1207,
+            "addresses": "10460061"
+          }
+        }
+      },
+      "asns6": {
+        "rows": 122134,
+        "addresses": "13621492138491939092854449215897604",
+        "unknown": {
+          "organization": {
+            "rows": 0,
+            "addresses": "0"
+          },
+          "registrationCountryCode": {
+            "rows": 109,
+            "addresses": "181462830151127008952428607307776"
+          }
+        }
+      }
+    },
+    "current": {
+      "locations4": {
+        "rows": 3599294,
+        "addresses": "3702258689",
+        "unknown": {
+          "country": {
+            "rows": 3,
+            "addresses": "257"
+          },
+          "countryCode": {
+            "rows": 3,
+            "addresses": "257"
+          },
+          "region": {
+            "rows": 20933,
+            "addresses": "20819049"
+          },
+          "city": {
+            "rows": 6,
+            "addresses": "1537"
+          },
+          "lat": {
+            "rows": 0,
+            "addresses": "0"
+          },
+          "lng": {
+            "rows": 0,
+            "addresses": "0"
+          },
+          "postalCode": {
+            "rows": 3599294,
+            "addresses": "3702258689"
+          },
+          "timezone": {
+            "rows": 3599294,
+            "addresses": "3702258689"
+          },
+          "geonameId": {
+            "rows": 755645,
+            "addresses": "1040052613"
+          }
+        }
+      },
+      "locations6": {
+        "rows": 3924960,
+        "addresses": "335956821168935449252570725369946046467",
+        "unknown": {
+          "country": {
+            "rows": 4,
+            "addresses": "42535295865116098970208723143787282432"
+          },
+          "countryCode": {
+            "rows": 4,
+            "addresses": "42535295865116098970208723143787282432"
+          },
+          "region": {
+            "rows": 13345,
+            "addresses": "42537989146042030265877795699276382646"
+          },
+          "city": {
+            "rows": 70,
+            "addresses": "42535295869936086213012249663340806144"
+          },
+          "lat": {
+            "rows": 0,
+            "addresses": "0"
+          },
+          "lng": {
+            "rows": 0,
+            "addresses": "0"
+          },
+          "postalCode": {
+            "rows": 3924960,
+            "addresses": "335956821168935449252570725369946046467"
+          },
+          "timezone": {
+            "rows": 3924960,
+            "addresses": "335956821168935449252570725369946046467"
+          },
+          "geonameId": {
+            "rows": 675859,
+            "addresses": "42789754372497109021055937946904564699"
+          }
+        }
+      },
+      "asns4": {
+        "rows": 462759,
+        "addresses": "3134581882",
+        "unknown": {
+          "organization": {
+            "rows": 0,
+            "addresses": "0"
+          },
+          "registrationCountryCode": {
+            "rows": 1207,
+            "addresses": "10460061"
+          }
+        }
+      },
+      "asns6": {
+        "rows": 122134,
+        "addresses": "13621492138491939092854449215897604",
+        "unknown": {
+          "organization": {
+            "rows": 0,
+            "addresses": "0"
+          },
+          "registrationCountryCode": {
+            "rows": 109,
+            "addresses": "181462830151127008952428607307776"
+          }
+        }
+      }
+    },
+    "churn": {
+      "locations4": {
+        "added": 653269,
+        "removed": 652780,
+        "changed": 242151,
+        "unchanged": 2703874
+      },
+      "locations6": {
+        "added": 1316627,
+        "removed": 1570657,
+        "changed": 223469,
+        "unchanged": 2384864
+      },
+      "asns4": {
+        "added": 0,
+        "removed": 0,
+        "changed": 0,
+        "unchanged": 408868
+      },
+      "asns6": {
+        "added": 0,
+        "removed": 0,
+        "changed": 0,
+        "unchanged": 95670
+      }
+    },
+    "largest": {
+      "rowDecreaseBps": 608,
+      "addressDecreaseBps": 0,
+      "unknownIncreaseBps": 85,
+      "rangeChurnBps": 5661
+    }
+  },
+  "asnChange": {
+    "description": "The ASN tables from September 20 to December 30, 2026. The September values are in docs/RELEASE_VALIDATION_PROFILE_2026-09-20.json.",
+    "largest": {
+      "rowDecreaseBps": 15,
+      "addressDecreaseBps": 122,
+      "unknownIncreaseBps": 0
+    }
+  },
+  "limitations": [
+    "The measurements include one change of the DB-IP edition and one build on a GitHub runner.",
+    "No measurement gives the range churn of the ASN tables.",
+    "These limits find a large failure of a source. They do not measure accuracy."
+  ]
+}

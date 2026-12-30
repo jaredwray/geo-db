@@ -3,6 +3,7 @@
   "version": "synthetic-policy-v1",
   "review": { "state": "approved", "reviewerId": "fixture-reviewer", "reviewedAt": "2026-09-03T00:00:00Z" },
   "calibrationSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "accuracyStatus": "measured",
   "holdoutAfter": "2026-09-01T00:00:00Z",
   "maxObservationAgeDays": 30,
   "maxUncertaintyKm": 10,

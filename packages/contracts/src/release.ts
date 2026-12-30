@@ -45,7 +45,8 @@ const metricSchema = z
 		(metric) => metric.correct <= metric.eligible,
 		"Correct count exceeds eligible count",
 	);
-export const verificationReportSchema = z
+/** The rules that apply with and without an accuracy measurement. */
+export const verificationEvidenceSchema = z
 	.strictObject({
 		schemaVersion,
 		releaseId: identifier,
@@ -77,16 +78,16 @@ export const verificationReportSchema = z
 		return report.verdict === verdict;
 	}, "Verdict must match required check outcomes")
 	.refine(
-		(report) => report.verdict !== "pass" || report.coverage.eligible > 0,
-		"Passing reports require an eligible sample",
-	)
-	.refine(
 		(report) =>
 			Object.values(report.accuracy).every(
 				(metric) => metric.eligible <= report.coverage.eligible,
 			),
 		"Field eligibility exceeds the sample count",
 	);
+export const verificationReportSchema = verificationEvidenceSchema.refine(
+	(report) => report.verdict !== "pass" || report.coverage.eligible > 0,
+	"Passing reports require an eligible sample",
+);
 
 const baseManifest = {
 	schemaVersion,

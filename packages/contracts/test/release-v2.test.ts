@@ -178,6 +178,27 @@ describe("R2 release contracts", () => {
 		).toBe(true);
 	});
 
+	it.each([
+		["measured", 2, true],
+		["measured", 0, false],
+		["not-measured", 0, true],
+		["not-measured", 2, false],
+		[undefined, 2, false],
+	])(
+		"agrees the accuracy status %s with a sample of %i",
+		(accuracyStatus, eligible, success) => {
+			const metric = { eligible: 0, correct: 0 };
+			expect(
+				releaseReportSchema.safeParse({
+					...report,
+					accuracyStatus,
+					coverage: { eligible, found: eligible },
+					accuracy: { country: metric, region: metric, city: metric },
+				}).success,
+			).toBe(success);
+		},
+	);
+
 	it("binds passing evidence to the bytes of the complete release", () => {
 		expect(r2ReleaseBundleSchema.parse({ manifest, report })).toEqual({
 			manifest,

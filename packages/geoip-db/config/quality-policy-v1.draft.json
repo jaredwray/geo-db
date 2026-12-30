@@ -3,6 +3,7 @@
   "version": "quality-v1-draft",
   "review": { "state": "pending", "reviewerId": null, "reviewedAt": null },
   "calibrationSha256": null,
+  "accuracyStatus": "measured",
   "holdoutAfter": "2026-09-01T00:00:00Z",
   "maxObservationAgeDays": 30,
   "maxUncertaintyKm": 10,

@@ -17,7 +17,11 @@ import { snapshotFile } from "../../../src/sources/snapshot.js";
 import type { ReleaseValidationOptions } from "../../../src/validate/release/inputs.js";
 import { digestJson } from "../../../src/validate/release/sources.js";
 import { fixture } from "../../export/fixture.js";
-import { benchmark, policy as qualityPolicy } from "../quality/fixtures.js";
+import {
+	benchmark,
+	policy as qualityPolicy,
+	unmeasured,
+} from "../quality/fixtures.js";
 
 export async function pin(path: string) {
 	const { sha256, bytes } = await snapshotFile(path);
@@ -192,6 +196,17 @@ export async function setup(
 		baseline: null,
 		outputDirectory: join(directory, "validation"),
 	};
+}
+
+/** Use a reviewed policy that does not measure accuracy, and an empty benchmark. */
+export async function skipAccuracy(options: ReleaseValidationOptions) {
+	const { policy: quality, benchmark } = unmeasured();
+	options.policy = await writePin(options.policy.path, {
+		...policy(),
+		quality,
+	});
+	options.benchmark = await writePin(options.benchmark.path, benchmark);
+	await rebind(options);
 }
 
 export async function rebind(options: ReleaseValidationOptions) {

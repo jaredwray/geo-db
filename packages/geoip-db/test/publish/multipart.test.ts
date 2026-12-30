@@ -66,9 +66,13 @@ const calls = (name: string) =>
 		.map(([command]) => command)
 		.filter((command) => command.constructor.name === name);
 
-it.each(["cityMmdb", "asnMmdb", "sqliteGzip"] as const)(
+it.each([
+	["cityMmdb", "geo-db-city-RELEASE.mmdb"],
+	["asnMmdb", "geo-db-asn-RELEASE.mmdb"],
+	["sqliteGzip", "geo-db-RELEASE.sqlite.gz"],
+] as const)(
 	"journals %s and uses a fresh immutable physical key for every retry",
-	async (name) => {
+	async (name, filename) => {
 		input.name = name;
 		const first = await uploader.upload(input),
 			second = await uploader.upload(input);
@@ -84,6 +88,7 @@ it.each(["cityMmdb", "asnMmdb", "sqliteGzip"] as const)(
 			Key: first.objectKey,
 			ContentType:
 				name === "sqliteGzip" ? "application/gzip" : "application/octet-stream",
+			ContentDisposition: `attachment; filename="${filename.replace("RELEASE", input.releaseId)}"`,
 			CacheControl: "public, max-age=31536000, immutable",
 		});
 		expect(calls("CompleteMultipartUploadCommand")[0].input).toEqual({

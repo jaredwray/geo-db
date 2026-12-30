@@ -408,7 +408,9 @@ export async function runReleaseValidation(
 				add(
 					"quality-verdict",
 					details.quality.verdict,
-					"All required independent benchmark checks must pass; full segmented evidence is in the bound details.",
+					policy.quality.accuracyStatus === "measured"
+						? "All required independent benchmark checks must pass; full segmented evidence is in the bound details."
+						: "The accuracy is not measured. All other required quality checks must pass.",
 				);
 			if (baseline !== null) {
 				details.churn = await stage("range-churn", () =>
@@ -486,6 +488,7 @@ export async function runReleaseValidation(
 			sourceSetSha256,
 			policySha256: options.policy.sha256,
 			verdict: verdict(checks),
+			accuracyStatus: policy.quality.accuracyStatus,
 			coverage: {
 				eligible: overall?.samples ?? 0,
 				found: overall?.metrics.lookup.found ?? 0,

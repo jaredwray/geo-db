@@ -26,6 +26,7 @@ import {
 } from "../../src/reporting/render.js";
 import { commit, type Fixture, releaseFixture } from "../publish/fixture.js";
 import { MemoryStore } from "../release/memory-store.js";
+import { skipAccuracy } from "../validate/release/fixtures.js";
 
 vi.mock("node:fs", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("node:fs")>();
@@ -278,6 +279,30 @@ it("describes the archive as its builder chose it", async () => {
 	expect(html).not.toContain("curated");
 });
 
+it("labels a verified release without an accuracy measurement and shows no result table", async () => {
+	const path = join(directory, "unmeasured");
+	mkdirSync(path);
+	const release = await releaseFixture(path, undefined, skipAccuracy);
+	const report = await readPublicReport(
+		release.store,
+		commit(release),
+		directory,
+	);
+	expect(report.report.verdict).toBe("pass");
+	const html = renderReleasePage(report, "https://releases.example/");
+	expect(html).toContain("<strong>Accuracy not measured.</strong>");
+	expect(html).toContain("<h2>Accuracy not measured</h2>");
+	expect(html).toContain("accuracy-not-measured");
+	expect(html).not.toContain("Independent benchmark results");
+	expect(html).not.toContain("95% interval");
+	expect(renderReportIndex([report], null)).toContain(
+		"Passing release checks · Accuracy not measured",
+	);
+	expect(renderReportIndex([await read()], null)).not.toContain(
+		"Accuracy not measured",
+	);
+});
+
 it("fails before publication if metadata cleanup fails after a successful read", async () => {
 	const cleanupError = new Error("metadata cleanup denied");
 	vi.mocked(rmSync).mockImplementationOnce(() => {
@@ -328,6 +353,7 @@ it.each([
 	"time",
 	"candidate",
 	"benchmark",
+	"accuracy-status",
 	"sample",
 	"no-overall",
 	"duplicate-overall",
@@ -342,6 +368,7 @@ it.each([
 		if (kind === "time") quality.assessedAt = "2026-09-19T00:00:00Z";
 		if (kind === "candidate") quality.inputs.candidateSha256 = "0".repeat(64);
 		if (kind === "benchmark") quality.inputs.benchmarkSha256 = "0".repeat(64);
+		if (kind === "accuracy-status") quality.accuracyStatus = "not-measured";
 		if (kind === "sample") {
 			quality.selection.selected--;
 			quality.selection.supplied--;
