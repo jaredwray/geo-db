@@ -8,12 +8,7 @@
 #
 # Fail closed: never install dependencies unless Safe Chain shims are on PATH.
 # uv and poetry must already be installed. This script does not fetch them.
-# Copied into the target repo as scripts/setup-cloud-environment.sh.
-#
-# This copy has three changes from jaredwray/agentic:
-# - It uses a newer Safe Chain release.
-# - It calls setup-ci on each run, thus a second run can replace the stubs.
-# - It installs scripts/safe-chain-shim.sh, which also protects a nested install.
+# Copied into the target repo as scripts/setup-cloud-environment.sh, beside safe-chain-shim.sh.
 
 set -euo pipefail
 
@@ -570,20 +565,17 @@ require_corepack_project_spec() {
   fi
 }
 
-# The generated shims remove their directory from PATH.
-# A nested pnpm install then skips Safe Chain.
-# This shim keeps that directory on PATH.
-# python and python3 stay. They block python -m pip.
+# Replace the generated package-manager shims, which take their directory off PATH, so an install
+# started by a package script still goes through Safe Chain. python and python3 keep the wrapper
+# that setup-ci wrote.
 install_nested_shims() {
   local target found=0
   if [[ ! -f "$SAFE_CHAIN_SHIM_TEMPLATE" ]]; then
-    echo "error: the Safe Chain shim is missing" >&2
+    echo "error: ${SAFE_CHAIN_SHIM_TEMPLATE} is missing" >&2
     exit 1
   fi
   for target in "${SAFE_CHAIN_SHIMS}"/*; do
-    if [[ ! -f "$target" ]]; then
-      continue
-    fi
+    [[ -f "$target" ]] || continue
     case "${target##*/}" in
       python|python3) continue ;;
     esac
@@ -685,15 +677,11 @@ main() {
 
   export PATH="${SAFE_CHAIN_SHIMS}:${SAFE_CHAIN_BIN}:${PATH}"
 
-  # The installer stops when this version is already present.
-  # It can find that version outside the default directory.
-  # Call setup-ci on every run. A retry can then replace the stubs.
+  # The installer exits early when this version is already installed, here or elsewhere on PATH, and
+  # then writes no shims. Run setup-ci every time so a retry replaces the blocking stubs.
   if [[ -x "${SAFE_CHAIN_BIN}/safe-chain" ]]; then
     safe_chain="${SAFE_CHAIN_BIN}/safe-chain"
-  else
-    safe_chain="$(command -v safe-chain || true)"
-  fi
-  if [[ -z "$safe_chain" ]]; then
+  elif ! safe_chain=$(type -P safe-chain); then
     echo "error: safe-chain is not installed" >&2
     exit 1
   fi
