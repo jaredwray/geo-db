@@ -5,8 +5,8 @@ Tracking against https://github.com/jaredwray/agentic/blob/main/skills/security/
 Profile: Node (pnpm), Go · publishes nothing · private
 
 ## 1. Security docs
-- [ ] `SECURITY.md` present — contact info + "How this repository is secured" summary (PR pending)
-- [ ] `DEFENSE_IN_DEPTH.md` present (this file) (PR pending)
+- [ ] `SECURITY.md` present — contact info + "How this repository is secured" summary (PR #3 pending)
+- [ ] `DEFENSE_IN_DEPTH.md` present (this file) (PR #3 pending)
 
 ## 2. CODEOWNERS and cloud bootstrap
 - [x] `.github/CODEOWNERS` covers `/.github/`, `/.vscode/`, `/.cursor/`, `/.devcontainer/`, `/.claude/`, `/.codex/`, `/scripts/` with owners the maintainer names — verified 2026-12-30
