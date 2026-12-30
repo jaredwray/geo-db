@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { renderHome } from "../src/home.js";
+import { renderHome, replaceDownloads } from "../src/home.js";
 import { type Selection, selectReleases } from "../src/releases.js";
 import { checkedAt, empty, fixtures, pointer } from "./fixtures.js";
 
@@ -98,4 +98,7 @@ it("escapes HTML and Handlebars delimiters in data before compiling the partial"
 		"&lt;img src=x&gt; &#123;&#123;secret&#125;&#125; &amp; &quot;quoted&quot;",
 	);
 	expect(html).not.toContain("{{secret}}");
+});
+it("refuses a home page that has no place for the current release", () => {
+	expect(() => replaceDownloads("<html></html>", "")).toThrow("no place");
 });

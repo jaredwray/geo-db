@@ -4,6 +4,7 @@ export * from "./contributions";
 export * from "./pages";
 export * from "./quality";
 export * from "./release";
+export * from "./release-index";
 export * from "./release-v2";
 export * from "./release-validation";
 export * from "./special-purpose";

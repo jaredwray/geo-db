@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1",
+  "kind": "geo-db-release-index",
+  "updatedAt": "2026-09-20T03:00:00Z",
+  "currentReleaseId": "2026-09-20.123456789.1",
+  "releases": [
+    {
+      "releaseId": "2026-09-20.123456789.1",
+      "order": { "createdAt": "2026-09-20T00:23:00Z", "runId": "123456789", "runAttempt": "1" },
+      "assessedAt": "2026-09-20T02:00:00Z",
+      "publishedAt": "2026-09-20T03:00:00Z",
+      "accuracyStatus": "not-measured",
+      "manifestUrl": "https://download.example/releases/2026-09-20.123456789.1/manifest.json",
+      "manifestSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "files": {
+        "cityMmdb": { "url": "https://download.example/releases/2026-09-20.123456789.1/city.mmdb", "bytes": 100, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" },
+        "asnMmdb": { "url": "https://download.example/releases/2026-09-20.123456789.1/asn.mmdb", "bytes": 50, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" },
+        "sqliteGzip": { "url": "https://download.example/releases/2026-09-20.123456789.1/geo.sqlite.gz", "bytes": 200, "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" }
+      }
+    }
+  ]
+}

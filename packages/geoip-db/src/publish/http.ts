@@ -5,7 +5,10 @@ import type { ReleaseReader } from "./bundle.js";
 /** The operator chooses the HTTPS origin. Manifest URLs never select the server. */
 export class HttpReleaseReader implements ReleaseReader {
 	private readonly origin: URL;
-	constructor(origin: string) {
+	constructor(
+		origin: string,
+		private readonly timeoutMs = 30 * 60 * 1000,
+	) {
 		this.origin = new URL(origin);
 		if (
 			this.origin.protocol !== "https:" ||
@@ -23,13 +26,14 @@ export class HttpReleaseReader implements ReleaseReader {
 	async get(key: string) {
 		artifactSchema.shape.objectKey.parse(key);
 		const response = await fetch(new URL(key, this.origin), {
-			redirect: "error",
+			// Workers does not support "error". A redirect is not a successful response.
+			redirect: "manual",
 			cache: "no-store",
 			headers: {
 				"accept-encoding": "identity",
 				"cache-control": "no-cache, no-store",
 			},
-			signal: AbortSignal.timeout(30 * 60 * 1000),
+			signal: AbortSignal.timeout(this.timeoutMs),
 		});
 		if (!response.ok) {
 			await response.body?.cancel();

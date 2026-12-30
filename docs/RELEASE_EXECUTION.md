@@ -27,7 +27,7 @@ The code rejects a publication when `publicationEnabled` is `false`.
 | --- | --- |
 | `admit` | Freezes the request, the settings, the policy, the benchmark, and the current release. It gives a small ticket to the next jobs. |
 | `build` | Downloads the sources, makes the three files, checks them, and saves them to R2. |
-| `publish` | Restores the saved files, checks them again, publishes them, and then changes `latest.json`. |
+| `publish` | Restores the saved files, checks them again, publishes them, and then changes `latest.json` and `index.json`. |
 | `record-failure` | Writes a failure record to R2 when a job fails or a person cancels it. |
 
 Each job has a new checkout and builds the MMDB exporter from the same commit with the same pinned Go version.
@@ -73,7 +73,7 @@ One bucket, `geo-db`, contains all data. Do not put secret data in it, because `
 
 | Key | Content | For the public |
 | --- | --- | --- |
-| `latest.json`, `releases/` | Published releases | Yes, at `https://download.geo-db.org/` |
+| `latest.json`, `index.json`, `releases/` | Published releases | Yes, at `https://download.geo-db.org/` |
 | `sources/` | Source files | Not secret |
 | `runs/` | Requests, saved builds, and reports | Not secret |
 | `schedules/`, `dispatches/`, `rollbacks/` | Run records and logs | Not secret |

@@ -62,7 +62,7 @@ it("reads the release pins and page paths of one published snapshot, uncached an
 	expect(fetch).toHaveBeenCalledWith(
 		expect.any(URL),
 		expect.objectContaining({
-			redirect: "error",
+			redirect: "manual",
 			cache: "no-store",
 			signal: expect.any(AbortSignal),
 			headers: {

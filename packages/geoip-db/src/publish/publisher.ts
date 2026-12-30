@@ -29,6 +29,7 @@ import {
 	samePointer,
 	writeExact,
 } from "./records.js";
+import { updateReleaseIndex } from "./release-index.js";
 import {
 	type PublicationIntent,
 	readState,
@@ -134,6 +135,9 @@ async function finalize(
 			else if (samePointer(current, intent.base)) throw error;
 		}
 	}
+	// Before the completion record, thus a recovery also completes the list.
+	if (outcome === "published")
+		await updateReleaseIndex(api, pointer, intent.base?.value ?? null);
 	const finished = stateSchema.parse({
 		...state.value,
 		state: "finished",

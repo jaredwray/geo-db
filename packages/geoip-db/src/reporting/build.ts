@@ -12,6 +12,7 @@ import { HttpReleaseReader } from "../publish/http.js";
 import { encode, hash } from "../publish/records.js";
 import { type PublicReport, readPublicReport } from "./read.js";
 import {
+	archivedRelease,
 	renderReleasePage,
 	renderReportIndex,
 	reportPath,
@@ -78,7 +79,7 @@ export async function buildReleaseReports(
 				});
 			};
 			for (const report of reports) {
-				const releaseDir = reportPath(report);
+				const releaseDir = reportPath(report.pin);
 				mkdirSync(join(directory, releaseDir), {
 					recursive: true,
 					mode: 0o700,
@@ -95,7 +96,10 @@ export async function buildReleaseReports(
 			write("report.css", reportStyle);
 			write(
 				"index.html",
-				renderReportIndex(reports, options.featuredReleaseId),
+				renderReportIndex(
+					reports.map(archivedRelease),
+					options.featuredReleaseId,
+				),
 			);
 			write(
 				"index.json",
@@ -106,7 +110,7 @@ export async function buildReleaseReports(
 					discovery: "explicit-pins",
 					releases: reports.map((report) => ({
 						...report.pin,
-						path: reportPath(report),
+						path: reportPath(report.pin),
 						requestedAt: report.manifest.order.createdAt,
 						assessedAt: report.report.createdAt,
 						verdict: report.report.verdict,

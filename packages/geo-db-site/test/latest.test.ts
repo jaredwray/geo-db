@@ -23,7 +23,7 @@ it("fetches uncached same-origin bounded discovery without redirects", async () 
 	expect(fetch).toHaveBeenCalledWith(
 		new URL("https://download.example/prefix/latest.json"),
 		expect.objectContaining({
-			redirect: "error",
+			redirect: "manual",
 			cache: "no-store",
 			signal: expect.any(AbortSignal),
 			headers: {

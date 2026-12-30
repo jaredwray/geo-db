@@ -1,11 +1,23 @@
 {
 	"name": "geo-db-site-development",
+	"main": "./src/worker/index.ts",
 	"compatibility_date": "2026-10-24",
+	"compatibility_flags": [
+		"global_fetch_strictly_public"
+	],
 	"workers_dev": false,
 	"preview_urls": false,
 	"send_metrics": false,
 	"assets": {
 		"directory": "./dist/public",
+		"binding": "ASSETS",
+		"run_worker_first": [
+			"/",
+			"/releases.json",
+			"/reports/",
+			"/reports/index.json",
+			"/reports/releases/*"
+		],
 		"html_handling": "auto-trailing-slash",
 		"not_found_handling": "none"
 	},
@@ -19,7 +31,10 @@
 					"pattern": "dev.geo-db.org",
 					"custom_domain": true
 				}
-			]
+			],
+			"vars": {
+				"RELEASE_ORIGIN": "https://download.geo-db.org/"
+			}
 		},
 		"production": {
 			"name": "geo-db-site",
@@ -30,7 +45,10 @@
 					"pattern": "geo-db.org",
 					"custom_domain": true
 				}
-			]
+			],
+			"vars": {
+				"RELEASE_ORIGIN": "https://download.geo-db.org/"
+			}
 		}
 	}
 }

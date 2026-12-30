@@ -1,3 +1,4 @@
+import type { IndexedRelease } from "@geo-db/contracts";
 import {
 	escapeHtml,
 	renderQualityContent,
@@ -13,8 +14,19 @@ function page(title: string, content: string, prefix: string) {
 	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Versioned geolocation downloads, source attribution and validation evidence."><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'"><title>${escapeHtml(title)} · geo-db.org</title><link rel="stylesheet" href="${prefix}report.css"></head><body><a class="skip" href="#content">Skip to content</a><header><a href="${prefix}index.html">geo-db.org</a><nav aria-label="Related services"><a href="https://net.info">IP lookup</a></nav></header><main id="content">${content.replaceAll("<section>", '<section tabindex="0">')}</main><footer><p>IP geolocation is an estimate. Results describe the reviewed sample, not every address or household.</p><p>Sponsored by <a href="https://hyphen.ai">Hyphen AI</a>. Source credits and license notices accompany each release.</p></footer></body></html>\n`;
 }
 
-export const reportPath = (report: PublicReport) =>
-	`releases/${report.pin.releaseId}.${report.pin.manifestSha256}/`;
+/** The fields that the archive shows. The public release list has the same fields. */
+export type ArchivedRelease = Pick<
+	IndexedRelease,
+	"releaseId" | "manifestSha256" | "order" | "assessedAt" | "accuracyStatus"
+>;
+export const archivedRelease = (report: PublicReport): ArchivedRelease => ({
+	...report.pin,
+	order: report.manifest.order,
+	assessedAt: report.report.createdAt,
+	accuracyStatus: report.report.accuracyStatus,
+});
+export const reportPath = (pin: PublicReport["pin"]) =>
+	`releases/${pin.releaseId}.${pin.manifestSha256}/`;
 export const isMeasured = (report: PublicReport) =>
 	report.report.accuracyStatus === "measured";
 const labels = {
@@ -70,19 +82,19 @@ export function renderReleasePage(report: PublicReport, origin: string) {
 
 /** `archive` says which releases the archive lists and how they were chosen. */
 export function renderReportIndex(
-	reports: PublicReport[],
+	releases: ArchivedRelease[],
 	featuredReleaseId: string | null,
 	archive = "This is a curated snapshot of explicitly pinned releases, not a live latest-release feed.",
 ) {
-	const rows = reports
+	const rows = releases
 		.map(
-			(report) =>
-				`<tr><th scope="row"><a href="${escapeHtml(reportPath(report))}index.html">${escapeHtml(report.manifest.releaseId)}</a>${report.manifest.releaseId === featuredReleaseId ? " · Featured" : ""}</th><td>${escapeHtml(report.manifest.order.createdAt)}</td><td>${escapeHtml(report.report.createdAt)}</td><td>Passing release checks${isMeasured(report) ? "" : " · Accuracy not measured"}</td></tr>`,
+			(release) =>
+				`<tr><th scope="row"><a href="${escapeHtml(reportPath(release))}index.html">${escapeHtml(release.releaseId)}</a>${release.releaseId === featuredReleaseId ? " · Featured" : ""}</th><td>${escapeHtml(release.order.createdAt)}</td><td>${escapeHtml(release.assessedAt)}</td><td>Passing release checks${release.accuracyStatus === "measured" ? "" : " · Accuracy not measured"}</td></tr>`,
 		)
 		.join("");
 	return page(
 		"Database releases",
-		`<p class="eyebrow">Open geolocation data</p><h1>Know the data<br>behind the location.</h1><p class="lede">Versioned City MMDB, ASN MMDB and SQLite downloads, with source attribution and validation evidence for each release.</p>${reports.length === 0 ? "<section><h2>No published releases configured</h2><p>Verified downloads will appear here when release manifests are available. No sample database is advertised as production data.</p></section>" : `<section><h2>Release archive</h2><p>${escapeHtml(archive)} Keep a release ID and checksum when reproducing a result.</p><table><thead><tr><th>Release</th><th>Requested</th><th>Assessed</th><th>Validation</th></tr></thead><tbody>${rows}</tbody></table></section>`}<section><h2>Read the evidence</h2><p>Each report says if a benchmark measured the accuracy. A measured report includes missing predictions in eligible denominators, IPv4 and IPv6 breakdowns, country and network segments, confidence intervals, and comparisons against the same baseline sample. A high score does not establish population-wide accuracy.</p><p>Weekly builds retrieve current source files; some upstream editions change less frequently. Public releases require all source, artifact, and quality gates to pass.</p></section><p><a href="index.json">Machine-readable release index</a></p>`,
+		`<p class="eyebrow">Open geolocation data</p><h1>Know the data<br>behind the location.</h1><p class="lede">Versioned City MMDB, ASN MMDB and SQLite downloads, with source attribution and validation evidence for each release.</p>${releases.length === 0 ? "<section><h2>No published releases configured</h2><p>Verified downloads will appear here when release manifests are available. No sample database is advertised as production data.</p></section>" : `<section><h2>Release archive</h2><p>${escapeHtml(archive)} Keep a release ID and checksum when reproducing a result.</p><table><thead><tr><th>Release</th><th>Requested</th><th>Assessed</th><th>Validation</th></tr></thead><tbody>${rows}</tbody></table></section>`}<section><h2>Read the evidence</h2><p>Each report says if a benchmark measured the accuracy. A measured report includes missing predictions in eligible denominators, IPv4 and IPv6 breakdowns, country and network segments, confidence intervals, and comparisons against the same baseline sample. A high score does not establish population-wide accuracy.</p><p>Weekly builds retrieve current source files; some upstream editions change less frequently. Public releases require all source, artifact, and quality gates to pass.</p></section><p><a href="index.json">Machine-readable release index</a></p>`,
 		"",
 	);
 }

@@ -146,3 +146,50 @@ test("works with JavaScript disabled and returns real 404s", async ({
 		expect((await request.get(`/latest/${path}`)).status()).toBe(404);
 	await context.close();
 });
+test("the production Worker shows the published release without a script", async ({
+	page,
+	request,
+}) => {
+	const origin = "http://127.0.0.1:4188";
+	const errors: string[] = [];
+	page.on("console", (message) => {
+		if (message.type() === "error") errors.push(message.text());
+	});
+	const audit = async () => {
+		expect(
+			(
+				await new AxeBuilder({ page })
+					.withTags(["wcag2a", "wcag2aa", "wcag21aa", "best-practice"])
+					.analyze()
+			).violations,
+		).toEqual([]);
+		expect(await page.locator("script").count()).toBe(0);
+	};
+	const home = await page.goto(`${origin}/`);
+	expect(home?.headers()).toMatchObject({
+		"cache-control": "no-cache",
+		"content-security-policy": expect.stringContaining("default-src 'none'"),
+		"x-content-type-options": "nosniff",
+	});
+	await expect(
+		page.getByText("Latest verified release", { exact: true }),
+	).toBeVisible();
+	await expect(page.getByRole("link", { name: /^Download / })).toHaveCount(3);
+	await audit();
+	// The Worker verifies the release metadata in the Cloudflare runtime.
+	await page.getByRole("link", { name: /Read this release/ }).click();
+	await expect(
+		page.getByRole("heading", { name: "Release verification" }),
+	).toBeVisible();
+	await audit();
+	await page.getByRole("link", { name: "Release archive" }).click();
+	await expect(
+		page.getByRole("heading", { name: "Release archive" }),
+	).toBeVisible();
+	await audit();
+	expect((await request.get(`${origin}/docs/formats/`)).status()).toBe(200);
+	expect((await request.get(`${origin}/reports/releases/x/`)).status()).toBe(
+		404,
+	);
+	expect(errors).toEqual([]);
+});

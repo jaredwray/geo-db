@@ -7,6 +7,8 @@ export type Environment = (typeof environments)[number];
 export const site = {
 	packageDir: "packages/geo-db-site",
 	assets: "./dist/public",
+	worker: "./src/worker/index.ts",
+	releaseOrigin: "https://download.geo-db.org/",
 	workerName: {
 		development: "geo-db-site-development",
 		production: "geo-db-site",
@@ -50,18 +52,31 @@ function workerConfig(environment: Environment) {
 		workers_dev: false,
 		preview_urls: false,
 		routes: [{ pattern: site.hostname[environment], custom_domain: true }],
+		vars: { RELEASE_ORIGIN: site.releaseOrigin },
 	};
 }
 
 export function wranglerConfig() {
 	return {
 		name: site.workerName.development,
+		main: site.worker,
 		compatibility_date: compatibilityDate,
+		// The Worker reads the release domain through the same path as a visitor.
+		compatibility_flags: ["global_fetch_strictly_public"],
 		workers_dev: false,
 		preview_urls: false,
 		send_metrics: false,
 		assets: {
 			directory: site.assets,
+			binding: "ASSETS",
+			// The Worker adds the current release to these pages. The other pages are static.
+			run_worker_first: [
+				"/",
+				"/releases.json",
+				"/reports/",
+				"/reports/index.json",
+				"/reports/releases/*",
+			],
 			html_handling: "auto-trailing-slash",
 			not_found_handling: "none",
 		},

@@ -2,7 +2,7 @@
 
 `packages/geo-db-site` builds a static Docula 3.0.0 website around H1's [verified release reports](./PUBLIC_RELEASE_REPORTS.md). The home page contains downloads, sizes and hashes from the selected manifest. The version archive keeps every release the site has published: once published, a page stays published (see [Published pages](#published-pages)). Six guides cover first lookups, field mappings, benchmark methodology, source credits, updates/corrections and privacy/use. Cross-product navigation links net.info and Hyphen AI.
 
-The site has no client JavaScript, analytics, cookies, geolocation requests or runtime release API calls. Public metadata is read during the build. The database artifacts themselves are not downloaded by the website builder; readers must verify downloaded bytes, and database publication still requires F2's complete artifact read-back. HTTPS origin configuration and manifest pins provide the trust boundary; a digest discovered from the same origin is an integrity binding, not an independent signature.
+The site has no client JavaScript, analytics, cookies or geolocation requests. A Cloudflare Worker adds the [current release](#current-release) to the static pages. The build can also read public metadata. The database artifacts themselves are not downloaded by the website builder; readers must verify downloaded bytes, and database publication still requires F2's complete artifact read-back. HTTPS origin configuration and manifest pins provide the trust boundary; a digest discovered from the same origin is an integrity binding, not an independent signature.
 
 ## Build and configuration
 
@@ -51,7 +51,34 @@ All three URLs must be public HTTPS base URLs without credentials, query or frag
 
 Latest discovery uses an uncached, nonredirecting, bounded `latest.json` request and the shared v2 schema. It verifies the pinned manifest and H1's complete public report bindings, checks matching release order and publication time, and honors an explicit rollback pointer even when the archive has a newer release. A failed candidate is not retained as an archive entry. Without a fallback, discovery failure aborts. A build that continues a published site takes no fallback: a failed check never replaces the published current release with an older one. Metadata cleanup failure also aborts rather than being treated as a reason to publish a fallback.
 
-All states display when metadata was checked. “Latest” means latest verified **at build time**. A deployed snapshot cannot learn about a later publication or outage until rebuilt and redeployed.
+All states display when metadata was checked. For a build with release settings, “Latest” means latest verified **at build time**. The Worker replaces this release when `index.json` exists.
+
+## Current release
+
+The publisher writes `https://download.geo-db.org/index.json` after each publication and each rollback.
+The list has the current release, each published release, and the URL, size, and SHA-256 of each file.
+`releaseIndexSchema` in `packages/contracts` defines the format. A reader must ignore fields that it does not know.
+
+The Worker in `packages/geo-db-site/src/worker` reads this list. A new release appears in approximately five minutes, without a deployment.
+
+| Path | Content from the Worker |
+|---|---|
+| `/` | The static home page with the current release and its downloads |
+| `/reports/` | The list of all releases |
+| `/reports/releases/<releaseId>.<manifestSha256>/` | The report of one release, and its `report.json` |
+| `/releases.json`, `/reports/index.json` | A redirect to `index.json` |
+
+All other paths are static files. The Worker has these rules:
+
+- The list cannot select a different server. Each URL must be in the directory of its release at `RELEASE_ORIGIN`.
+- The home page and the release list trust `index.json`. The publisher verified each file before it wrote the list.
+- The Worker verifies the metadata of a release against the manifest hash before it shows the report. It keeps the verified page for one hour.
+- If the list does not exist, the static pages say that no release exists.
+- If a read fails, the Worker uses the last good list for a maximum of seven days. Each Cloudflare location has its own copy.
+- Without a good list, the home page says that the release list is not available. The report pages return HTTP 503.
+
+`config/development.json` and `config/production.json` have no release settings, because the Worker reads the releases.
+A deployment thus does not need a published release. The e2e tests run the Worker in the Cloudflare runtime.
 
 ## Snapshot boundary and reproducibility
 
@@ -92,7 +119,7 @@ Cloudflare Workers hosts the static files. The `deploy-geodb-development` workfl
 
 The `prepare` command of `packages/site-host` copies the built site and writes the response headers. It stops if a page contains a script.
 
-To roll back the site, start `deploy-geodb` by hand and select an older release tag. That build reads the current `latest.json`. A database rollback is a separate operation. See [release publication](./RELEASE_PUBLICATION.md).
+To roll back the site, start `deploy-geodb` by hand and select an older release tag. The Worker of that tag reads the current `index.json`. Tag `v0.1.0` has no Worker. A database rollback is a separate operation. See [release publication](./RELEASE_PUBLICATION.md).
 
 ## Verification and remaining gates
 
