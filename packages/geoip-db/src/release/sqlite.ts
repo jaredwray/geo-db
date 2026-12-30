@@ -4,6 +4,7 @@ import {
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
+	renameSync,
 	rmSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
@@ -135,15 +136,17 @@ export async function buildPublicSQLite(options: {
 		join(dirname(options.outputPath), ".public-sqlite-"),
 	);
 	const path = join(staging, "candidate.sqlite");
+	const geonamesDirectory = join(staging, "geonames");
 	let activeDatabase: Database.Database | undefined;
 	try {
 		// Use private, verified copies so extraction caches or later input edits cannot change the build.
 		const files: Record<string, string> = {};
+		mkdirSync(geonamesDirectory);
 		for (const entry of archive.sources) {
-			const file = join(
-				staging,
-				`${entry.source.id}.${entry.format === "geonames-zip" ? "zip" : "gz"}`,
-			);
+			const file =
+				entry.format === "geonames-zip"
+					? join(geonamesDirectory, "geonames.zip")
+					: join(staging, `${entry.source.id}.gz`);
 			const snapshot = await writeHashedStream(
 				createReadStream(options.files[entry.source.id]),
 				file,
@@ -165,6 +168,8 @@ export async function buildPublicSQLite(options: {
 			throw new Error(`GeoNames ingest failed: ${run.errors.join("; ")}`);
 		if (!db.prepare("SELECT 1 FROM geonames_places LIMIT 1").get())
 			throw new Error("GeoNames contains no places");
+		// The extracted text is larger than the archive. The later steps read only the database.
+		rmSync(geonamesDirectory, { recursive: true });
 		createPublicTables(db);
 		await buildLocations(db, files.dbip);
 		await buildAsns(db, files.iptoasn_v4, 4);
@@ -190,7 +195,7 @@ export async function buildPublicSQLite(options: {
 			counts: JSON.stringify(counts),
 		}))
 			metadata.run(key, value);
-		// Rebuild the file after dropping staging tables so freed pages cannot expose source rows.
+		// Write a new file after dropping staging tables so freed pages cannot expose source rows.
 		const tables = db
 			.prepare(
 				"SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
@@ -200,12 +205,12 @@ export async function buildPublicSQLite(options: {
 			if (!["locations", "asns", "release_metadata"].includes(name))
 				db.exec(`DROP TABLE "${name.replaceAll('"', '""')}"`);
 		}
-		db.pragma("wal_checkpoint(TRUNCATE)");
-		db.pragma("journal_mode = DELETE");
 		db.pragma("user_version = 2");
-		db.exec("VACUUM");
-		assertSQLiteIntegrity(db);
+		// A VACUUM in place also writes a temporary copy and a rollback journal.
+		const compacted = join(staging, "compacted.sqlite");
+		db.prepare("VACUUM INTO ?").run(compacted);
 		close(db);
+		renameSync(compacted, path);
 		// Reopen the standalone file through SQLite itself before hashing or promotion.
 		const sealed = new Database(path, { readonly: true, fileMustExist: true });
 		try {

@@ -51,6 +51,16 @@ The full private build used the weekly settings and a local folder in place of R
 Its peak values do not include the validation stage, but that stage stayed below the budgets.
 The files are 138 MB (City), 14 MB (ASN), and 153 MB (SQLite). No transfer to R2 ran.
 
+The disk values in this table do not include the temporary files that SQLite deletes while it uses them.
+A second measurement on December 30 includes these files. It used the same source files for the two versions of the SQLite stage.
+
+| SQLite stage | Peak disk |
+| --- | --- |
+| `VACUUM` in place, GeoNames files kept | 8.4 GiB |
+| `VACUUM INTO`, GeoNames files deleted after the import | 4.7 GiB |
+
+The two databases have the same content. Only the change counters in the file header are different.
+
 ## Decisions
 
 ### D1. Run the build in GitHub Actions
@@ -69,7 +79,7 @@ The build then keeps the previous release and copies its database for validation
 
 | Case | Peak scratch |
 | --- | --- |
-| First release | 6.75 GiB (measured) |
+| First release | 6.75 GiB, measured before the change of the SQLite stage |
 | Second release and later releases | 8.3 GiB. The first measurement was higher than its estimate, thus measure this case again. |
 
 The build also needs disk for the checkout and the dependencies.
@@ -449,4 +459,5 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-30 | The owner decided that the two Cloudflare secrets are repository secrets. |
 | 2026-12-30 | The first deployment of `https://dev.geo-db.org` from this repository passed. |
 | 2026-12-30 | The first GitHub build stopped before the download. The runner had 11 GiB of free disk and 7,931 MiB of memory. The build now removes unused runner software first. |
+| 2026-12-30 | Decreased the peak disk use of the SQLite stage from 8.4 GiB to 4.7 GiB. |
 | 2026-12-30 | The `tests` workflow now sends the coverage to Codecov. It also runs for each push to `main`. |
