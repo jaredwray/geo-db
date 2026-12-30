@@ -12,6 +12,21 @@ interface PostalEntry {
 }
 
 const DEFAULT_THRESHOLD_KM = 50;
+// One degree of latitude is 111.19 km. The smaller value makes the search area slightly larger.
+const KM_PER_DEGREE = 111;
+
+/** The bucket holds one degree of latitude and longitude. Longitude continues across 180 degrees. */
+function bucketKey(lat: number, lng: number): string {
+	return `${Math.floor(lat)}:${(((Math.floor(lng) + 180) % 360) + 360) % 360}`;
+}
+
+/** Return how many longitude buckets the threshold can cross. A degree is shorter near a pole. */
+function longitudeSpan(lat: number, thresholdDegrees: number): number {
+	const farthest = Math.abs(lat) + thresholdDegrees;
+	if (farthest >= 90) return 180;
+	const width = Math.cos((farthest * Math.PI) / 180);
+	return Math.min(180, Math.ceil(thresholdDegrees / width));
+}
 
 export function createPostalCodeResolver(
 	db: Database.Database,
@@ -38,11 +53,11 @@ export function createPostalCodeResolver(
 			countryBuckets.set(row.countryCode, buckets);
 		}
 
-		const bucketKey = `${Math.floor(row.lat)}:${Math.floor(row.lng)}`;
-		let bucket = buckets.get(bucketKey);
+		const key = bucketKey(row.lat, row.lng);
+		let bucket = buckets.get(key);
 		if (!bucket) {
 			bucket = [];
-			buckets.set(bucketKey, bucket);
+			buckets.set(key, bucket);
 		}
 
 		bucket.push({
@@ -53,6 +68,8 @@ export function createPostalCodeResolver(
 	}
 
 	const cache = new Map<string, string>();
+	const thresholdDegrees = thresholdKm / KM_PER_DEGREE;
+	const latSpan = Math.ceil(thresholdDegrees);
 
 	return {
 		resolve(country: string, lat: number, lng: number): string {
@@ -72,16 +89,13 @@ export function createPostalCodeResolver(
 				return "";
 			}
 
-			// Search the bucket containing the target and all 8 surrounding buckets
-			const baseLat = Math.floor(lat);
-			const baseLng = Math.floor(lng);
+			const lngSpan = longitudeSpan(lat, thresholdDegrees);
 			let bestCode = "";
 			let bestDist = thresholdKm;
 
-			for (let dLat = -1; dLat <= 1; dLat++) {
-				for (let dLng = -1; dLng <= 1; dLng++) {
-					const bKey = `${baseLat + dLat}:${baseLng + dLng}`;
-					const bucket = buckets.get(bKey);
+			for (let dLat = -latSpan; dLat <= latSpan; dLat++) {
+				for (let dLng = -lngSpan; dLng <= lngSpan; dLng++) {
+					const bucket = buckets.get(bucketKey(lat + dLat, lng + dLng));
 					if (!bucket) {
 						continue;
 					}

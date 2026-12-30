@@ -22,7 +22,7 @@ describe("loadAsnResolver", () => {
 			const now = new Date();
 			const yearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 			writeFileSync(
-				path.join(TEST_DIR, `ip2asn-v4.tsv-${yearMonth}`),
+				path.join(TEST_DIR, `iptoasn_v4-ip2asn-v4.tsv-${yearMonth}`),
 				"192.0.2.0\t192.0.2.255\t64512\tUS\tStale",
 			);
 			mockDownload.mockImplementation(async (_url, destPath) => {
@@ -175,6 +175,29 @@ describe("loadAsnResolver", () => {
 		);
 	});
 
+	it("keeps two inputs with the same file name apart", async () => {
+		mockDownload.mockImplementation(async (url, destPath) => {
+			writeFileSync(
+				destPath,
+				gzipSync(
+					url.includes("/v4/")
+						? "1.0.0.0\t1.0.0.255\t13335\tAU\tCLOUDFLARENET\n"
+						: "2001:200::\t2001:200::ff\t2500\tJP\tWIDE\n",
+				),
+			);
+			return destPath;
+		});
+
+		const resolver = await loadAsnResolver({
+			dataDir: TEST_DIR,
+			urlV4: "https://mirror.example/v4/data.tsv.gz",
+			urlV6: "https://mirror.example/v6/data.tsv.gz",
+		});
+
+		expect(resolver.resolveV4(toUint32("1.0.0.1")).asn).toBe(13335);
+		expect(resolver.resolveV6(to16ByteBEBuffer("2001:200::1")).asn).toBe(2500);
+	});
+
 	it("should download and decompress when filePaths not provided", async () => {
 		const v4Content = "1.0.0.0\t1.0.0.255\t13335\tAU\tCLOUDFLARENET\n";
 		const v6Content =
@@ -216,11 +239,11 @@ describe("loadAsnResolver", () => {
 			const yearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
 			writeFileSync(
-				path.join(TEST_DIR, `ip2asn-v4.tsv-${yearMonth}`),
+				path.join(TEST_DIR, `iptoasn_v4-ip2asn-v4.tsv-${yearMonth}`),
 				v4Content.replace("13335", "64512"),
 			);
 			writeFileSync(
-				path.join(TEST_DIR, `ip2asn-v6.tsv-${yearMonth}`),
+				path.join(TEST_DIR, `iptoasn_v6-ip2asn-v6.tsv-${yearMonth}`),
 				v6Content.replace("2500", "64513"),
 			);
 

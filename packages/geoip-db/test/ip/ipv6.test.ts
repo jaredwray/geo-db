@@ -22,6 +22,14 @@ describe("isIPv6", () => {
 		expect(isIPv6("::ffff:1.2.3.4")).toBe(true);
 	});
 
+	it("should validate compression directly before a dotted IPv4 suffix", () => {
+		expect(isIPv6("2001:4860::8.8.8.8")).toBe(true);
+		expect(isIPv6("::8.8.8.8")).toBe(true);
+		expect(isIPv6("1:2:3:4:5:6:8.8.8.8")).toBe(true);
+		expect(isIPv6("1:2:3:4:5:6::8.8.8.8")).toBe(false);
+		expect(isIPv6("1:2:3:4:5:6:7:8.8.8.8")).toBe(false);
+	});
+
 	it("should reject invalid IPv6 addresses", () => {
 		expect(isIPv6("")).toBe(false);
 		expect(isIPv6("1.2.3.4")).toBe(false);
@@ -80,6 +88,15 @@ describe("expandIPv6", () => {
 	it("should handle already expanded addresses", () => {
 		expect(expandIPv6("2001:0db8:85a3:0000:0000:8a2e:0370:7334")).toBe(
 			"2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+		);
+	});
+
+	it("should expand compression directly before a dotted IPv4 suffix", () => {
+		expect(expandIPv6("2001:4860::8.8.8.8")).toBe(
+			"2001:4860:0000:0000:0000:0000:0808:0808",
+		);
+		expect(expandIPv6("::8.8.8.8")).toBe(
+			"0000:0000:0000:0000:0000:0000:0808:0808",
 		);
 	});
 

@@ -28,11 +28,9 @@
 		"test:integration": "vitest run --config vitest.config.integration.ts",
 		"build:candidate": "tsx scripts/build-candidate.ts",
 		"build:db": "pnpm build:candidate",
-		"build:upload": "pnpm build:candidate && pnpm upload:db",
 		"validate": "tsx scripts/validate-against-maxmind.ts",
 		"lint:fix": "biome check --write --error-on-warnings",
-		"typecheck": "tsc --noEmit",
-		"upload:db": "tsx scripts/upload-geoipdb.ts"
+		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
 		"@ai-sdk/google": "^4.0.108",

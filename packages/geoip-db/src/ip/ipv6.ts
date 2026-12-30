@@ -3,21 +3,17 @@ export function isIPv6(ip: string): boolean {
 		return false;
 	}
 
-	// Handle IPv4-mapped IPv6 (e.g., ::ffff:1.2.3.4)
-	const ipv4MappedMatch = ip.match(
-		/^(.*):(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/,
-	);
-	if (ipv4MappedMatch) {
-		const prefix = ipv4MappedMatch[1];
-		const ipv4Part = ipv4MappedMatch[2];
-		if (!isValidIPv4Part(ipv4Part)) {
-			return false;
-		}
+	return isValidIPv6Groups(hexSuffix(ip));
+}
 
-		return isValidIPv6Prefix(prefix, true);
-	}
-
-	return isValidIPv6Prefix(ip, false);
+/** Write a dotted IPv4 suffix as two hexadecimal groups. Return no address if the suffix is not valid. */
+function hexSuffix(ip: string): string {
+	const match = ip.match(/^(.*:)(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
+	if (!match) return ip;
+	const [, prefix, dotted] = match;
+	if (!isValidIPv4Part(dotted)) return "";
+	const [a, b, c, d] = dotted.split(".").map(Number);
+	return `${prefix}${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`;
 }
 
 function isValidIPv4Part(ip: string): boolean {
@@ -37,11 +33,9 @@ function isValidIPv4Part(ip: string): boolean {
 	return true;
 }
 
-function isValidIPv6Prefix(prefix: string, hasIPv4Suffix: boolean): boolean {
-	const expectedGroups = hasIPv4Suffix ? 6 : 8;
-
-	if (prefix.includes("::")) {
-		const doubleParts = prefix.split("::");
+function isValidIPv6Groups(ip: string): boolean {
+	if (ip.includes("::")) {
+		const doubleParts = ip.split("::");
 		if (doubleParts.length !== 2) {
 			return false;
 		}
@@ -50,7 +44,7 @@ function isValidIPv6Prefix(prefix: string, hasIPv4Suffix: boolean): boolean {
 		const right = doubleParts[1] === "" ? [] : doubleParts[1].split(":");
 		const totalGroups = left.length + right.length;
 
-		if (totalGroups >= expectedGroups) {
+		if (totalGroups >= 8) {
 			return false;
 		}
 
@@ -63,8 +57,8 @@ function isValidIPv6Prefix(prefix: string, hasIPv4Suffix: boolean): boolean {
 		return true;
 	}
 
-	const groups = prefix.split(":");
-	if (groups.length !== expectedGroups) {
+	const groups = ip.split(":");
+	if (groups.length !== 8) {
 		return false;
 	}
 
@@ -82,41 +76,17 @@ function isValidHexGroup(group: string): boolean {
 }
 
 export function expandIPv6(ip: string): string {
-	let workingIp = ip;
-	let ipv4Suffix = "";
-
-	const ipv4Match = workingIp.match(
-		/^(.*):(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/,
-	);
-	if (ipv4Match) {
-		workingIp = ipv4Match[1];
-		const ipv4Parts = ipv4Match[2].split(".").map(Number);
-		const high = ((ipv4Parts[0] << 8) | ipv4Parts[1])
-			.toString(16)
-			.padStart(4, "0");
-		const low = ((ipv4Parts[2] << 8) | ipv4Parts[3])
-			.toString(16)
-			.padStart(4, "0");
-		ipv4Suffix = `:${high}:${low}`;
-	}
-
-	if (workingIp.includes("::")) {
-		const parts = workingIp.split("::");
-		const left = parts[0] === "" ? [] : parts[0].split(":");
-		const right = parts[1] === "" ? [] : parts[1].split(":");
-		const ipv4Groups = ipv4Suffix ? 2 : 0;
-		const missing = 8 - left.length - right.length - ipv4Groups;
-		const middle = Array.from({ length: missing }, () => "0000");
-		const allGroups = [...left, ...middle, ...right];
-		workingIp = allGroups.map((g) => g.padStart(4, "0")).join(":");
-	} else {
-		workingIp = workingIp
-			.split(":")
-			.map((g) => g.padStart(4, "0"))
-			.join(":");
-	}
-
-	return workingIp + ipv4Suffix;
+	const [left, right] = hexSuffix(ip)
+		.split("::")
+		.map((side) => (side === "" ? [] : side.split(":")));
+	const missing = right ? 8 - left.length - right.length : 0;
+	return [
+		...left,
+		...Array.from({ length: missing }, () => "0"),
+		...(right ?? []),
+	]
+		.map((group) => group.padStart(4, "0"))
+		.join(":");
 }
 
 export function to16ByteBEBuffer(ip: string): Buffer {

@@ -90,6 +90,40 @@ describe("createPostalCodeResolver", () => {
 		expect(result).toBe("94043");
 	});
 
+	it("should find the nearest postal code at a high latitude", () => {
+		// One degree of longitude is only 19 km at latitude 80.
+		insertPostalCode("NO", "far", "Far", 79.6, 25.9);
+		insertPostalCode("NO", "near", "Near", 80, 27.9);
+
+		const resolver = createPostalCodeResolver(db);
+
+		expect(resolver.resolve("NO", 80, 25.9)).toBe("near");
+	});
+
+	it("should find a postal code across the pole", () => {
+		insertPostalCode("AQ", "pole", "Pole", -89.9, 170);
+
+		const resolver = createPostalCodeResolver(db);
+
+		expect(resolver.resolve("AQ", -89.9, -20)).toBe("pole");
+	});
+
+	it("should find a postal code across the antimeridian", () => {
+		insertPostalCode("FJ", "east", "East", -16.8, 179.95);
+
+		const resolver = createPostalCodeResolver(db);
+
+		expect(resolver.resolve("FJ", -16.8, -179.95)).toBe("east");
+	});
+
+	it("should search the full custom threshold", () => {
+		insertPostalCode("US", "north", "North", 40, -100);
+
+		const resolver = createPostalCodeResolver(db, 400);
+
+		expect(resolver.resolve("US", 37, -100)).toBe("north");
+	});
+
 	it("should isolate results by country", () => {
 		insertPostalCode("US", "94043", "Mountain View", 37.3861, -122.0839);
 		insertPostalCode("DE", "10115", "Berlin", 52.532, 13.388);

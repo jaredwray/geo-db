@@ -166,8 +166,8 @@ describe("acquireSources", () => {
 				`postal-postal-${month}-${postalDigest.slice(0, 16)}.txt`,
 			),
 			iptoasnPaths: [
-				join(dataDir, `v4.tsv-${month}`),
-				join(dataDir, `v6.tsv-${month}`),
+				join(dataDir, `iptoasn_v4-v4.tsv-${month}`),
+				join(dataDir, `iptoasn_v6-v6.tsv-${month}`),
 			],
 			dbipPath: join(dataDir, "dbip.csv.gz"),
 		});

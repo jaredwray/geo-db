@@ -115,7 +115,7 @@ describe("ingest CLI exit status", () => {
 		const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 		for (const family of ["v4", "v6"]) {
 			writeFileSync(
-				join(dir, `ip2asn-${family}.tsv-${month}.gz`),
+				join(dir, `iptoasn_${family}-ip2asn-${family}.tsv-${month}.gz`),
 				gzipSync("# synthetic empty ASN data\n"),
 			);
 		}

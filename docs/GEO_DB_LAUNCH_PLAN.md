@@ -387,7 +387,8 @@ Exit: two consecutive weekly releases publish and appear on the site with no man
 - [ ] **[code]** Use the previous DB-IP edition when the current file does not exist. Select the edition at admission.
 - [ ] **[code]** Report an old `Last-Modified` time for each source.
 - [ ] Do the cancellation drill and the recovery drill.
-- [ ] **[code]** Remove the legacy commands: `build:candidate`, `build:upload`, and `upload:db`.
+- [x] **[code]** Remove the legacy commands `build:upload` and `upload:db`.
+- [ ] **[code]** Remove the legacy command `build:candidate`.
 
 ### Phase 6. Agent
 

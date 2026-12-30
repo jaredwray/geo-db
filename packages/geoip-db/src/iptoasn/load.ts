@@ -136,8 +136,8 @@ export async function resolveIptoasnInputs(
 		const yearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 		const rawName = urlFileName(url, "ip2asn.tsv.gz");
 		const base = rawName.endsWith(".gz") ? rawName.slice(0, -3) : rawName;
-		const gzFileName = `${base}-${yearMonth}.gz`;
-		const tsvFileName = `${base}-${yearMonth}`;
+		const gzFileName = `${id}-${base}-${yearMonth}.gz`;
+		const tsvFileName = `${id}-${base}-${yearMonth}`;
 		const gzPath = join(dataDir, gzFileName);
 		const tsvPath = join(dataDir, tsvFileName);
 

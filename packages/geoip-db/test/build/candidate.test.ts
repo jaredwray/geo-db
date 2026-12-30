@@ -793,12 +793,12 @@ describe("buildCandidate", () => {
 			],
 			[
 				"https://iptoasn.com/data/ip2asn-v4.tsv.gz",
-				join(dir, `ip2asn-v4.tsv-${month}.gz`),
+				join(dir, `iptoasn_v4-ip2asn-v4.tsv-${month}.gz`),
 				false,
 			],
 			[
 				"https://iptoasn.com/data/ip2asn-v6.tsv.gz",
-				join(dir, `ip2asn-v6.tsv-${month}.gz`),
+				join(dir, `iptoasn_v6-ip2asn-v6.tsv-${month}.gz`),
 				false,
 			],
 		]);

@@ -141,9 +141,7 @@ pnpm build:candidate --release-id 2026-09-14.2 --pin data/geoip-2026-09-14.sourc
   --dbip-url https://download.db-ip.com/free/dbip-city-lite-2026-09.csv.gz
 ```
 
-### Publishing
-
-`pnpm build:upload` promotes the candidate and then runs `pnpm upload:db`, which refuses any key other than `geoip-YYYY-MM-DD.db` (the shape the legacy R2 discovery scripts sort) and never replaces an object that already exists in the bucket, so suffixed release IDs are for local rebuilds only. Both commands derive their default file name from the UTC date at their own start, so pass matching `--release-id` and `--db` values if a run may cross midnight between them. No workflow runs these commands. Postal and timezone enrichment remain policy-blocked for public artifacts (see the [source policy](../../docs/SOURCE_POLICY.md)), so publication stays a deliberate manual step until P06 enforces those restrictions.
+No command publishes this candidate. The [release publisher](../../docs/RELEASE_PUBLICATION.md) publishes releases. Public artifacts do not include postal or time zone enrichment. See the [source policy](../../docs/SOURCE_POLICY.md).
 
 **`pnpm build:candidate`**
 - `--release-id <id>` — Release identifier for the whole run (default: today's UTC date, `YYYY-MM-DD`); letters, digits, `.`, `_`, and `-` only, and it must not already exist
