@@ -128,7 +128,7 @@ func build(input io.Reader, output io.Writer) error {
 		return err
 	}
 	if h.SchemaVersion != "1" || h.ReleaseID == "" || h.BuildEpoch <= 0 ||
-		(h.DatabaseType != "NetInfo-City" && h.DatabaseType != "NetInfo-ASN") {
+		(h.DatabaseType != "geo-db-City" && h.DatabaseType != "geo-db-ASN") {
 		return errors.New("invalid exporter header")
 	}
 	tree, err := createTree(mmdbwriter.Options{

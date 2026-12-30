@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	acquireSourceArchive,
 	defaultReleaseSources,
+	releaseSourcesFor,
 	replaySourceArchive,
 	sourceArchiveSchema,
 } from "../../src/sources/archive.js";
@@ -65,6 +66,23 @@ describe("fresh source archive intake", () => {
 			true,
 		);
 	});
+
+	it.each([
+		["2026-12-30T21:00:00Z", "2026-12"],
+		["2027-01-01T00:00:00Z", "2026-12"],
+		["2027-01-01T23:59:59Z", "2026-12"],
+		["2027-01-02T00:00:00Z", "2027-01"],
+	])(
+		"a build that starts at %s uses the DB-IP edition %s",
+		(start, edition) => {
+			expect(
+				releaseSourcesFor(start).find((source) => source.id === "dbip"),
+			).toMatchObject({
+				edition,
+				url: `https://download.db-ip.com/free/dbip-city-lite-${edition}.csv.gz`,
+			});
+		},
+	);
 
 	it("archives exact current bytes and metadata, then replays without upstream access", async () => {
 		const input = options();

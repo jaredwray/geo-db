@@ -8,7 +8,7 @@ import { type ExportRecord, type Kind, records } from "./records.js";
 import { exporterPath, jsonLines, worker } from "./worker.js";
 
 export function databaseType(kind: Kind): string {
-	return kind === "city" ? "NetInfo-City" : "NetInfo-ASN";
+	return kind === "city" ? "geo-db-City" : "geo-db-ASN";
 }
 export function description(kind: Kind, releaseId: string): string {
 	return `${databaseType(kind)}; release=${releaseId}; schema=1; exporter=1; mmdbwriter=1.2.0`;

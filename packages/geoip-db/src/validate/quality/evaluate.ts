@@ -115,6 +115,13 @@ export function evaluateQuality(options: {
 		"Regression checks compare both candidates on the same selected observations.",
 		policy.requireBaseline,
 	);
+	const measured = policy.accuracyStatus === "measured";
+	if (!measured)
+		add(
+			"accuracy-not-measured",
+			benchmark.observations.length === 0 ? "pass" : "fail",
+			"The policy states that no benchmark measured the accuracy. The benchmark must have no observations.",
+		);
 	const training = new Set(
 		benchmark.observations
 			.filter((row) => row.split === "build")
@@ -239,7 +246,9 @@ export function evaluateQuality(options: {
 					policy.bootstrapReplicates,
 				)
 			: null;
-		const rule = policy.segments.find((rule) => scopeId(rule.scope) === id);
+		const rule = measured
+			? policy.segments.find((rule) => scopeId(rule.scope) === id)
+			: undefined;
 		const start = checks.length;
 		if (rule) {
 			add(
@@ -307,6 +316,7 @@ export function evaluateQuality(options: {
 		inputs: options.inputs,
 		benchmarkVersion: benchmark.version,
 		policyVersion: policy.version,
+		accuracyStatus: policy.accuracyStatus,
 		verdict: verdict(checks),
 		selection: {
 			supplied: benchmark.observations.length,

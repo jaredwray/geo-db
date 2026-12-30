@@ -18,7 +18,7 @@ import (
 	maxminddb "github.com/oschwald/maxminddb-golang/v2"
 )
 
-const fixtureHeader = `{"schemaVersion":"1","databaseType":"NetInfo-City","releaseId":"test-release","buildEpoch":1790000000}` + "\n"
+const fixtureHeader = `{"schemaVersion":"1","databaseType":"geo-db-City","releaseId":"test-release","buildEpoch":1790000000}` + "\n"
 const fixtureRecord = `{"network":"8.8.8.0/24","data":{"country":{"iso_code":"US"},"subdivisions":[{"names":{"en":"California"}}],"city":{"geoname_id":4294967295},"location":{"latitude":0,"longitude":-118.2}}}` + "\n"
 
 func TestSharedRecordValues(t *testing.T) {
@@ -164,7 +164,7 @@ func TestBuildAndInspect(t *testing.T) {
 
 func TestFailures(t *testing.T) {
 	for _, input := range []string{
-		"", "{}", strings.Replace(fixtureHeader, "NetInfo-City", "GeoIP2-City", 1),
+		"", "{}", strings.Replace(fixtureHeader, "geo-db-City", "GeoIP2-City", 1),
 		strings.Replace(fixtureHeader, "1790000000", "0", 1),
 		fixtureHeader + "{", fixtureHeader + `{"network":"invalid"}`,
 		fixtureHeader + `{"network":"8.8.8.0/24","data":{"bad":null}}`,

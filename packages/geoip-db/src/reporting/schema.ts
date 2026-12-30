@@ -1,4 +1,5 @@
 import {
+	accuracyStatusSchema,
 	count,
 	identifier,
 	qualityMetricSchema,
@@ -76,6 +77,7 @@ export const publicQualitySchema = z
 		}),
 		benchmarkVersion: identifier,
 		policyVersion: identifier,
+		accuracyStatus: accuracyStatusSchema,
 		verdict: status,
 		selection: z
 			.strictObject({

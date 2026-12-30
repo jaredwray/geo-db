@@ -4,7 +4,13 @@ import {
 	verdict,
 } from "../../../src/validate/quality/evaluate.js";
 import { score, statistics } from "../../../src/validate/quality/statistics.js";
-import { benchmark, evaluation, missing, prediction } from "./fixtures.js";
+import {
+	benchmark,
+	evaluation,
+	missing,
+	prediction,
+	unmeasured,
+} from "./fixtures.js";
 
 describe("independent benchmark scoring", () => {
 	it("scores both families, countries, and network types with reproducible clustered intervals", () => {
@@ -281,6 +287,30 @@ describe("independent benchmark scoring", () => {
 		expect(
 			report.checks.find((check) => check.id === "baseline"),
 		).toMatchObject({ required: false, status: "incomplete" });
+	});
+	it.each([
+		[0, "pass"],
+		[4, "fail"],
+	])(
+		"without an accuracy measurement, %i observations give the verdict %s",
+		(supplied, expected) => {
+			const options = { ...evaluation(), ...unmeasured() };
+			if (supplied) options.benchmark = benchmark();
+			const report = evaluateQuality(options);
+			expect(report.accuracyStatus).toBe("not-measured");
+			expect(report.selection.supplied).toBe(supplied);
+			expect(report.verdict).toBe(expected);
+			expect(report.segments.some((segment) => segment.required)).toBe(false);
+		},
+	);
+	it("does not let an unreviewed policy skip the accuracy measurement", () => {
+		const options = { ...evaluation(), ...unmeasured() };
+		options.policy.review = {
+			state: "pending",
+			reviewerId: null,
+			reviewedAt: null,
+		};
+		expect(evaluateQuality(options).verdict).toBe("incomplete");
 	});
 	it("fails regressions even when the absolute floor passes", () => {
 		const options = evaluation();

@@ -19,6 +19,24 @@ export const benchmark = () =>
 	});
 export const policy = () =>
 	qualityPolicySchema.parse(structuredClone(policyFixture));
+/** The policy and the benchmark of a release that does not measure accuracy. */
+export const unmeasured = () => {
+	const value = policy();
+	return {
+		policy: qualityPolicySchema.parse({
+			...value,
+			accuracyStatus: "not-measured",
+			requireBaseline: false,
+			calibrationSha256: null,
+			segments: value.segments.map((row) => ({
+				...row,
+				minimumRates: {},
+				maximumDrops: {},
+			})),
+		}),
+		benchmark: { ...benchmark(), observations: [] },
+	};
+};
 export const prediction = (row: BenchmarkObservation): Prediction => ({
 	found: true,
 	country: row.expected.country,

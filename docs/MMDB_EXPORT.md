@@ -42,7 +42,7 @@ The worker also shares identical country and subdivision subrecords across disti
 
 Each export first copies the worker into its private workspace and hashes that copy. Its `version` command reports the Go compiler and module versions embedded in the executable. The adapter requires exporter version 1, Go 1.26.12, mmdbwriter v1.2.0, and maxminddb-golang/v2 v2.9.1; missing build information, replaced dependencies, and mismatched versions fail before exporting. All build and inspection stages use that same private copy. `export.json` records the executable digest/size and reported versions, so a stale binary cannot silently inherit the expected provenance. The digest identifies the executable; this check is not an authenticity signature for an untrusted binary.
 
-Both databases use format 2.0, IPv6 trees with IPv4 support, 32-bit tree records, English names, an explicit epoch, and branded database types `NetInfo-City` and `NetInfo-ASN`. The description embeds release ID, record schema 1, exporter version 1, and writer version. Sorting and integer-only CIDR conversion preserve exact inclusive endpoints and produce the minimal cover for each interval. Equal adjacent values may be merged by the writer; gaps and value changes must remain identical.
+Both databases use format 2.0, IPv6 trees with IPv4 support, 32-bit tree records, English names, an explicit epoch, and branded database types `geo-db-City` and `geo-db-ASN`. The description embeds release ID, record schema 1, exporter version 1, and writer version. Sorting and integer-only CIDR conversion preserve exact inclusive endpoints and produce the minimal cover for each interval. Equal adjacent values may be merged by the writer; gaps and value changes must remain identical.
 
 Writer options are `IncludeReservedNetworks: true` and `DisableIPv4Aliasing: true`. SQLite has already applied our scope policy: the writer must neither remove reachable exceptions such as `192.0.0.9` nor replace canonical Teredo/6to4 values with IPv4 aliases. These cases are exercised in fixtures. MMDB stores IPv4 at the IPv6 `::/96` subtree; conflicting canonical IPv6 intervals are rejected. Generic readers can expose that storage subtree through IPv6 spellings, so consumers should treat it as the IPv4 storage convention, not additional canonical IPv6 coverage. IPv4-mapped, Teredo, and 6to4 aliases are not synthesized. See the [MMDB format](https://maxmind.github.io/MaxMind-DB/) and [pinned writer options](https://github.com/maxmind/mmdbwriter/blob/v1.2.0/tree.go).
 
@@ -70,7 +70,13 @@ Full-source validation found that IPtoASN uses the literal `Unknown` as well as 
 
 It also found a DB-IP interval beginning at `::2` after the old scope filter removed only unspecified and loopback addresses. Canonical builders now exclude the entire deprecated IPv4-compatible `::/96` block, trimming crossing intervals without changing their remaining values. The SQLite validator rejects a collision before starting either MMDB worker, including candidates built with the earlier schema-2 policy. Existing candidates must be rebuilt from their frozen sources; exports never silently remove canonical rows.
 
-The net.info reader dependency `@maxmind/geoip2-node` accepts the branded City database and maps its standard fields; the fixture test exercises that typed reader as well as the generic `maxmind` interface. The live API continues to load its existing configured databases. Exporting these files does not install them in the API or change the API's current missing-value behavior.
+The net.info reader dependency `@maxmind/geoip2-node` accepts the branded City database and maps its standard fields; the fixture test exercises that typed reader as well as the generic `maxmind` interface. Do not change the upper case of `City` and `ASN`: the typed GeoIP2 libraries look for these words in the database type.
+
+- `City`: the MaxMind libraries for Node.js, Python, Java, PHP, and .NET accept `geo-db-City`.
+- `ASN`: the Node.js library accepts `geo-db-ASN`. The Python, Java, PHP, and .NET libraries require `GeoLite2-ASN`, which is a MaxMind product name. Use a generic MMDB reader with these languages.
+- Go: `geoip2-golang` accepts only its list of MaxMind names. Use `maxminddb-golang`.
+
+The live API continues to load its existing configured databases. Exporting these files does not install them in the API or change the API's current missing-value behavior.
 
 ## Parity and failure checks
 

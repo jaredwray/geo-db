@@ -6,16 +6,16 @@
     "origin": "https://download.geo-db.org/"
   },
   "policy": {
-    "key": "configuration/release-validation-policy-v1.draft.json",
-    "sha256": "b258e7379cb1075df489a3628b8fa7655266930dd968fc6575cfdb3aaf63a571",
-    "bytes": 1447
+    "key": "configuration/release-validation-policy-v1.json",
+    "sha256": "30707806c3fc67a6c46b0e2d966e2e4c4d12f93e10a1a5ad38deb2a02473a99e",
+    "bytes": 1969
   },
   "benchmark": {
     "key": "configuration/benchmark-unseeded-v1.json",
     "sha256": "cc83fbb01f54edd8d92d074a487f40d2e3576d85c750b72f312c727eca0ae11f",
     "bytes": 378
   },
-  "publicationEnabled": false,
+  "publicationEnabled": true,
   "limits": {
     "metadataBytes": 5242880,
     "artifactBytes": 4294967296,

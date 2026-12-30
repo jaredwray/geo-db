@@ -19,10 +19,7 @@ import {
 } from "../publish/records.js";
 import { registerState, requestStateKey } from "../publish/state.js";
 import type { ObjectStore } from "../release/objects.js";
-import {
-	defaultReleaseSources,
-	sourceArchiveSchema,
-} from "../sources/archive.js";
+import { releaseSourcesFor, sourceArchiveSchema } from "../sources/archive.js";
 import { digestJson } from "../validate/release/sources.js";
 import { weeklySlot } from "./monitor.js";
 import {
@@ -116,6 +113,7 @@ export async function admitExecution(
 		);
 		return ticketFor(frozen, existing.text);
 	}
+	let measured = true;
 	const retain = async (name: "policy" | "benchmark") => {
 		const pin = settings[name];
 		const path = join(directory, `${name}.json`);
@@ -126,6 +124,7 @@ export async function admitExecution(
 			);
 			if (invocation.mode === "publish" && policy.review.state !== "approved")
 				throw new Error("Publication requires a reviewed release policy");
+			measured = policy.quality.accuracyStatus === "measured";
 		} else {
 			const benchmark = benchmarkSchema.parse(
 				JSON.parse(readFileSync(path, "utf8")),
@@ -133,10 +132,10 @@ export async function admitExecution(
 			if (
 				invocation.mode === "publish" &&
 				(benchmark.kind !== "independent" ||
-					benchmark.observations.length === 0)
+					benchmark.observations.length > 0 !== measured)
 			)
 				throw new Error(
-					"Publication requires independent benchmark observations",
+					"Publication requires independent benchmark observations, or none if the policy does not measure accuracy",
 				);
 		}
 		const objectKey = `runs/${releaseId}/inputs/${name}.${pin.sha256}.${randomUUID()}.json`;
@@ -154,7 +153,7 @@ export async function admitExecution(
 	const benchmark = await retain("benchmark");
 	let replayArchive: Execution["replayArchive"] = null;
 	let sourceDefinitionSha256 = digestJson(
-		defaultReleaseSources(new Date(invocation.order.createdAt)),
+		releaseSourcesFor(invocation.order.createdAt),
 	);
 	if (invocation.replayReleaseId !== null) {
 		const archiveKey = `runs/${invocation.replayReleaseId}/sources.json`;

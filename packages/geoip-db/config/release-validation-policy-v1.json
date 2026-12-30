@@ -1,27 +1,28 @@
 {
   "schemaVersion": "1",
-  "version": "release-validation-v1-draft",
+  "version": "release-validation-v1",
   "review": {
-    "state": "pending",
-    "reviewerId": null,
-    "reviewedAt": null
+    "state": "approved",
+    "reviewerId": "jaredwray",
+    "reviewedAt": "2026-12-30T23:20:21Z"
   },
-  "calibrationSha256": null,
+  "calibrationSha256": "b445f30edeea6d81e98829d0068a41fb7f8382b5d7df3514b6a145e55db7437a",
   "quality": {
     "schemaVersion": "1",
-    "version": "quality-v1-draft",
+    "version": "quality-unmeasured-v1",
     "review": {
-      "state": "pending",
-      "reviewerId": null,
-      "reviewedAt": null
+      "state": "approved",
+      "reviewerId": "jaredwray",
+      "reviewedAt": "2026-12-30T23:20:21Z"
     },
     "calibrationSha256": null,
+    "accuracyStatus": "not-measured",
     "holdoutAfter": "2026-09-01T00:00:00Z",
     "maxObservationAgeDays": 30,
     "maxUncertaintyKm": 10,
     "maxSamplesPerNetwork": 5,
     "bootstrapReplicates": 1000,
-    "requireBaseline": true,
+    "requireBaseline": false,
     "segments": [
       {
         "scope": {
@@ -60,8 +61,21 @@
     "maxIntakeHours": 24,
     "maxAsnSkewHours": 24,
     "dbipGraceHours": 72,
-    "allowPreviousDbipEdition": false
+    "allowPreviousDbipEdition": true
   },
-  "changes": null,
-  "limits": null
+  "changes": {
+    "maxRowDecreaseBps": 1500,
+    "maxAddressDecreaseBps": 1000,
+    "maxUnknownIncreaseBps": 500,
+    "maxRangeChurnBps": 7500,
+    "maxArtifactGrowthBps": 1500,
+    "maxRuntimeGrowthBps": 10000,
+    "maxMemoryGrowthBps": 5000,
+    "maxScratchGrowthBps": 5000
+  },
+  "limits": {
+    "maxBuildRuntimeMs": 7200000,
+    "maxPeakRssBytes": 4294967296,
+    "maxPeakScratchBytes": 9663676416
+  }
 }

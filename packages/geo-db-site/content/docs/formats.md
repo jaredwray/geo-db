@@ -7,7 +7,7 @@ All three downloads originate from one canonical SQLite candidate. The release m
 
 ## City MMDB
 
-The database type is `NetInfo-City`. Records use these standard MMDB paths when values are known:
+The database type is `geo-db-City`. Records use these standard MMDB paths when values are known:
 
 | Field | Meaning |
 |---|---|
@@ -20,7 +20,7 @@ Unknown fields and empty parent objects are omitted. A real zero coordinate stay
 
 ## ASN MMDB
 
-The database type is `NetInfo-ASN`.
+The database type is `geo-db-ASN`.
 
 | Field | Meaning |
 |---|---|

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { evaluateQuality } from "../../../src/validate/quality/evaluate.js";
 import { renderQualityReport } from "../../../src/validate/quality/render.js";
-import { evaluation } from "./fixtures.js";
+import { evaluation, unmeasured } from "./fixtures.js";
 
 describe("public quality reports", () => {
 	it("renders aggregate rates, clustered intervals, distances and checks without private rows", () => {
@@ -49,6 +49,18 @@ describe("public quality reports", () => {
 		expect(html).toContain("incomplete (optional)");
 		expect(html).toContain("restricted-use: 1");
 		expect(html).toContain("Benchmark quality: incomplete");
+	});
+	it("does not say that release checks passed when it has no evidence of them", () => {
+		const options = { ...evaluation(), ...unmeasured() };
+		options.policy.review = {
+			state: "rejected",
+			reviewerId: "fixture-reviewer",
+			reviewedAt: "2026-09-03T00:00:00Z",
+		};
+		const html = renderQualityReport(evaluateQuality(options));
+		expect(html).toContain("<h1>Accuracy not measured</h1>");
+		expect(html).toContain("Result of the other quality checks: fail.");
+		expect(html).not.toContain("The release passed");
 	});
 	it("escapes every public text surface, including declared selection metadata", () => {
 		const options = evaluation();

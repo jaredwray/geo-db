@@ -28,6 +28,7 @@ export async function readPublicReport(
 			quality.assessedAt,
 			quality.inputs.candidateSha256,
 			quality.inputs.benchmarkSha256,
+			quality.accuracyStatus,
 			quality.verdict,
 		],
 		[
@@ -35,6 +36,7 @@ export async function readPublicReport(
 			bundle.report.createdAt,
 			bundle.manifest.candidateSha256,
 			bundle.report.benchmarkSha256,
+			bundle.report.accuracyStatus,
 			"pass",
 		],
 		"public benchmark report",

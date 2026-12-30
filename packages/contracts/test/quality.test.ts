@@ -136,11 +136,27 @@ describe("private benchmark and quality policy contracts", () => {
 			})),
 		},
 		{ bootstrapReplicates: 0 },
+		{ accuracyStatus: undefined },
+		{ accuracyStatus: "not-measured" },
 		{ maxSamplesPerNetwork: 0 },
 	])("rejects invalid or uncalibrated policy %#", (patch) => {
 		expect(qualityPolicySchema.safeParse({ ...policy, ...patch }).success).toBe(
 			false,
 		);
+	});
+	it("approves a policy that does not measure accuracy without accuracy floors", () => {
+		expect(
+			qualityPolicySchema.safeParse({
+				...policy,
+				accuracyStatus: "not-measured",
+				calibrationSha256: null,
+				segments: policy.segments.map((row) => ({
+					...row,
+					minimumRates: {},
+					maximumDrops: {},
+				})),
+			}).success,
+		).toBe(true);
 	});
 	it("supports explicit country and network requirements", () => {
 		const segments = [

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { admitExecution } from "../../src/execution/admit.js";
 import {
@@ -20,6 +20,9 @@ import {
 	defaultReleaseSources,
 	sourceArchiveSchema,
 } from "../../src/sources/archive.js";
+import { digestJson } from "../../src/validate/release/sources.js";
+import { unmeasured } from "../validate/quality/fixtures.js";
+import { policy } from "../validate/release/fixtures.js";
 import { fixture } from "./fixture.js";
 
 let root: string, env: ReturnType<typeof fixture>;
@@ -71,7 +74,7 @@ it.each(["settings", "runtime"])(
 		await expect(admit()).rejects.toThrow("duplicate");
 	},
 );
-it.each(["disabled", "policy", "synthetic", "empty", "pin"])(
+it.each(["disabled", "policy", "synthetic", "empty", "unmeasured", "pin"])(
 	"rejects unsafe %s admission",
 	async (reason) => {
 		if (reason === "disabled") env.settings.publicationEnabled = false;
@@ -83,6 +86,11 @@ it.each(["disabled", "policy", "synthetic", "empty", "pin"])(
 			policy.calibrationSha256 = null;
 			env.settings.policy = env.retain("config/policy-2.json", policy);
 		}
+		if (reason === "unmeasured")
+			env.settings.policy = env.retain("config/policy-2.json", {
+				...policy(),
+				quality: unmeasured().policy,
+			});
 		if (reason === "synthetic" || reason === "empty") {
 			const data = JSON.parse(
 				env.control.objects.get(env.settings.benchmark.key)?.bytes.toString(),
@@ -135,6 +143,27 @@ it("admits the committed weekly settings with an empty bucket", async () => {
 	env.settings = settingsSchema.parse(committed);
 	env.control.objects.clear();
 	await expect(admit()).rejects.toThrow("committed");
+});
+it("publishes with the committed settings and the approved policy", async () => {
+	const directory = resolve(import.meta.dirname, "../../config");
+	const read = (name: string) => readFileSync(join(directory, name), "utf8");
+	const committed = JSON.parse(read("weekly-build.json"));
+	committed.storage.endpoint = env.settings.storage.endpoint;
+	const policyText = read(basename(committed.policy.key));
+	const approved = JSON.parse(policyText);
+	env.control.set(committed.policy.key, policyText);
+	env.settings = settingsSchema.parse(committed);
+	// DB-IP adds the January edition some hours after this build starts.
+	env.invocation.order.createdAt = "2027-01-01T00:23:00Z";
+	const execution = await readExecution(env.control, await admit());
+	expect(execution.request.mode).toBe("publish");
+	expect(execution.configuration.sourceDefinitionSha256).toBe(
+		digestJson(defaultReleaseSources(new Date("2026-12-01"))),
+	);
+	expect(approved.freshness.allowPreviousDbipEdition).toBe(true);
+	expect(approved.calibrationSha256).toBe(
+		hash(read("release-calibration-v1.json")),
+	);
 });
 it("captures the direct API baseline rather than public cached discovery", async () => {
 	const id = "2026-09-19.123456789.1";

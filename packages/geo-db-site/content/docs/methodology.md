@@ -5,6 +5,12 @@ order: 3
 
 Coverage asks whether a database represents an address or field. Accuracy asks whether a prediction agrees with reviewed evidence. A large database can have poor accuracy; a high benchmark score can still leave important groups unvalidated.
 
+## Look for the accuracy label
+
+Each release report says if a benchmark measured the accuracy of that release. The label "Accuracy not measured" means that we do not know how often its locations are correct. Such a release passed the source, format, and integrity checks only.
+
+The sections below about samples, intervals, and distances apply to releases with a measured accuracy.
+
 ## Read the sample before the score
 
 Per-release reports show supplied and selected observations, every exclusion reason, observation counts and network counts. Public reports contain aggregates, not raw IP addresses, private coordinates or evidence links.
@@ -20,7 +26,7 @@ Synthetic tests check that the software behaves correctly. They do not establish
 3. **Compare the same evidence.** Use the same benchmark and quality policy for the candidate and the previous release. A better result in one group must not hide a failed check in a different group.
 4. **Publish the totals.** Release reports show sample sizes, exclusions, limits, and measured changes. They do not show IP addresses or device coordinates.
 
-A candidate must pass all required release checks before publication. We do not make claims about production accuracy now. First we need a reviewed benchmark of real locations and approved quality limits.
+A candidate must pass all required release checks before publication. We do not make claims about production accuracy now. First we need a reviewed benchmark of real locations and approved quality limits. Until then, each release has the label "Accuracy not measured".
 
 ## Missing predictions count
 
@@ -42,4 +48,4 @@ When a baseline is supplied, candidate and baseline columns evaluate the same se
 
 Required release checks bind the source set, canonical SQLite, MMDB exports, compressed SQLite, notices, validation evidence and build measurements to one release. Website builds verify the public metadata and its recorded hashes. They do not download the database files or rerun the private benchmark.
 
-After downloading a file, verify its advertised SHA-256 yourself. A passing report describes the reviewed sample and recorded checks; it does not guarantee a household location or population-wide accuracy.
+After downloading a file, verify its advertised SHA-256 yourself. A passing report describes the recorded checks and, if there is one, the reviewed sample; it does not guarantee a household location or population-wide accuracy.

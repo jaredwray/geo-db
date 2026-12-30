@@ -30,6 +30,7 @@ import { type ObjectStore, restoreObject } from "../release/objects.js";
 import {
 	acquireSourceArchive,
 	defaultReleaseSources,
+	releaseSourcesFor,
 	replaySourceArchive,
 	type SourceArchive,
 	sourceArchiveSchema,
@@ -131,16 +132,17 @@ export async function runReleaseBuild(
 		json(pins.configuration.path),
 	);
 	releaseValidationPolicySchema.parse(json(pins.policy.path));
-	let sourceDate = request.order.createdAt;
+	let definitions = releaseSourcesFor(request.order.createdAt);
 	if (replay !== null) {
 		const dbip = replay.sources.find((entry) => entry.source.id === "dbip");
 		if (dbip === undefined)
 			throw new Error("Replay archive is missing the dbip source");
 		if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(dbip.source.edition))
 			throw new Error("Replay dbip edition must be a valid YYYY-MM month");
-		sourceDate = `${dbip.source.edition}-01T00:00:00Z`;
+		definitions = defaultReleaseSources(
+			new Date(`${dbip.source.edition}-01T00:00:00Z`),
+		);
 	}
-	const definitions = defaultReleaseSources(new Date(sourceDate));
 	assertEqual(
 		configuration.sourceDefinitionSha256,
 		digestJson(definitions),

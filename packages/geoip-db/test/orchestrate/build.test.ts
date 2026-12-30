@@ -34,6 +34,7 @@ import { fixture as executionFixture } from "../execution/fixture.js";
 import { commit, releaseFixture } from "../publish/fixture.js";
 import { stores } from "../publish/publisher-fixture.js";
 import { MemoryStore } from "../release/memory-store.js";
+import { unmeasured } from "../validate/quality/fixtures.js";
 import {
 	readJson,
 	rebind,
@@ -196,6 +197,32 @@ it("builds real SQLite/MMDB files in child processes, retains verified private e
 		),
 	).toEqual([]);
 }, 20000);
+it("builds and validates with the previous DB-IP edition on the first day of a month", async () => {
+	vi.setSystemTime(new Date("2026-10-01T02:30:00Z"));
+	const request = readJson(input.request.path);
+	request.releaseId = "2026-10-01.123456789.1";
+	request.order.createdAt = "2026-10-01T00:23:00Z";
+	const { policy: quality, benchmark } = unmeasured();
+	const policy = readJson(input.policy.path);
+	policy.quality = quality;
+	policy.freshness.allowPreviousDbipEdition = true;
+	input.policy = await writePin(input.policy.path, policy);
+	input.benchmark = await writePin(
+		join(directory, "benchmark.json"),
+		benchmark,
+	);
+	const configuration = readJson(input.configuration.path);
+	configuration.validationPolicySha256 = input.policy.sha256;
+	configuration.benchmarkSha256 = input.benchmark.sha256;
+	input.configuration = await writePin(input.configuration.path, configuration);
+	request.build.configSha256 = input.configuration.sha256;
+	input.request = await writePin(input.request.path, request);
+	expect((await run()).status).toBe("ready");
+	expect(diagnostics).toEqual([]);
+	expect(fetch.mock.calls.map(([url]) => String(url))).toContain(
+		"https://download.db-ip.com/free/dbip-city-lite-2026-09.csv.gz",
+	);
+});
 it("reuses the sealed private source archive on a new attempt without fetching different upstream bytes", async () => {
 	expect((await run()).status).toBe("ready");
 	input.outputDirectory = join(directory, "retry");

@@ -4,6 +4,19 @@ This is E1 of the database build plan. It evaluates a pinned canonical SQLite da
 
 The repository has no reviewed real-world benchmark or calibrated production accuracy floors. The checked-in [empty benchmark](../packages/geoip-db/config/benchmark-unseeded-v1.json) and [draft policy](../packages/geoip-db/config/quality-policy-v1.draft.json) intentionally produce an **incomplete** result. The draft sample counts, age, uncertainty, and network cap are starting configuration for review, not measured or approved quality targets. Its accuracy/regression thresholds remain unset. Synthetic fixtures and agreement with build-input providers cannot establish independent accuracy.
 
+## Release without an accuracy measurement
+
+The policy field `accuracyStatus` has two values:
+
+| Value | Meaning |
+| --- | --- |
+| `measured` | The benchmark must have observations. An approved policy needs calibration evidence and accuracy floors. |
+| `not-measured` | The benchmark must have no observations. The policy cannot have accuracy floors. |
+
+A policy with `not-measured` still needs the approval of the owner. The report then has a required check, `accuracy-not-measured`, and no required segments.
+The version-2 release report also contains `accuracyStatus`. The site and the public report show the label "Accuracy not measured" from this field.
+The evaluator rejects a `not-measured` policy if the benchmark has observations. Thus a release cannot hide a result.
+
 ## Freeze and review evidence
 
 The schemas are exported from `@geo-db/contracts`: `benchmarkObservationSchema`, `benchmarkSchema`, and `qualityPolicySchema`. Benchmark files are private. Maintain the records in a private review system or versioned files; MongoDB can hold the working records, but the evaluator consumes an immutable JSON snapshot and requires no live database connection.
