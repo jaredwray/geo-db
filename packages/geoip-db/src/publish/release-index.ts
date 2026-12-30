@@ -60,13 +60,13 @@ async function describeRelease(
 }
 
 /**
- * Write the public release list after `latest.json` selects a release. `base` is the
- * release before it. An interrupted publisher can leave `base` out of the list.
+ * Make the public release list agree with the current `latest.json`. Do this before and
+ * after each change of `latest.json`. Then a stopped publisher cannot remove a release
+ * from the list, because the next publisher adds it first.
  */
 export async function updateReleaseIndex(
 	api: RecordStore,
 	pointer: LatestRelease,
-	base: LatestRelease | null,
 ) {
 	for (let attempt = 1; ; attempt++) {
 		const saved = await readRecord(api, "index.json");
@@ -76,25 +76,24 @@ export async function updateReleaseIndex(
 			saved === null
 				? []
 				: releaseIndexSchema.parse(JSON.parse(saved.text)).releases;
-		for (const entry of [base, pointer])
-			if (
-				entry !== null &&
-				!releases.some((release) => release.releaseId === entry.releaseId)
-			)
-				releases.push(await describeRelease(api, entry));
+		if (!releases.some((release) => release.releaseId === pointer.releaseId))
+			releases.push(await describeRelease(api, pointer));
 		releases.sort((a, b) => compareReleaseOrder(b.order, a.order));
-		const index = releaseIndexSchema.parse({
-			schemaVersion: "1",
-			kind: "geo-db-release-index",
-			updatedAt: pointer.publishedAt,
-			currentReleaseId: pointer.releaseId,
-			releases,
-		});
+		const body = encode(
+			releaseIndexSchema.parse({
+				schemaVersion: "1",
+				kind: "geo-db-release-index",
+				updatedAt: pointer.publishedAt,
+				currentReleaseId: pointer.releaseId,
+				releases,
+			}),
+		);
+		if (saved?.text === body) return;
 		try {
 			await writeExact(
 				api,
 				"index.json",
-				encode(index),
+				body,
 				saved === null ? "absent" : { etag: saved.etag },
 			);
 			return;

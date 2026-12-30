@@ -65,7 +65,7 @@ for (const state of ["empty", "latest", "fallback", "pinned"]) {
 // The production Worker in the Cloudflare runtime, with the production configuration
 // and headers. Its release origin has only the synthetic release.
 fixture.store.set("latest.json", encode(latest));
-await updateReleaseIndex(fixture.store, latest, null);
+await updateReleaseIndex(fixture.store, latest);
 const site = await buildSite(production, root, "2026-09-22T17:00:00Z");
 const assets = join(root, "live");
 cpSync(site.path, assets, { recursive: true, dereference: true });

@@ -66,9 +66,10 @@ The Worker in `packages/geo-db-site/src/worker` reads this list for each page. A
 | `/` | The static home page with the current release and its downloads |
 | `/reports/` | The list of all releases |
 | `/reports/releases/<releaseId>.<manifestSha256>/` | The report of one release, and its `report.json` |
-| `/releases.json`, `/reports/index.json` | A redirect to `index.json` |
 
-All other paths are static files. The Worker has these rules:
+All other paths are static files. `/releases.json` and `/reports/index.json` describe only the deployed build. Use `index.json` to find releases.
+
+The Worker has these rules:
 
 - The list cannot select a different server. Each URL must be in the directory of its release at `RELEASE_ORIGIN`.
 - The home page and the release list trust `index.json`. The publisher verified each file before it wrote the list.

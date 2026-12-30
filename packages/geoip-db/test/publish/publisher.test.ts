@@ -159,6 +159,22 @@ it("lists each published release for the site, newest first, with its download f
 		}
 	}
 });
+it("keeps each release in the list after two consecutive publishers stop", async () => {
+	// The first publisher stopped after `latest.json`, thus no list exists.
+	installPrior(env, prior);
+	options = await publicationOptions(next, scratch);
+	const put = env.api.put.bind(env.api);
+	vi.spyOn(env.api, "put").mockImplementation(async (key, body, condition) => {
+		if (key === "index.json" && body.includes(next.manifest.releaseId))
+			throw new Error("stopped");
+		return put(key, body, condition);
+	});
+	await expect(publishRelease(env, options)).rejects.toThrow("stopped");
+	expect((await readLatest(env.api))?.value.releaseId).toBe(
+		next.manifest.releaseId,
+	);
+	expect((await readIndex()).currentReleaseId).toBe(prior.manifest.releaseId);
+});
 it("writes the list again after a competing write, and stops after three conflicts", async () => {
 	const put = env.api.put.bind(env.api);
 	let conflicts = 0;

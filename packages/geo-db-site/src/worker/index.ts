@@ -107,8 +107,6 @@ async function handleRequest(
 				"This list has each published release. It changes when we publish a release.",
 			),
 		);
-	if (pathname === "/releases.json" || pathname === "/reports/index.json")
-		return Response.redirect(new URL("index.json", origin).href, 302);
 	const release = list.releases.find((entry) =>
 		pathname.startsWith(`/reports/${reportPath(entry)}`),
 	);

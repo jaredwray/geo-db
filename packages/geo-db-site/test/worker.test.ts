@@ -17,7 +17,7 @@ async function publish(name: "prior" | "current") {
 	const { store } = data.current;
 	const value = { ...pointer(data[name]), publicationId: name };
 	store.set("latest.json", encode(value));
-	await updateReleaseIndex(store, value, null);
+	await updateReleaseIndex(store, value);
 	return value;
 }
 const folder = (pin: { releaseId: string; manifestSha256: string }) =>
@@ -177,14 +177,11 @@ it.each(["failure", "redirect", "other server"])(
 		expect((await get("/reports/")).status).toBe(503);
 	},
 );
-it("sends old addresses to the page or list that replaces them", async () => {
+it("sends the file address of a report to its page", async () => {
 	const path = folder(await publish("current"));
-	for (const [from, to] of [
-		["/releases.json", `${origin}index.json`],
-		["/reports/index.json", `${origin}index.json`],
-		[`${path}index.html`, `https://geo-db.org${path}`],
-	])
-		expect((await get(from)).headers.get("location")).toBe(to);
+	expect((await get(`${path}index.html`)).headers.get("location")).toBe(
+		`https://geo-db.org${path}`,
+	);
 });
 it("gives all other requests to the static files", async () => {
 	const path = folder(await publish("current"));

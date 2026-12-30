@@ -121,6 +121,8 @@ async function finalize(
 		(pointer.action === "rollback" ||
 			recent(assessedAt, intent.maxAssessmentAgeMs))
 	) {
+		// A stopped publisher can leave the current release out of the list.
+		if (intent.base !== null) await updateReleaseIndex(api, intent.base.value);
 		try {
 			await api.put(
 				"latest.json",
@@ -136,8 +138,7 @@ async function finalize(
 		}
 	}
 	// Before the completion record, thus a recovery also completes the list.
-	if (outcome === "published")
-		await updateReleaseIndex(api, pointer, intent.base?.value ?? null);
+	if (outcome === "published") await updateReleaseIndex(api, pointer);
 	const finished = stateSchema.parse({
 		...state.value,
 		state: "finished",

@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { sha256 } from "../src/files.js";
 
 for (const theme of ["light", "dark"] as const) {
 	for (const width of [390, 1440]) {
@@ -188,6 +189,18 @@ test("the production Worker shows the published release without a script", async
 	).toBeVisible();
 	await audit();
 	expect((await request.get(`${origin}/docs/formats/`)).status()).toBe(200);
+	// A later build reads these two files with `publishedSite`. They must agree.
+	const snapshot = await (await request.get(`${origin}/snapshot.json`)).json();
+	const releases = await request.get(`${origin}/releases.json`, {
+		maxRedirects: 0,
+	});
+	expect(releases.status()).toBe(200);
+	expect(snapshot.files).toContainEqual(
+		expect.objectContaining({
+			path: "releases.json",
+			sha256: sha256(await releases.body()),
+		}),
+	);
 	expect((await request.get(`${origin}/reports/releases/x/`)).status()).toBe(
 		404,
 	);

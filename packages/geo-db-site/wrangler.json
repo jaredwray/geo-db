@@ -13,9 +13,7 @@
 		"binding": "ASSETS",
 		"run_worker_first": [
 			"/",
-			"/releases.json",
 			"/reports/",
-			"/reports/index.json",
 			"/reports/releases/*"
 		],
 		"html_handling": "auto-trailing-slash",
