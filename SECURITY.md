@@ -19,7 +19,7 @@ We will acknowledge receipt, work with you on a coordinated disclosure timeline,
 
 ## How this repository is secured
 
-These measures are in the repository:
+This repository follows the [defense-in-depth](https://github.com/jaredwray/agentic/blob/main/skills/security/defense-in-depth/SKILL.md) checklist. [DEFENSE_IN_DEPTH.md](./DEFENSE_IN_DEPTH.md) records the progress. These measures are in the repository:
 
 - CI does not commit generated output.
 - Each GitHub Action has a full commit SHA.
@@ -29,4 +29,8 @@ These measures are in the repository:
 - The lockfile is committed. CI installs with `--frozen-lockfile`.
 - pnpm waits 7 days before it uses a new package version. It also blocks install scripts that are not in the list.
 - `.github/CODEOWNERS` names an owner for the workflows and the scripts.
+- pnpm stops an install if a new version has weaker trust evidence than an earlier version.
+- Go examines each module against `go.sum`. The checksum database stays on.
+- Socket examines each dependency change. Aikido scans each pull request.
 - Cloud development environments install packages through Aikido Safe Chain.
+- The Dev Container image has a digest.
