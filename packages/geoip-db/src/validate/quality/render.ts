@@ -7,9 +7,6 @@ export const escapeHtml = (value: string) =>
 		.replaceAll(">", "&gt;")
 		.replaceAll('"', "&quot;")
 		.replaceAll("'", "&#39;");
-/** Each public page shows this text for a release without an accuracy measurement. */
-export const accuracyNotMeasured =
-	"We did not measure how often the locations in this release are correct. The release passed the source, format, and integrity checks. These checks do not show that a location is correct.";
 const percent = (value: number | null) =>
 	value === null ? "—" : `${(value * 100).toFixed(2)}%`;
 function metric(value: Metric): string {
@@ -60,7 +57,7 @@ export function renderQualityContent(report: PublicQualityResult): string {
 			.join("")}</dl></section>`;
 		// A segment table without a sample can look like a result. Do not show one.
 		if (report.accuracyStatus === "not-measured")
-			return `<h1>Accuracy not measured</h1><p class="notice">${accuracyNotMeasured}</p>${checksTable}${digests}`;
+			return `<h1>Accuracy not measured</h1><p class="notice">We did not measure how often the locations in this release are correct. Result of the other quality checks: ${escapeHtml(report.verdict)}.</p>${checksTable}${digests}`;
 		const excluded = Object.entries(report.selection.excluded)
 			.map(([reason, total]) => `<li>${escapeHtml(reason)}: ${total}</li>`)
 			.join("");

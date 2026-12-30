@@ -291,6 +291,7 @@ it("labels a verified release without an accuracy measurement and shows no resul
 	expect(report.report.verdict).toBe("pass");
 	const html = renderReleasePage(report, "https://releases.example/");
 	expect(html).toContain("<strong>Accuracy not measured.</strong>");
+	expect(html).toContain("The release passed the source, format");
 	expect(html).toContain("<h2>Accuracy not measured</h2>");
 	expect(html).toContain("accuracy-not-measured");
 	expect(html).not.toContain("Independent benchmark results");

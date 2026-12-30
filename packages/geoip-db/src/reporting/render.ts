@@ -1,10 +1,12 @@
 import {
-	accuracyNotMeasured,
 	escapeHtml,
 	renderQualityContent,
 } from "../validate/quality/render.js";
 import type { PublicReport } from "./read.js";
 
+/** Only a verified release can show this text. It is for a release without an accuracy measurement. */
+export const accuracyNotMeasured =
+	"We did not measure how often the locations in this release are correct. The release passed the source, format, and integrity checks. These checks do not show that a location is correct.";
 export const reportStyle = `:root{color-scheme:light dark;--paper:#f4f6f3;--ink:#172e28;--card:#fff;--line:#d6ded8;--muted:#496157;--accent:#166047}*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,sans-serif;background:var(--paper);color:var(--ink)}header,main,footer{max-width:1120px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:24px;flex-wrap:wrap}header a{font-weight:700}nav{display:flex;gap:24px;flex-wrap:wrap}a{color:var(--accent);text-underline-offset:4px}a:focus-visible,section:focus-visible{outline:3px solid var(--accent);outline-offset:5px}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.15;letter-spacing:-.04em;overflow-wrap:anywhere}h2{font-size:1.4rem;line-height:1.3;margin-top:0}h3{font-size:1.05rem}.eyebrow,dt{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700}.lede{max-width:760px;font-size:1.15rem}.notice,section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;margin:24px 0;overflow:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--line)}small,footer{color:var(--muted)}code,pre,dd{font-family:ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap}dd{margin:4px 0 20px;font-size:.85rem}pre{font-size:.8rem}.hash{max-width:28rem;display:block;font-size:.75rem}.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:8px;background:var(--card);padding:8px;z-index:2}@media(max-width:600px){header,main,footer{padding:16px}section,.notice{padding:16px}th,td{padding:8px}.hash{max-width:13rem}}@media(prefers-color-scheme:dark){:root{--paper:#10241e;--ink:#e3eee6;--card:#173028;--line:#355247;--muted:#bbccbf;--accent:#95dfb8}}@media print{:root{color-scheme:light;--paper:#fff;--ink:#000;--card:#fff;--line:#777;--muted:#333;--accent:#06452f}body{background:var(--paper);color:var(--ink)}header nav,.skip{display:none}section{break-inside:avoid}}\n`;
 
 function page(title: string, content: string, prefix: string) {
