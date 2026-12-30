@@ -44,7 +44,7 @@ cp "$INSTALLER" "$2"'
   # The generated shim removes its directory from PATH, as Safe Chain does.
   write_exec "$box/generated-shim" 'PATH=/usr/bin:/bin exec "$HOME/.safe-chain/bin/safe-chain" "${0##*/}" "$@"'
   write_exec "$box/safe-chain" 'if [ "$1" = setup-ci ]; then
-  for name in npm npx pnpm pnpx pip pip3 pipx uv uvx poetry pdm; do
+  for name in npm npx pnpm pnpx pip pip3 pipx uv uvx poetry pdm python python3; do
     cp "$GENERATED_SHIM" "$HOME/.safe-chain/shims/$name"
   done
   exit 0
@@ -119,7 +119,17 @@ if grep -q unprotected "$box/log"; then
 fi
 [[ $(grep -c '^export PATH' "$box/env") -eq 1 ]] || fail "the PATH line is not there one time"
 grep -q '^export PATH' "$box/home/.bashrc" || fail "the shell does not get the PATH line"
-expect_blocked python3 -m pip install x
+cmp -s "$box/generated-shim" "$shims/python3" || fail "python3 does not have the Safe Chain shim"
+
+# The shims stay on PATH when Safe Chain is not there. They must not run the real command.
+case_name=safe-chain-is-missing
+mv "$box/home/.safe-chain/bin/safe-chain" "$box/moved"
+: > "$box/log"
+if later pnpm install; then
+  fail "pnpm install passed"
+fi
+grep -q 'safe-chain is not on PATH' "$box/output" || fail "wrong error"
+[[ ! -s "$box/log" ]] || fail "a real command started"
 
 # Codespaces and Cursor have no environment file, thus no stubs are there first.
 new_case no-environment-file
