@@ -21,6 +21,7 @@ import { hash } from "../../src/publish/records.js";
 import { buildReleaseReports } from "../../src/reporting/build.js";
 import { readPublicReport } from "../../src/reporting/read.js";
 import {
+	archivedRelease,
 	renderReleasePage,
 	renderReportIndex,
 } from "../../src/reporting/render.js";
@@ -255,8 +256,8 @@ it("escapes archive links, identifiers, timestamps and provenance at the renderi
 	});
 	for (const html of [
 		renderReleasePage(report, "https://releases.example/"),
-		renderReportIndex([report], null),
-		renderReportIndex([report], null, hostile),
+		renderReportIndex([archivedRelease(report)], null),
+		renderReportIndex([archivedRelease(report)], null, hostile),
 	]) {
 		expect(html).not.toContain(hostile);
 		expect(html).toContain("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
@@ -265,11 +266,11 @@ it("escapes archive links, identifiers, timestamps and provenance at the renderi
 
 it("describes the archive as its builder chose it", async () => {
 	const report = await read();
-	expect(renderReportIndex([report], null)).toContain(
+	expect(renderReportIndex([archivedRelease(report)], null)).toContain(
 		"<p>This is a curated snapshot of explicitly pinned releases, not a live latest-release feed. Keep a release ID",
 	);
 	const html = renderReportIndex(
-		[report],
+		[archivedRelease(report)],
 		null,
 		"Every published release stays listed.",
 	);
@@ -296,12 +297,12 @@ it("labels a verified release without an accuracy measurement and shows no resul
 	expect(html).toContain("accuracy-not-measured");
 	expect(html).not.toContain("Independent benchmark results");
 	expect(html).not.toContain("95% interval");
-	expect(renderReportIndex([report], null)).toContain(
+	expect(renderReportIndex([archivedRelease(report)], null)).toContain(
 		"Passing release checks · Accuracy not measured",
 	);
-	expect(renderReportIndex([await read()], null)).not.toContain(
-		"Accuracy not measured",
-	);
+	expect(
+		renderReportIndex([archivedRelease(await read())], null),
+	).not.toContain("Accuracy not measured");
 });
 
 it("fails before publication if metadata cleanup fails after a successful read", async () => {

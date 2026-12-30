@@ -64,6 +64,11 @@ it("commits the Wrangler configuration the deploy command uses", () => {
 		workers_dev: false,
 		routes: [{ pattern: "geo-db.org", custom_domain: true }],
 	});
+	// The base settings do not give their variables to an environment.
+	for (const environment of environments)
+		expect(config.env[environment].vars.RELEASE_ORIGIN).toBe(
+			"https://download.geo-db.org/",
+		);
 	const file = join(root, site.packageDir, "wrangler.json");
 	expect(readFileSync(file, "utf8")).toBe(
 		`${JSON.stringify(config, null, "\t")}\n`,

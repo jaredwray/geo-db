@@ -43,7 +43,7 @@ it("streams exact bytes from the configured prefix, disabling redirects and requ
 	expect(fetch).toHaveBeenCalledWith(
 		new URL(`https://example.com/downloads/${key}`),
 		{
-			redirect: "error",
+			redirect: "manual",
 			cache: "no-store",
 			headers: {
 				"accept-encoding": "identity",
@@ -53,7 +53,7 @@ it("streams exact bytes from the configured prefix, disabling redirects and requ
 		},
 	);
 });
-it.each([404, 403, 500])(
+it.each([404, 302, 403, 500])(
 	"cancels failed HTTP %s response bodies",
 	async (status) => {
 		const response = new Response("failure", { status });

@@ -29,6 +29,7 @@ import {
 	samePointer,
 	writeExact,
 } from "./records.js";
+import { updateReleaseIndex } from "./release-index.js";
 import {
 	type PublicationIntent,
 	readState,
@@ -120,6 +121,8 @@ async function finalize(
 		(pointer.action === "rollback" ||
 			recent(assessedAt, intent.maxAssessmentAgeMs))
 	) {
+		// A stopped publisher can leave the current release out of the list.
+		if (intent.base !== null) await updateReleaseIndex(api, intent.base.value);
 		try {
 			await api.put(
 				"latest.json",
@@ -134,6 +137,8 @@ async function finalize(
 			else if (samePointer(current, intent.base)) throw error;
 		}
 	}
+	// Before the completion record, thus a recovery also completes the list.
+	if (outcome === "published") await updateReleaseIndex(api, pointer);
 	const finished = stateSchema.parse({
 		...state.value,
 		state: "finished",

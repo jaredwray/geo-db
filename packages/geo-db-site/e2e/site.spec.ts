@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { sha256 } from "../src/files.js";
 
 for (const theme of ["light", "dark"] as const) {
 	for (const width of [390, 1440]) {
@@ -145,4 +146,63 @@ test("works with JavaScript disabled and returns real 404s", async ({
 	for (const path of ["missing", ".metadata/", "docula.config.json"])
 		expect((await request.get(`/latest/${path}`)).status()).toBe(404);
 	await context.close();
+});
+test("the production Worker shows the published release without a script", async ({
+	page,
+	request,
+}) => {
+	const origin = "http://127.0.0.1:4188";
+	const errors: string[] = [];
+	page.on("console", (message) => {
+		if (message.type() === "error") errors.push(message.text());
+	});
+	const audit = async () => {
+		expect(
+			(
+				await new AxeBuilder({ page })
+					.withTags(["wcag2a", "wcag2aa", "wcag21aa", "best-practice"])
+					.analyze()
+			).violations,
+		).toEqual([]);
+		expect(await page.locator("script").count()).toBe(0);
+	};
+	const home = await page.goto(`${origin}/`);
+	expect(home?.headers()).toMatchObject({
+		"cache-control": "no-cache",
+		"content-security-policy": expect.stringContaining("default-src 'none'"),
+		"x-content-type-options": "nosniff",
+	});
+	await expect(
+		page.getByText("Latest verified release", { exact: true }),
+	).toBeVisible();
+	await expect(page.getByRole("link", { name: /^Download / })).toHaveCount(3);
+	await audit();
+	// The Worker verifies the release metadata in the Cloudflare runtime.
+	await page.getByRole("link", { name: /Read this release/ }).click();
+	await expect(
+		page.getByRole("heading", { name: "Release verification" }),
+	).toBeVisible();
+	await audit();
+	await page.getByRole("link", { name: "Release archive" }).click();
+	await expect(
+		page.getByRole("heading", { name: "Release archive" }),
+	).toBeVisible();
+	await audit();
+	expect((await request.get(`${origin}/docs/formats/`)).status()).toBe(200);
+	// A later build reads these two files with `publishedSite`. They must agree.
+	const snapshot = await (await request.get(`${origin}/snapshot.json`)).json();
+	const releases = await request.get(`${origin}/releases.json`, {
+		maxRedirects: 0,
+	});
+	expect(releases.status()).toBe(200);
+	expect(snapshot.files).toContainEqual(
+		expect.objectContaining({
+			path: "releases.json",
+			sha256: sha256(await releases.body()),
+		}),
+	);
+	expect((await request.get(`${origin}/reports/releases/x/`)).status()).toBe(
+		404,
+	);
+	expect(errors).toEqual([]);
 });

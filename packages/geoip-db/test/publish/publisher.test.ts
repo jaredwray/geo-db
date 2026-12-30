@@ -7,6 +7,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { releaseIndexSchema } from "@geo-db/contracts";
 import {
 	afterAll,
 	afterEach,
@@ -82,6 +83,10 @@ const recover = () =>
 		scratchDirectory: scratch,
 		limits: options.limits,
 	});
+const readIndex = async () =>
+	releaseIndexSchema.parse(
+		JSON.parse((await readRecord(env.api, "index.json"))?.text as string),
+	);
 const noCommit = () => {
 	expect(env.api.objects.has(manifestKey())).toBe(false);
 	expect(env.api.objects.has("latest.json")).toBe(false);
@@ -128,6 +133,78 @@ it("advances a nonempty pointer only with the exact verified current baseline an
 	});
 });
 
+it("lists each published release for the site, newest first, with its download files", async () => {
+	// This state has no list. A stopped publisher can also leave it.
+	const previous = installPrior(env, prior);
+	options = await publicationOptions(next, scratch);
+	const { pointer } = await publishRelease(env, options);
+	const index = await readIndex();
+	expect(index).toMatchObject({
+		updatedAt: pointer.publishedAt,
+		currentReleaseId: next.manifest.releaseId,
+	});
+	expect(index.releases.map((release) => release.releaseId)).toEqual([
+		next.manifest.releaseId,
+		prior.manifest.releaseId,
+	]);
+	expect(index.releases[1].publishedAt).toBe(previous.publishedAt);
+	for (const release of index.releases) {
+		const key = (url: string) => url.replace("https://releases.example/", "");
+		const stored = (url: string) =>
+			env.api.objects.get(key(url))?.bytes as Buffer;
+		expect(hash(stored(release.manifestUrl))).toBe(release.manifestSha256);
+		for (const file of Object.values(release.files)) {
+			expect(stored(file.url).length).toBe(file.bytes);
+			expect(hash(stored(file.url))).toBe(file.sha256);
+		}
+	}
+});
+it("keeps each release in the list after two consecutive publishers stop", async () => {
+	// The first publisher stopped after `latest.json`, thus no list exists.
+	installPrior(env, prior);
+	options = await publicationOptions(next, scratch);
+	const put = env.api.put.bind(env.api);
+	vi.spyOn(env.api, "put").mockImplementation(async (key, body, condition) => {
+		if (key === "index.json" && body.includes(next.manifest.releaseId))
+			throw new Error("stopped");
+		return put(key, body, condition);
+	});
+	await expect(publishRelease(env, options)).rejects.toThrow("stopped");
+	expect((await readLatest(env.api))?.value.releaseId).toBe(
+		next.manifest.releaseId,
+	);
+	expect((await readIndex()).currentReleaseId).toBe(prior.manifest.releaseId);
+});
+it("writes the list again after a competing write, and stops after three conflicts", async () => {
+	const put = env.api.put.bind(env.api);
+	let conflicts = 0;
+	const compete = (limit: number) =>
+		vi
+			.spyOn(env.api, "put")
+			.mockImplementation(async (key, body, condition) => {
+				if (key === "index.json" && conflicts++ < limit)
+					throw new Error("conflict");
+				return put(key, body, condition);
+			});
+	const spy = compete(3);
+	await expect(publishRelease(env, options)).rejects.toThrow("conflict");
+	expect(env.api.objects.has("index.json")).toBe(false);
+	spy.mockRestore();
+	conflicts = 0;
+	compete(2);
+	expect((await recover()).outcome).toBe("published");
+	expect((await readIndex()).currentReleaseId).toBe(initial.manifest.releaseId);
+});
+it("leaves the list to the publisher of a later pointer", async () => {
+	const later = publishedPointer(prior, "later-operation");
+	const get = env.api.get.bind(env.api);
+	vi.spyOn(env.api, "get").mockImplementation(async (key) => {
+		if (key === "index.json") env.api.set("latest.json", encode(later));
+		return get(key);
+	});
+	await publishRelease(env, options);
+	expect(env.api.objects.has("index.json")).toBe(false);
+});
 it("refuses arbitrary older baseline evidence before upload", async () => {
 	installPrior(env, prior);
 	const upload = vi.spyOn(env.uploader, "upload");
@@ -389,7 +466,7 @@ it("retains a concurrent recovery worker's durable result when completion record
 	);
 });
 
-async function interruptAt(point: "manifest" | "latest" | "finish") {
+async function interruptAt(point: "manifest" | "latest" | "index" | "finish") {
 	const store = point === "finish" ? env.control : env.api;
 	const put = store.put.bind(store);
 	const spy = vi
@@ -398,6 +475,7 @@ async function interruptAt(point: "manifest" | "latest" | "finish") {
 			if (
 				(point === "manifest" && key === manifestKey()) ||
 				(point === "latest" && key === "latest.json") ||
+				(point === "index" && key === "index.json") ||
 				(point === "finish" &&
 					key === stateKey() &&
 					JSON.parse(body).state === "finished")
@@ -412,7 +490,7 @@ async function interruptAt(point: "manifest" | "latest" | "finish") {
 			.state,
 	).toBe("publishing");
 }
-it.each(["manifest", "latest", "finish"] as const)(
+it.each(["manifest", "latest", "index", "finish"] as const)(
 	"recovers an interruption at %s using the original frozen intent",
 	async (point) => {
 		await interruptAt(point);
@@ -422,6 +500,9 @@ it.each(["manifest", "latest", "finish"] as const)(
 		const result = await recover();
 		expect(result.outcome).toBe("published");
 		expect("intent" in before && before.intent.pointer).toEqual(result.pointer);
+		expect((await readIndex()).currentReleaseId).toBe(
+			initial.manifest.releaseId,
+		);
 	},
 );
 it("concurrent recovery never changes the frozen pointer", async () => {
@@ -542,6 +623,9 @@ it("rolls back explicitly, binds the expected current publication, and retries w
 		releaseId: prior.manifest.releaseId,
 		previousReleaseId: next.manifest.releaseId,
 	});
+	const index = await readIndex();
+	expect(index.currentReleaseId).toBe(prior.manifest.releaseId);
+	expect(index.releases).toHaveLength(2);
 	expect(await rollbackRelease(env, rollback)).toEqual(result);
 	expect(
 		await recoverPublication(env, {

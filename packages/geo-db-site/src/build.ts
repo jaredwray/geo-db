@@ -14,6 +14,7 @@ import {
 	servedPath,
 } from "@geo-db/contracts";
 import {
+	archivedRelease,
 	HttpReleaseReader,
 	type ReleaseReader,
 	renderReleasePage,
@@ -100,7 +101,7 @@ export async function buildSite(
 			const reports = join(output, "reports");
 			mkdirSync(reports);
 			for (const report of selection.reports) {
-				const path = join(reports, reportPath(report));
+				const path = join(reports, reportPath(report.pin));
 				mkdirSync(path, { recursive: true });
 				writeFileSync(
 					join(path, "index.html"),
@@ -115,7 +116,7 @@ export async function buildSite(
 			writeFileSync(
 				join(reports, "index.html"),
 				renderReportIndex(
-					selection.reports,
+					selection.reports.map(archivedRelease),
 					selection.current?.pin.releaseId ?? null,
 					config.publishedSite === null
 						? undefined
@@ -132,7 +133,7 @@ export async function buildSite(
 				current: selection.current?.pin ?? null,
 				releases: selection.reports.map((report) => ({
 					...report.pin,
-					path: `reports/${reportPath(report)}`,
+					path: `reports/${reportPath(report.pin)}`,
 				})),
 			};
 			writeFileSync(join(output, "releases.json"), encode(index));
@@ -142,7 +143,7 @@ export async function buildSite(
 					...index,
 					releases: selection.reports.map((report) => ({
 						...report.pin,
-						path: reportPath(report),
+						path: reportPath(report.pin),
 					})),
 				}),
 			);
@@ -155,7 +156,7 @@ export async function buildSite(
 				.filter((path) => path.endsWith(".html"));
 			const releasePages = new Set(
 				selection.reports.map(
-					(report) => `reports/${reportPath(report)}index.html`,
+					(report) => `reports/${reportPath(report.pin)}index.html`,
 				),
 			);
 			const redirects = keepPublishedPages(

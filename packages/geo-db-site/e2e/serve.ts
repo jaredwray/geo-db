@@ -1,16 +1,24 @@
 /** Loopback-only synthetic browser fixtures; never used for production hosting. */
 import {
+	cpSync,
 	createReadStream,
 	mkdirSync,
 	mkdtempSync,
 	rmSync,
 	statSync,
+	writeFileSync,
 } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { latestReleaseSchema } from "@geo-db/contracts";
+import { unstable_startWorker } from "wrangler";
+import { encode } from "../../geoip-db/src/publish/records.js";
+import { updateReleaseIndex } from "../../geoip-db/src/publish/release-index.js";
 import { commit, releaseFixture } from "../../geoip-db/test/publish/fixture.js";
+import { headersDocument } from "../../site-host/src/sites.js";
+import production from "../config/production.json";
 import { buildSite } from "../src/build.js";
 import type { SiteConfig } from "../src/config.js";
 
@@ -53,6 +61,37 @@ for (const state of ["empty", "latest", "fallback", "pinned"]) {
 	});
 	sites.set(state, site.path);
 }
+
+// The production Worker in the Cloudflare runtime, with the production configuration
+// and headers. Its release origin has only the synthetic release.
+fixture.store.set("latest.json", encode(latest));
+await updateReleaseIndex(fixture.store, latest);
+const site = await buildSite(production, root, "2026-09-22T17:00:00Z");
+const assets = join(root, "live");
+cpSync(site.path, assets, { recursive: true, dereference: true });
+writeFileSync(join(assets, "_headers"), headersDocument("production"));
+await unstable_startWorker({
+	config: fileURLToPath(new URL("../wrangler.json", import.meta.url)),
+	env: "production",
+	assets,
+	bindings: {
+		RELEASE_ORIGIN: { type: "plain_text", value: "https://releases.example/" },
+	},
+	dev: {
+		server: { hostname: "127.0.0.1", port: 4188 },
+		inspector: false,
+		outboundService: (request: Request) => {
+			const key = new URL(request.url).pathname.slice(1);
+			const object = fixture.store.objects.get(key);
+			return object
+				? new Response(new Uint8Array(object.bytes), {
+						headers: { etag: object.etag },
+					})
+				: new Response("Not found", { status: 404 });
+		},
+	},
+}).then((worker) => worker.ready);
+
 const types: Record<string, string> = {
 	".html": "text/html; charset=utf-8",
 	".css": "text/css",

@@ -80,7 +80,8 @@ export async function runExecutionCommand(
 			);
 			// The download domain serves only these keys.
 			const isPublic = ({ key }: { key: string }) =>
-				key === "latest.json" || key.startsWith("releases/");
+				["index.json", "latest.json"].includes(key) ||
+				key.startsWith("releases/");
 			const inventory = {
 				private: objects.filter((object) => !isPublic(object)),
 				public: objects.filter(isPublic),

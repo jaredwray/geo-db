@@ -153,6 +153,7 @@ A user cannot list the files in the bucket.
 | Content | Key | For the public? |
 | --- | --- | --- |
 | Current release pointer | `latest.json` | Yes |
+| List of releases for the site | `index.json` | Yes |
 | Published releases | `releases/` | Yes |
 | Source files | `sources/` | Not secret |
 | Build records, logs, and unpublished builds | `runs/`, `schedules/`, `dispatches/`, `rollbacks/` | Not secret |
@@ -161,13 +162,13 @@ A user cannot list the files in the bucket.
 **Do not put secret data in this bucket.** If the benchmark must stay private, first add this WAF rule with the action **Block**:
 
 ```text
-(http.host eq "download.geo-db.org" and not starts_with(http.request.uri.path, "/releases/") and http.request.uri.path ne "/latest.json")
+(http.host eq "download.geo-db.org" and not starts_with(http.request.uri.path, "/releases/") and not http.request.uri.path in {"/latest.json" "/index.json"})
 ```
 
 Add one cache rule for `/releases/`: make the files eligible for cache, and use the `Cache-Control` header of the file.
 Cloudflare does not cache `.mmdb` files without this rule.
 
-The publisher already sets the `Cache-Control` headers. A release file stays in the cache. `latest.json` does not.
+The publisher already sets the `Cache-Control` headers. A release file stays in the cache. `latest.json` and `index.json` do not.
 Each file is below the 512 MB cache limit.
 
 One bucket has one disadvantage. An R2 key applies to a full bucket, thus the build job can change a published file.
@@ -184,6 +185,7 @@ Each release has its own directory. The publisher never replaces a release file.
 
 ```text
 latest.json                                     pointer to the current release
+index.json                                      list of all releases, for the site
 releases/<release-id>/manifest.json             hashes, sizes, sources, and URLs
 releases/<release-id>/cityMmdb.<sha256>.<attempt>.mmdb
 releases/<release-id>/asnMmdb.<sha256>.<attempt>.mmdb
@@ -208,20 +210,13 @@ The two workflows share the `deploy-site` action.
 | --- | --- | --- | --- |
 | Push to `main` | `deploy-geodb-development` | `main` | `dev.geo-db.org` |
 | GitHub release | `deploy-geodb` | The release tag | `geo-db.org` |
-| Successful data publication | `deploy-geodb` | The most recent release tag | `geo-db.org` |
+| Successful data publication | None. The site reads `index.json`. | The deployed code | The two sites |
 
 The first two events need the Cloudflare secrets in Phase 0. Without them, the deployment fails.
-The third event is missing today.
-The site reads `latest.json` during its build, thus a weekly data release does not appear until a deployment.
+The owner selected `index.json` for the third event on December 30, 2026. A Worker reads it. See the [site guide](./GEO_DB_SITE.md#current-release).
 `deploy-geodb` accepts only a release tag. Unreleased site code does not go to production.
 
-Put the two site configurations in the repository. They contain no secrets.
-Change each configuration in this order:
-
-1. Start with the empty configuration. `discoverLatest: true` stops the build if `latest.json` does not exist.
-2. Set `discoverLatest` and `origin` after the first data publication.
-3. Set `publishedSite` after the first deployment that shows a release. The site then keeps the old release pages.
-
+The two site configurations are in the repository. They contain no secrets and no release settings.
 A production configuration change starts at the next GitHub release.
 
 The production site reads releases with the code from its tag.
@@ -379,7 +374,8 @@ Exit: the bucket has all three files and the reports of one full build.
 - [x] **[owner]** Examine and approve the policy.
 - [x] **[owner]** Make sure that Cloudflare does not send a challenge or a redirect on `download.geo-db.org`. The publisher downloads each file through this domain.
 - [ ] Run one manual `publish`. Download each file and check the hashes.
-- [ ] **[code]** Set the development site configuration to `https://download.geo-db.org/`.
+- [x] **[code]** Write `index.json` at each publication. Read it in a Worker on the two sites.
+- [ ] Make sure that `dev.geo-db.org` shows the first release without a deployment.
 - [ ] Publish a second release. It tests the baseline comparison and the disk use.
 - [ ] Do a rollback.
 
@@ -387,10 +383,7 @@ Exit: `dev.geo-db.org` shows two releases, and the rollback has a recorded resul
 
 ### Phase 4. Launch
 
-- [ ] **[code]** Set the production site configuration to `https://download.geo-db.org/`.
-- [ ] **[owner]** Publish a GitHub release. Check `https://geo-db.org` and each download.
-- [ ] **[code]** Start `deploy-geodb` from `geo-db-weekly-build` after each data publication.
-- [ ] **[code]** Set `publishedSite` in the two configurations.
+- [ ] **[owner]** Publish the GitHub release `v0.2.0`. Check `https://geo-db.org` and each download.
 - [ ] **[code]** Add the Tuesday schedule to `geo-db-weekly-build`. Then the scheduled runs publish.
 - [ ] **[code]** Send an alert when `geo-db-weekly-build` fails.
 
@@ -475,3 +468,4 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-30 | The owner changed the MMDB database types to `geo-db-City` and `geo-db-ASN`. |
 | 2026-12-30 | A build on the first UTC day of a month now uses the previous DB-IP edition. |
 | 2026-12-30 | The owner approved the policy `release-validation-v1`. The build can now publish a release. |
+| 2026-12-30 | The owner selected `index.json` for the site. A Worker shows each new release without a deployment. |

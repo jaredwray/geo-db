@@ -79,7 +79,7 @@ it("integrates verified report assets, latest discovery and a site URL prefix", 
 			releaseId: entry.releaseId,
 			manifestSha256: entry.manifestSha256,
 		});
-		expect(reportPath(report)).toBe(reportIndex.releases[i].path);
+		expect(reportPath(report.pin)).toBe(reportIndex.releases[i].path);
 		expect(
 			readFileSync(join(result.path, entry.path, "index.html"), "utf8"),
 		).toContain("Independent benchmark results");

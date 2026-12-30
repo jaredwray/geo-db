@@ -108,7 +108,13 @@ it.each([false, true])(
 	},
 );
 it("reports retention without deletion and separates public keys", async () => {
-	const keys = ["latest.json", "releases/one/a", "runs/one/a", "sources/b"];
+	const keys = [
+		"index.json",
+		"latest.json",
+		"releases/one/a",
+		"runs/one/a",
+		"sources/b",
+	];
 	mocks.list.mockResolvedValue(keys.map((key) => ({ key })));
 	mocks.retention.mockResolvedValue({ deletedObjects: 0 });
 	expect(await run("retention")).toEqual({
@@ -119,7 +125,11 @@ it("reports retention without deletion and separates public keys", async () => {
 		expect.anything(),
 		{
 			private: [{ key: "runs/one/a" }, { key: "sources/b" }],
-			public: [{ key: "latest.json" }, { key: "releases/one/a" }],
+			public: [
+				{ key: "index.json" },
+				{ key: "latest.json" },
+				{ key: "releases/one/a" },
+			],
 		},
 		expect.any(Date),
 	);

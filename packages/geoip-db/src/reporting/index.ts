@@ -4,8 +4,9 @@ export { HttpReleaseReader } from "../publish/http.js";
 export { escapeHtml } from "../validate/quality/render.js";
 export { type PublicReport, readPublicReport } from "./read.js";
 export {
+	type ArchivedRelease,
 	accuracyNotMeasured,
-	isMeasured,
+	archivedRelease,
 	renderReleasePage,
 	renderReportIndex,
 	reportPath,
