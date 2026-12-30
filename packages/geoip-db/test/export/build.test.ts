@@ -135,6 +135,10 @@ describe("SQLite to MMDB export", () => {
 			join(options.outputDirectory, "city.mmdb"),
 		);
 		expect(typed.city("1.0.0.1").city?.names?.en).toBe("Los Angeles");
+		const typedAsn = await GeoIPReader.open(
+			join(options.outputDirectory, "asn.mmdb"),
+		);
+		expect(typedAsn.asn("1.0.0.3").autonomousSystemNumber).toBe(123);
 	});
 	it("binds MMDB timestamps to the frozen build epoch", async () => {
 		const first = await exportPublicDatabase(options);

@@ -70,7 +70,13 @@ Full-source validation found that IPtoASN uses the literal `Unknown` as well as 
 
 It also found a DB-IP interval beginning at `::2` after the old scope filter removed only unspecified and loopback addresses. Canonical builders now exclude the entire deprecated IPv4-compatible `::/96` block, trimming crossing intervals without changing their remaining values. The SQLite validator rejects a collision before starting either MMDB worker, including candidates built with the earlier schema-2 policy. Existing candidates must be rebuilt from their frozen sources; exports never silently remove canonical rows.
 
-The net.info reader dependency `@maxmind/geoip2-node` accepts the branded City database and maps its standard fields; the fixture test exercises that typed reader as well as the generic `maxmind` interface. The live API continues to load its existing configured databases. Exporting these files does not install them in the API or change the API's current missing-value behavior.
+The net.info reader dependency `@maxmind/geoip2-node` accepts the branded City database and maps its standard fields; the fixture test exercises that typed reader as well as the generic `maxmind` interface. Do not change the upper case of `City` and `ASN`: the typed GeoIP2 libraries look for these words in the database type.
+
+- `City`: the MaxMind libraries for Node.js, Python, Java, PHP, and .NET accept `geo-db-City`.
+- `ASN`: the Node.js library accepts `geo-db-ASN`. The Python, Java, PHP, and .NET libraries require `GeoLite2-ASN`, which is a MaxMind product name. Use a generic MMDB reader with these languages.
+- Go: `geoip2-golang` accepts only its list of MaxMind names. Use `maxminddb-golang`.
+
+The live API continues to load its existing configured databases. Exporting these files does not install them in the API or change the API's current missing-value behavior.
 
 ## Parity and failure checks
 
