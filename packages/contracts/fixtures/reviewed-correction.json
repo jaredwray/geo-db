@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1",
+  "id": "decision-1",
+  "contributionId": "correction-1",
+  "releaseId": "synthetic-2026-09-08",
+  "reviewerId": "synthetic-reviewer",
+  "decidedAt": "2026-09-08T00:00:00Z",
+  "reason": "Synthetic approval for test only.",
+  "outcome": "approve",
+  "evidenceIds": [
+    "observation-1",
+    "evidence-2"
+  ],
+  "judgments": [
+    {
+      "provider": "openai",
+      "model": "synthetic-model",
+      "returnedModel": "synthetic-model",
+      "inputSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "evidenceSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "usage": {
+        "inputTokens": 1,
+        "outputTokens": 1,
+        "costUsd": 0
+      },
+      "evidenceIds": [
+        "observation-1"
+      ],
+      "promptVersion": "synthetic-prompt-1",
+      "schemaVersion": "1",
+      "policyVersion": "synthetic-review-1",
+      "outcome": "insufficient_evidence",
+      "reason": "Synthetic abstention; human supplied separate evidence.",
+      "reviewedAt": "2026-09-08T00:00:00Z"
+    },
+    {
+      "provider": "grok",
+      "model": "synthetic-model",
+      "returnedModel": "synthetic-model",
+      "inputSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "evidenceSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "usage": {
+        "inputTokens": 1,
+        "outputTokens": 1,
+        "costUsd": 0
+      },
+      "evidenceIds": [
+        "observation-1"
+      ],
+      "promptVersion": "synthetic-prompt-1",
+      "schemaVersion": "1",
+      "policyVersion": "synthetic-review-1",
+      "outcome": "insufficient_evidence",
+      "reason": "Synthetic abstention; human supplied separate evidence.",
+      "reviewedAt": "2026-09-08T00:00:00Z"
+    }
+  ]
+}

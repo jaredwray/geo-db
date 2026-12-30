@@ -1,0 +1,296 @@
+{
+  "kind": "development-canonical-release-validation-profile",
+  "implementation": "E2 working tree, PR #236",
+  "baseCommit": "89c9dcf61c5783ff4e7255b69d8a34de89604f26",
+  "environment": {
+    "node": "v24.18.0",
+    "icu": "78.3",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "startedAt": "2026-09-20T19:33:44.345Z",
+  "builtAt": "2026-09-20T19:51:32.954Z",
+  "completedAt": "2026-09-20T19:55:25.772Z",
+  "releaseId": "2026-09-20.validation-profile",
+  "candidate": {
+    "sha256": "53a657ef6a962e63355cba44bd5316a0a973ada452c6a98b69192537f4fc02c3",
+    "bytes": 1834610688,
+    "sourceSetSha256": "033a23fa7a4d4be48cab0ce2106209efb86e5e9e9fc7f171c0548a74727b2dc7",
+    "counts": {
+      "locationsV4": 3588542,
+      "locationsV6": 4160435,
+      "asnsV4": 457791,
+      "asnsV6": 122311
+    },
+    "cleanupErrors": []
+  },
+  "timings": {
+    "buildMs": 1068607.6919139998,
+    "canonicalValidationMs": 232817.97291100002
+  },
+  "nodeMaxRssBytes": 1035292672,
+  "statistics": {
+    "locations4": {
+      "rows": 3588542,
+      "addresses": "3702258689",
+      "unknown": {
+        "country": {
+          "rows": 3,
+          "addresses": "257"
+        },
+        "countryCode": {
+          "rows": 3,
+          "addresses": "257"
+        },
+        "region": {
+          "rows": 21574,
+          "addresses": "20901245"
+        },
+        "city": {
+          "rows": 13,
+          "addresses": "5633"
+        },
+        "lat": {
+          "rows": 0,
+          "addresses": "0"
+        },
+        "lng": {
+          "rows": 0,
+          "addresses": "0"
+        },
+        "postalCode": {
+          "rows": 3588542,
+          "addresses": "3702258689"
+        },
+        "timezone": {
+          "rows": 3588542,
+          "addresses": "3702258689"
+        },
+        "geonameId": {
+          "rows": 760508,
+          "addresses": "1048691456"
+        }
+      }
+    },
+    "locations6": {
+      "rows": 4160435,
+      "addresses": "335956821168935449252570725369946046467",
+      "unknown": {
+        "country": {
+          "rows": 4,
+          "addresses": "42535295865116098970208723143787282432"
+        },
+        "countryCode": {
+          "rows": 4,
+          "addresses": "42535295865116098970208723143787282432"
+        },
+        "region": {
+          "rows": 5491,
+          "addresses": "42538240004139454614032619175681720436"
+        },
+        "city": {
+          "rows": 60,
+          "addresses": "42535295869913116622439571709021388800"
+        },
+        "lat": {
+          "rows": 0,
+          "addresses": "0"
+        },
+        "lng": {
+          "rows": 0,
+          "addresses": "0"
+        },
+        "postalCode": {
+          "rows": 4160435,
+          "addresses": "335956821168935449252570725369946046467"
+        },
+        "timezone": {
+          "rows": 4160435,
+          "addresses": "335956821168935449252570725369946046467"
+        },
+        "geonameId": {
+          "rows": 699882,
+          "addresses": "42790330962818394039730661895920554266"
+        }
+      }
+    },
+    "asns4": {
+      "rows": 457791,
+      "addresses": "3133512857",
+      "unknown": {
+        "organization": {
+          "rows": 0,
+          "addresses": "0"
+        },
+        "registrationCountryCode": {
+          "rows": 2146,
+          "addresses": "16327177"
+        }
+      }
+    },
+    "asns6": {
+      "rows": 122311,
+      "addresses": "13788386941035566383569995160354816",
+      "unknown": {
+        "organization": {
+          "rows": 0,
+          "addresses": "0"
+        },
+        "registrationCountryCode": {
+          "rows": 3999,
+          "addresses": "487731439636632846970146485436416"
+        }
+      }
+    }
+  },
+  "previousCandidate": {
+    "sha256": "d5cfc9b006f2f6f80e4c48d42ed876c26e7ed037a4fc6ddd00d41b677125b838",
+    "bytes": 1834618880,
+    "validationFailure": "Unsupported ASN registration country markers AP/EU"
+  },
+  "asnComparison": {
+    "oldCount": 580102,
+    "newCount": 580102,
+    "unexpected": 0,
+    "changes": [
+      {
+        "family": 4,
+        "previousCountryCode": "AP",
+        "rows": 19
+      },
+      {
+        "family": 4,
+        "previousCountryCode": "EU",
+        "rows": 788
+      },
+      {
+        "family": 6,
+        "previousCountryCode": "EU",
+        "rows": 60
+      }
+    ],
+    "previousUnknown": [
+      {
+        "family": 4,
+        "rows": 1339
+      },
+      {
+        "family": 6,
+        "rows": 3939
+      }
+    ],
+    "currentUnknown": [
+      {
+        "family": 4,
+        "rows": 2146
+      },
+      {
+        "family": 6,
+        "rows": 3999
+      }
+    ]
+  },
+  "cliSmoke": {
+    "command": "pnpm --filter @geo-db/geoip-db release:validate CONFIG.json",
+    "fixture": "Synthetic observations, policy and metrics; actual fixture SQLite, MMDB and gzip files.",
+    "exitCode": 0,
+    "verdict": "pass",
+    "checks": 23,
+    "parity": {
+      "city": {
+        "networks": 16,
+        "lookups": 45,
+        "addressesV4": "272",
+        "addressesV6": "11",
+        "readers": [
+          "maxmind@5.0.7/mmdb-lib@3.0.3",
+          "maxminddb-golang/v2@2.6.0"
+        ]
+      },
+      "asn": {
+        "networks": 16,
+        "lookups": 45,
+        "addressesV4": "533",
+        "addressesV6": "15",
+        "readers": [
+          "maxmind@5.0.7/mmdb-lib@3.0.3",
+          "maxminddb-golang/v2@2.6.0"
+        ]
+      }
+    },
+    "outputs": {
+      "validation.json": {
+        "sha256": "09bffff0bf7f35c854cd562109ed5267713030111b5b7121db9bbf964f1ccba7",
+        "bytes": 5382
+      },
+      "validation-details.json": {
+        "sha256": "5f00728316d167bab7d52bacab6ef5542c1044c795a96865e41a6ab0526a1fec",
+        "bytes": 39148
+      },
+      "validation.html": {
+        "sha256": "4b28bac2e688e3a3c7ddb4dd8b3fbdecd68bc4554f3f6be1e725677565e5582a",
+        "bytes": 36264
+      },
+      "sources.json": {
+        "sha256": "ba1f94789d4fa72321c7b3447521b39adf87855cca171b410a9bf18d97273ebb",
+        "bytes": 3253
+      },
+      "notices.txt": {
+        "sha256": "188423b0dd34881ae388d2d100e19fcab22d83f37ef9949169340d2f920e0167",
+        "bytes": 1427
+      }
+    }
+  },
+  "rootVerification": {
+    "command": "pnpm test",
+    "vitestTests": 1650,
+    "statementCoverage": 100,
+    "branchCoverage": 100,
+    "functionCoverage": 100,
+    "lineCoverage": 100,
+    "goStatementCoverage": 100
+  },
+  "limitations": [
+    "Replayed retained September 19 sources locally; no new upstream or R2 check.",
+    "Development profile identity and retained source edition metadata do not form a production release request.",
+    "Full-size measurements cover canonical SQLite rebuilding and every-row validation only. New full-size MMDB/gzip exports and the complete E2 pipeline remain staging checks; D evidence describes its older candidate.",
+    "CLI success uses synthetic test evidence and cannot establish independent geolocation accuracy or approve production thresholds.",
+    "The Node maximum RSS is an operating-system process measurement across the replay and scan; it does not establish executor headroom, total job memory, peak scratch, or R2/benchmark costs.",
+    "The replay began before an unreachable country-name fallback was removed; that cleanup does not change data for accepted public country codes."
+  ],
+  "reviewFollowup": {
+    "inlineFindings": 9,
+    "addressedWithChanges": 3,
+    "explainedAsNotApplicable": 6,
+    "changes": [
+      "Explicitly exclude AP independently of ICU recognition.",
+      "Share a country-name and unsupported-code cache across the public builder and validator, bounded to 676 uppercase alpha-2 codes."
+    ],
+    "rootVerification": {
+      "command": "pnpm test",
+      "vitestTests": 1652,
+      "statementCoverage": 100,
+      "branchCoverage": 100,
+      "functionCoverage": 100,
+      "lineCoverage": 100,
+      "goStatementCoverage": 100
+    },
+    "fullCanonicalRescan": {
+      "kind": "country-cache-review-full-scan",
+      "startedAt": "2026-09-20T20:52:19.279Z",
+      "completedAt": "2026-09-20T20:56:00.473Z",
+      "candidateSha256": "53a657ef6a962e63355cba44bd5316a0a973ada452c6a98b69192537f4fc02c3",
+      "candidateBytes": 1834610688,
+      "durationMs": 221190.79155999998,
+      "displayNameCalls": 250,
+      "statisticsIdentical": true,
+      "locations": 7748977,
+      "asns": 580102,
+      "nodeMaxRssBytes": 227745792,
+      "limitations": [
+        "Readonly rescan of the retained canonical file; no new upstream intake or build.",
+        "Run on a shared development host; timing is not a controlled speedup benchmark."
+      ]
+    }
+  }
+}

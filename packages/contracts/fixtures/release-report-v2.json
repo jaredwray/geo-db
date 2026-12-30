@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "2",
+  "releaseId": "2026-09-20.123456789.1",
+  "createdAt": "2026-09-20T00:24:00Z",
+  "requestSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+  "sourceSetSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+  "candidateSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+  "policyVersion": "synthetic-policy-1",
+  "policySha256": "4444444444444444444444444444444444444444444444444444444444444444",
+  "benchmarkSha256": "5555555555555555555555555555555555555555555555555555555555555555",
+  "verdict": "pass",
+  "coverage": {
+    "eligible": 2,
+    "found": 2
+  },
+  "accuracy": {
+    "country": {
+      "eligible": 2,
+      "correct": 2
+    },
+    "region": {
+      "eligible": 0,
+      "correct": 0
+    },
+    "city": {
+      "eligible": 0,
+      "correct": 0
+    }
+  },
+  "checks": [
+    {
+      "id": "synthetic-check",
+      "required": true,
+      "status": "pass",
+      "reason": "Synthetic fixture only."
+    }
+  ],
+  "artifactDigests": {
+    "cityMmdb": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "asnMmdb": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "sqliteGzip": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  }
+}

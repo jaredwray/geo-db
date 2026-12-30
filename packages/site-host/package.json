@@ -1,0 +1,15 @@
+{
+	"name": "@geo-db/site-host",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"lint": "biome check --error-on-warnings",
+		"typecheck": "tsc --noEmit",
+		"test": "pnpm lint && pnpm typecheck && vitest run --coverage",
+		"test:ci": "pnpm test"
+	},
+	"devDependencies": {
+		"wrangler": "4.156.0"
+	}
+}

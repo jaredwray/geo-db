@@ -1,0 +1,14 @@
+1.0.0.0,1.0.0.255,OC,AU,Queensland,Brisbane,-27.4679,153.0281
+1.0.1.0,1.0.3.255,AS,CN,Fujian,Fuzhou,26.0614,119.3061
+8.8.8.0,8.8.8.255,NA,US,California,Mountain View,37.386,-122.0838
+192.0.2.0,192.0.2.255,NA,US,,,,
+203.0.113.0,203.0.113.255,EU,GB,England,London,51.5074,-0.1278
+198.51.100.0,198.51.100.255,AS,JP,Tokyo,Tokyo,35.6762,139.6503
+100.0.0.0,100.0.0.255,NA,US,New York,New York City,40.7128,-74.006
+172.217.0.0,172.217.0.255,NA,US,California,Mountain View,37.386,-122.0838
+2001:200::,2001:200:ffff:ffff:ffff:ffff:ffff:ffff,AS,JP,Tokyo,Tokyo,35.6895,139.6917
+2001:4860::,2001:4860:ffff:ffff:ffff:ffff:ffff:ffff,NA,US,California,Mountain View,37.386,-122.0838
+2606:4700::,2606:4700:ffff:ffff:ffff:ffff:ffff:ffff,NA,US,California,San Francisco,37.7749,-122.4194
+2a00:1450::,2a00:1450:ffff:ffff:ffff:ffff:ffff:ffff,EU,IE,Leinster,Dublin,53.3331,-6.2489
+2400:cb00::,2400:cb00:ffff:ffff:ffff:ffff:ffff:ffff,AS,SG,,Singapore,1.2897,103.8501
+2800:3f0::,2800:3f0:ffff:ffff:ffff:ffff:ffff:ffff,SA,BR,Sao Paulo,Sao Paulo,-23.5475,-46.6361

@@ -1,0 +1,19 @@
+{
+  "name": "@geo-db/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./special-purpose": "./src/special-purpose.ts",
+    "./fixtures/*": "./fixtures/*"
+  },
+  "scripts": {
+    "lint": "biome check --error-on-warnings",
+    "lint:fix": "biome check --write --error-on-warnings",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm lint && pnpm typecheck && vitest run --coverage",
+    "test:ci": "pnpm test"
+  },
+  "dependencies": { "zod": "^4.6.7" }
+}

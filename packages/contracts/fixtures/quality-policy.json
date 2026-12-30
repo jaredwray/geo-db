@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1",
+  "version": "synthetic-policy-v1",
+  "review": { "state": "approved", "reviewerId": "fixture-reviewer", "reviewedAt": "2026-09-03T00:00:00Z" },
+  "calibrationSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "holdoutAfter": "2026-09-01T00:00:00Z",
+  "maxObservationAgeDays": 30,
+  "maxUncertaintyKm": 10,
+  "maxSamplesPerNetwork": 5,
+  "bootstrapReplicates": 200,
+  "requireBaseline": true,
+  "segments": [
+    { "scope": { "kind": "all", "value": "all" }, "minSamples": 2, "minNetworks": 2, "minimumRates": { "lookup": 0.9, "country": 0.9, "city": 0.9, "within100km": 0.9, "asn": 0.9 }, "maximumDrops": { "lookup": 0.05, "country": 0.05 } },
+    { "scope": { "kind": "family", "value": "4" }, "minSamples": 2, "minNetworks": 2, "minimumRates": { "lookup": 0.9, "country": 0.9 }, "maximumDrops": { "lookup": 0.05, "country": 0.05 } },
+    { "scope": { "kind": "family", "value": "6" }, "minSamples": 2, "minNetworks": 2, "minimumRates": { "lookup": 0.9, "country": 0.9 }, "maximumDrops": { "lookup": 0.05, "country": 0.05 } }
+  ]
+}

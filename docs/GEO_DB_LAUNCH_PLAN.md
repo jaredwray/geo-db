@@ -1,0 +1,448 @@
+# geo-db launch plan
+
+This plan tracks the work to put geo-db.org into production.
+Update the check boxes and the progress log in each pull request.
+Until December 30, 2026, this project was in `jaredwray/net.info`. Older entries in this plan refer to that repository.
+The other documents in this directory describe the design of each part.
+If this plan and a different document disagree about the order of work, use this plan.
+
+Review date: December 29, 2026. Commit: `28c3928`.
+
+## Summary
+
+The pipeline code is complete, but it never ran against live R2 storage. No release exists.
+`https://dev.geo-db.org` is online since December 29, 2026. `https://geo-db.org` is not online.
+
+| Question | Answer |
+| --- | --- |
+| Where does the weekly build run? | In its own GitHub Actions workflow, `geo-db-weekly-build`. It does not use Google Cloud or Docker. |
+| How do the source files get to R2? | The build downloads four fixed URLs and saves the files to the `geo-db` bucket. The code exists. |
+| Does an agent do that work through MCP? | No. A Grok agent monitors and diagnoses. It does not move files and does not publish. |
+| Where do downloads go? | To one bucket, `geo-db`. `https://download.geo-db.org/` serves only the releases from it. |
+| How does the site launch? | Cloudflare Workers. `main` goes to `dev.geo-db.org`. A GitHub release goes to `geo-db.org`. The first target works. |
+
+## Current state
+
+These facts come from the live services and the code on the review date.
+
+| Item | State | Evidence |
+| --- | --- | --- |
+| `geo-db.org` | Registered on December 29, 2026. It is not in Cloudflare. | The `.org` registry shows the Namecheap name servers. |
+| Weekly build | 35 runs and no success. 21 runs failed from May 3 to September 20. 14 runs were skipped since then. | The current pipeline skips each run because `GEO_DB_ENABLED` is not `true`. |
+| Site deployment | 35 of 35 runs failed. | `Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.` |
+| Benchmark and release policy | Empty benchmark. Draft policy. | `packages/geoip-db/config/` |
+| Build from current sources | The download and the SQLite stage pass. | See the measurements. |
+
+### Measurements
+
+The September data comes from [the profile](./MMDB_PROFILE_2026-09-20.json) on 2 CPUs.
+The December data comes from a machine with 4 CPUs and 15 GB of memory.
+No measurement comes from a GitHub runner.
+
+| Stage | Time | Peak memory | Peak scratch |
+| --- | --- | --- | --- |
+| Source download, December 29 | 24 seconds | 0.2 GiB | 0.5 GiB |
+| SQLite, December 29 | 5 min 38 s | 1.3 GiB | 5.1 GiB |
+| All build stages, September | 74 minutes | 2.84 GiB | 5.18 GiB |
+| Full private build, December 30 | 49 minutes | 2.86 GiB | 6.75 GiB |
+
+The December database has 7,524,254 location ranges and 584,893 ASN ranges.
+The full private build used the weekly settings and a local folder in place of R2. It saved the three files.
+Its peak values do not include the validation stage, but that stage stayed below the budgets.
+The files are 138 MB (City), 14 MB (ASN), and 153 MB (SQLite). No transfer to R2 ran.
+
+## Decisions
+
+### D1. Run the build in GitHub Actions
+
+GitHub Actions is the correct place for this job.
+
+- The repository already has the schedule, the job separation, and the logs.
+- The estimated full run is 2 to 3 hours. The job limit is 6 hours.
+- The estimated cost is approximately $1 for each run at $0.006 for each minute.
+
+A standard runner for a private repository has 2 vCPU, 8 GB of memory, and 14 GB of documented disk.
+The settings request 6,144 MiB of memory and 13 GiB of scratch. The build stops at the start if the runner has less.
+
+The second release needs more disk than the first release.
+The build then keeps the previous release and copies its database for validation.
+
+| Case | Peak scratch |
+| --- | --- |
+| First release | 6.75 GiB (measured) |
+| Second release and later releases | 8.3 GiB. The first measurement was higher than its estimate, thus measure this case again. |
+
+The build also needs disk for the checkout and the dependencies.
+The first build records the free disk of the runner. This is the largest technical risk.
+
+| Option | Result |
+| --- | --- |
+| GitHub standard runner | **Selected.** One system to operate. |
+| GitHub larger runner | The fallback. It needs an organization on a Team or Enterprise plan. |
+| Google Cloud Run | Rejected. See D8. |
+| Cloudflare Workers | Not possible for the build. A Worker has 128 MB of memory. |
+| Cloudflare Containers | Rejected. It needs a Docker image. See D8. |
+
+**The build does not use Docker.** It runs from the checkout with the pinned lockfile and the pinned Go version.
+Thus no image registry, no image build, and no image update are necessary.
+A GitHub runner is a new virtual machine for each job.
+
+**The weekly build has its own workflow.** The `geo-db-weekly-build` workflow replaces `build-upload-geoip-db`. See the [weekly build guide](./RELEASE_EXECUTION.md).
+It does only the data work. It does not deploy a site.
+A person starts it by hand now. The owner made this decision on December 30, 2026.
+The planned weekly time is Tuesday at 14:17 UTC.
+Phase 4 makes it start `deploy-geodb` after a successful publication.
+
+### D2. Get the sources with code, not with an agent
+
+The build uses four fixed URLs. The total is 518 MB each week.
+
+| Source | Size on the review date | Update interval |
+| --- | --- | --- |
+| DB-IP City Lite | 84.5 MB | Monthly |
+| GeoNames `allCountries.zip` | 422.6 MB | Daily |
+| IPtoASN IPv4 | 8.8 MB | Hourly, as the provider states |
+| IPtoASN IPv6 | 2.3 MB | Hourly, as the provider states |
+
+The existing sequence is correct:
+
+1. The build downloads each file and calculates its SHA-256.
+2. It uploads the file to `sources/<id>/<sha256>/` in the `geo-db` bucket.
+3. It downloads the file again and compares the hash.
+4. It writes `runs/<release-id>/sources.json`. This record seals the inputs.
+5. A retry or a replay uses the sealed files. It does not use the upstream server.
+
+The private copy is necessary. DB-IP already removed its October 2026 file.
+
+This review found three defects in the intake:
+
+- **The schedule can run before the monthly DB-IP file exists.**
+  On Sunday, November 1, 2026, DB-IP published at 07:41 UTC. The job starts at 00:23 UTC.
+  The build has no fallback, thus that run fails.
+- **The policy option for the previous DB-IP edition has no effect on the intake.**
+  `allowPreviousDbipEdition` controls validation. The intake always requests the current month.
+- **The build does not detect an old source.**
+  The freshness check uses the time of our request, not the `Last-Modified` time.
+  On the review date, the IPtoASN files were six days old.
+
+The planned schedule is Tuesday at 14:17 UTC. This time prevents the first defect.
+The fallback needs a new field in the execution schema and in the build options. Do it after launch.
+
+### D3. Use one bucket and `download.geo-db.org`
+
+The owner selected one bucket and no staging on December 29, 2026.
+
+All geo-db data goes to one new R2 bucket, `geo-db`.
+The domain `download.geo-db.org` connects directly to the bucket. Cloudflare serves the files as a CDN. No Worker is necessary.
+The owner made this decision on December 30, 2026.
+
+A custom domain makes the full bucket readable. This is acceptable, because the code will be open source and the sources have open licenses.
+A user cannot list the files in the bucket.
+
+| Content | Key | For the public? |
+| --- | --- | --- |
+| Current release pointer | `latest.json` | Yes |
+| Published releases | `releases/` | Yes |
+| Source files | `sources/` | Not secret |
+| Build records, logs, and unpublished builds | `runs/`, `schedules/`, `dispatches/`, `rollbacks/` | Not secret |
+| Policy and benchmark | `configuration/` | Not secret now |
+
+**Do not put secret data in this bucket.** If the benchmark must stay private, first add this WAF rule with the action **Block**:
+
+```text
+(http.host eq "download.geo-db.org" and not starts_with(http.request.uri.path, "/releases/") and http.request.uri.path ne "/latest.json")
+```
+
+Add one cache rule for `/releases/`: make the files eligible for cache, and use the `Cache-Control` header of the file.
+Cloudflare does not cache `.mmdb` files without this rule.
+
+The publisher already sets the `Cache-Control` headers. A release file stays in the cache. `latest.json` does not.
+Each file is below the 512 MB cache limit.
+
+One bucket has one disadvantage. An R2 key applies to a full bucket, thus the build job can change a published file.
+The manifest contains the SHA-256 of each file, thus a user can find such a change.
+
+**Staging is not necessary.** No person uses the production data before launch.
+Do the publication tests and the rollback test in the `geo-db` bucket before `geo-db.org` is announced.
+`dev.geo-db.org` tests the site code with the same data.
+
+**Do not use `geoip-hyphen-ai` for geo-db.**
+The net.info API stores the licensed MaxMind file `GeoIP2-City.mmdb` in that bucket.
+
+Each release has its own directory. The publisher never replaces a release file.
+
+```text
+latest.json                                     pointer to the current release
+releases/<release-id>/manifest.json             hashes, sizes, sources, and URLs
+releases/<release-id>/cityMmdb.<sha256>.<attempt>.mmdb
+releases/<release-id>/asnMmdb.<sha256>.<attempt>.mmdb
+releases/<release-id>/sqliteGzip.<sha256>.<attempt>.sqlite.gz
+```
+
+A release ID is `<date>.<workflow run>.<attempt>`, for example `2026-12-29.52623052694.1`.
+In the September measurement, the City MMDB was 140 MB, the ASN MMDB was 12 MB, and the SQLite file was 152 MB.
+Each file is below the 512 MB cache limit of the Free, Pro, and Business plans.
+
+### D4. Use one deployment workflow for each environment
+
+The owner selected these names on December 29, 2026.
+
+| Application | Production | Development | State |
+| --- | --- | --- | --- |
+| geo-db | `deploy-geodb.yaml` | `deploy-geodb-development.yaml` | Added |
+
+The two workflows share the `deploy-site` action.
+
+| Event | Workflow | Source | Target |
+| --- | --- | --- | --- |
+| Push to `main` | `deploy-geodb-development` | `main` | `dev.geo-db.org` |
+| GitHub release | `deploy-geodb` | The release tag | `geo-db.org` |
+| Successful data publication | `deploy-geodb` | The most recent release tag | `geo-db.org` |
+
+The first two events need the Cloudflare secrets in Phase 0. Without them, the deployment fails.
+The third event is missing today.
+The site reads `latest.json` during its build, thus a weekly data release does not appear until a deployment.
+`deploy-geodb` accepts only a release tag. Unreleased site code does not go to production.
+
+Put the two site configurations in the repository. They contain no secrets.
+Change each configuration in this order:
+
+1. Start with the empty configuration. `discoverLatest: true` stops the build if `latest.json` does not exist.
+2. Set `discoverLatest` and `origin` after the first data publication.
+3. Set `publishedSite` after the first deployment that shows a release. The site then keeps the old release pages.
+
+A production configuration change starts at the next GitHub release.
+
+The production site reads releases with the code from its tag.
+Thus release the site first when a data contract changes. Then publish data with the new contract.
+
+### D5. Use an agent for operations, not for the data path
+
+A Grok agent that finds and uploads files does not improve this pipeline.
+
+- The URLs are fixed. There is nothing to find each week.
+- A model cannot carry 518 MB. The MCP tool would run the same download code.
+- The agent would need a write credential for the bucket.
+- The same inputs must give the same result. A model does not give that guarantee.
+
+An agent is useful for work that needs judgment:
+
+- Read a failed build and identify the cause.
+- Compare a release with the previous release and write a summary.
+- Watch the source pages for a new URL, a new format, or a new license.
+- Open an issue for a person to review.
+
+Build a small MCP server after the weekly build is stable. Use a Cloudflare Worker.
+
+| Tool | Access |
+| --- | --- |
+| `geo_db_status` | Read the latest release, its age, and the last run. |
+| `geo_db_build_report` | Read the stage names, the check IDs, and the times of one run. |
+| `geo_db_compare_releases` | Read the changes between two manifests. |
+| `geo_db_source_status` | Read the upstream headers for the four fixed URLs. |
+| `geo_db_start_build` | Start a build in `build` mode only. The server permits a small number each day. |
+
+- The server requires authentication.
+- The server does not return private diagnostics or benchmark records.
+- The server has no tool to upload, publish, roll back, or delete.
+- The xAI API does not support `require_approval`, thus the server must enforce each limit.
+
+### D6. Owner decision: accuracy evidence for the first release
+
+The publisher refuses each release until a reviewed benchmark passes.
+The draft policy needs 100 samples and 20 networks for each address family.
+
+This review compared the December 29 database with the public locations of connected RIPE Atlas anchors.
+
+| Family | Anchors | Networks | Correct country | Within 50 km | Correct ASN |
+| --- | --- | --- | --- | --- | --- |
+| IPv4 | 1,049 | 802 | 94.5% | 72.2% | 99.9% |
+| IPv6 | 971 | 724 | 93.2% | 71.3% | 99.8% |
+
+**Do not publish these numbers.** The sample has limits:
+
+- Most anchors are in data centers. The result does not describe home or mobile networks.
+- We did not examine if DB-IP uses the same anchor data. If it does, the result is too high.
+
+| Option | Result |
+| --- | --- |
+| A. Publish with the label "accuracy not measured" | It changes the contracts, the publisher checks, the public report, and the site text. |
+| B. Make a benchmark from RIPE Atlas anchors | It needs an importer and an approved policy. The current contracts already accept this data. |
+| C. Collect observations from users | The best evidence for home networks. It needs a retention policy and much more time. |
+
+**Recommendation: do B. Use A only if RIPE NCC refuses.**
+
+- The RIPE Atlas terms require permission for commercial use. Ask RIPE NCC in writing before publication.
+- Set `requireBaseline` to `false` for the first release. No previous release exists.
+- The draft policy rejects an observation that is more than 30 days old. Import new data each month.
+- The report must state that the sample contains data center networks.
+
+### D7. Owner decision: other release conditions
+
+- **License.** The owner decided on December 29, 2026 to include all three source licenses and to thank each source.
+  - Each release includes the credits and the licenses of DB-IP, GeoNames, and IPtoASN.
+  - DB-IP and GeoNames use CC BY 4.0. IPtoASN uses PDDL 1.0.
+  - The home page, the footer, and the sources guide thank each source and link to it.
+  - The owner selected CC BY 4.0 for the combined database. The notices file of each release and the sources guide state it.
+- **Public links.** The geo-db site links to `github.com/jaredwray/geo-db`.
+  The repository is private, thus a visitor gets a 404 page from these links until it is public.
+- **GitHub plan.** The owner has GitHub Pro. It supports environment secrets for a private repository.
+
+### D8. Use only GitHub Actions and Cloudflare
+
+The owner made this decision on December 29, 2026. New work does not use Google Cloud or Docker.
+
+The net.info API and its data are in `jaredwray/net.info`. They do not stop the geo-db launch.
+
+## Work
+
+An **[owner]** task needs account access or a decision. A **[code]** task needs a pull request.
+
+### Now. Remove the workflows that we will not use
+
+These workflows failed or never ran. A result that is always red hides a new fault.
+
+- [x] **[code]** Remove `deploy-to-dev` and `deploy-to-prod`. They deploy only to Google Cloud.
+- [x] **[code]** Remove `deploy-sites`. All 35 runs failed. The workflows in D4 replace it.
+- [x] **[code]** Remove `build-upload-geoip-db`. It had 35 runs and no success. `geo-db-weekly-build` will replace it.
+- [x] **[code]** Remove `geo-db-runtime`. It never ran, and it needs Docker and Google Cloud.
+- [x] **[code]** Remove the hourly schedule from `geo-db-site`. It did not deploy.
+
+This repository has these workflows: `tests`, `e2e`, `check-workflows`, `geo-db-weekly-build`, `deploy-geodb`, and `deploy-geodb-development`.
+
+Exit: a merge to `main` has no failed workflow.
+
+### Phase 0. Accounts and decisions
+
+- [x] **[owner]** Register `geo-db.org`. The registration ends on December 29, 2027.
+- [x] **[owner]** Add the `geo-db.org` zone to the Cloudflare account that has the R2 buckets.
+- [x] **[owner]** At Namecheap, replace the name servers with the two name servers that Cloudflare gives.
+- [x] **[owner]** Make sure that the GitHub plan supports environment secrets for a private repository.
+- [x] **[owner]** Make a Cloudflare token that can deploy Workers and change Workers routes for this zone.
+- [ ] **[owner]** Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` on the `development` environment of this repository.
+- [ ] **[owner]** Set the same two secrets on the `production` environment.
+- [ ] **[owner]** Set "Always Use HTTPS" for the `geo-db.org` zone.
+- [ ] **[owner]** Make one R2 bucket, `geo-db`, without a jurisdiction.
+- [ ] **[owner]** Ask RIPE NCC for permission to publish aggregate accuracy results (D6).
+- [x] **[code]** Credit and thank each source on the site. Link the site to the source code (D7).
+- [x] **[owner]** Confirm CC BY 4.0 for the combined database (D7).
+- [ ] **[owner]** Make the repository public before launch, or remove the links to it (D7).
+
+### Phase 1. Put `dev.geo-db.org` online
+
+This phase needs no data release. The site has an empty state.
+
+- [x] **[code]** Add `deploy-geodb.yaml` and `deploy-geodb-development.yaml`.
+- [x] **[code]** Put the two empty site configurations in the repository.
+- [x] **[owner]** Complete the Cloudflare tasks in Phase 0. Then merge to `main`, or run `deploy-geodb-development` by hand.
+- [x] **[code]** Tell search engines not to list the development site.
+- [x] **[code]** Remove the nginx container and its check.
+
+Exit: a merge to `main` changes `https://dev.geo-db.org`.
+
+### Phase 2. Make one private build
+
+- [x] **[code]** Add the `geo-db-weekly-build` workflow. It records the free disk of the runner before each build.
+- [x] **[code]** Remove Docker from the build. The request keeps the commit, the lockfile hash, and the exporter hash.
+- [x] **[code]** Remove the Google Cloud path in `infrastructure/geo-db` and the `cloud-run` executor.
+- [x] **[code]** Put the settings in `packages/geoip-db/config/weekly-build.json`. They use one bucket, 6,144 MiB of memory, and 13 GiB of scratch.
+- [x] **[code]** Set `weeklySlot` in `monitor.ts` to Tuesday at 14:17 UTC.
+- [ ] **[owner]** Make one R2 key that can read and write only the `geo-db` bucket.
+- [ ] **[owner]** Set `GEO_DB_R2_ACCESS_KEY_ID`, `GEO_DB_R2_SECRET_ACCESS_KEY`, and `CLOUDFLARE_ACCOUNT_ID` on the `production` environment.
+- [ ] Run the build in `build` mode. Record the time, the memory, the disk, and the file sizes in the progress log.
+
+The first run ends with a warning because the draft policy and the empty benchmark have no approval. The stored files are the goal.
+
+Exit: the bucket has all three files and the reports of one full build.
+
+### Phase 3. Publish the first releases
+
+- [ ] **[owner]** Connect `download.geo-db.org` to the `geo-db` bucket. Add the cache rule in D3.
+- [ ] **[code]** Set a short download name for each release file. The key contains the hash.
+- [ ] **[code]** Add the anchor importer for D6 option B.
+- [ ] **[owner]** Examine and approve the benchmark and the policy. Use the Phase 2 measurements for the limits.
+- [ ] **[owner]** Make sure that Cloudflare does not send a challenge or a redirect on `download.geo-db.org`. The publisher downloads each file through this domain.
+- [ ] Run one manual `publish`. Download each file and check the hashes.
+- [ ] **[code]** Set the development site configuration to `https://download.geo-db.org/`.
+- [ ] Publish a second release. It tests the baseline comparison and the disk use.
+- [ ] Do a rollback.
+
+Exit: `dev.geo-db.org` shows two releases, and the rollback has a recorded result.
+
+### Phase 4. Launch
+
+- [ ] **[code]** Set the production site configuration to `https://download.geo-db.org/`.
+- [ ] **[owner]** Publish a GitHub release. Check `https://geo-db.org` and each download.
+- [ ] **[code]** Start `deploy-geodb` from `geo-db-weekly-build` after each data publication.
+- [ ] **[code]** Set `publishedSite` in the two configurations.
+- [ ] **[code]** Add the Tuesday schedule to `geo-db-weekly-build`. Set `publicationEnabled` to `true` in `weekly-build.json`. Then the scheduled runs publish.
+- [ ] **[code]** Send an alert when `geo-db-weekly-build` fails.
+
+Exit: two consecutive weekly releases publish and appear on the site with no manual step.
+
+### Phase 5. Operate
+
+- [ ] **[code]** Add a Cloudflare Worker with a daily schedule. It sends an alert when `latest.json` is more than 8 days old.
+- [ ] **[code]** Import new benchmark data each month. A person approves it.
+- [ ] **[code]** Use the previous DB-IP edition when the current file does not exist. Select the edition at admission.
+- [ ] **[code]** Report an old `Last-Modified` time for each source.
+- [ ] Do the cancellation drill and the recovery drill.
+- [x] **[code]** Remove the legacy commands `build:upload` and `upload:db`.
+- [ ] **[code]** Remove the legacy command `build:candidate`.
+
+### Phase 6. Agent
+
+- [ ] **[code]** Add the MCP server in D5 to the Worker.
+- [ ] **[owner]** Connect the Grok agent. Give it the read tools first.
+- [ ] Enable `geo_db_start_build` after four weeks of correct reports.
+
+The Worker alert does not use the agent. A failure of the agent must not hide a failure of the build.
+
+## Risks
+
+| Risk | Control |
+| --- | --- |
+| The `geo-db.org` registration ends. | Set automatic renewal at Namecheap. |
+| The runner has too little free disk for the second release. | Measure in Phase 2. Remove unused runner software, or use a larger runner. |
+| New source data contains a value that the parser rejects. This occurred three times in September. | Phase 2 finds these faults before publication. |
+| RIPE NCC does not give permission. | Use D6 option A. |
+| The benchmark becomes old and the weekly build fails. | Import new data each month. Send an alert before the limit. |
+| The license of a source changes. | The agent reports it. A person decides. |
+
+## Review record
+
+The Fable model examined the first draft against the code on December 29, 2026.
+We confirmed each accepted finding in the code.
+The owner made the decisions in D3, D4, and D8 after this review.
+
+| Finding | Result |
+| --- | --- |
+| A scratch volume of 10 GiB fails at the second release. | Accepted. The scratch setting is now 13 GiB. |
+| D6 option A changes many files. | Accepted. The recommendation is now option B. The review recommended A before B. |
+| The DB-IP fallback needs a schema change. | Accepted. The fallback is now in Phase 5. The schedule change is in Phase 2. |
+| The move to GHCR needs permissions, a login, and a label change. | Not applicable now. The owner removed Docker from the plan. |
+| The site configuration has a necessary order. | Accepted. See D4. |
+| One settings variable cannot serve two bucket pairs. | Not applicable now. The owner selected one bucket. |
+| The first draft omitted variables and key permissions. | Accepted. See Phase 0 and Phase 2. |
+
+## Progress log
+
+| Date | Change |
+| --- | --- |
+| 2026-12-29 | Wrote this plan. Built SQLite from the current sources with no error. |
+| 2026-12-29 | The owner registered `geo-db.org`. |
+| 2026-12-29 | The owner decided that the weekly build has its own workflow. |
+| 2026-12-29 | Removed `deploy-to-dev`, `deploy-to-prod`, `deploy-sites`, `build-upload-geoip-db`, and `geo-db-runtime`. |
+| 2026-12-29 | Added `deploy-geodb` and `deploy-geodb-development`. A dry run passed for each environment. |
+| 2026-12-29 | The owner decided to stop the use of Docker and Google Cloud. |
+| 2026-12-29 | The owner selected one R2 bucket and no staging. |
+| 2026-12-29 | Added the source credits to the home page and the footer. The owner confirmed GitHub Pro. |
+| 2026-12-29 | The owner selected CC BY 4.0 for the combined database. |
+| 2026-12-29 | The owner completed the Cloudflare setup. `https://dev.geo-db.org` is online. |
+| 2026-12-30 | Added `geo-db-weekly-build`. Removed Docker, Google Cloud, and the second bucket from the geo-db code. |
+| 2026-12-30 | The owner decided that `download.geo-db.org` connects directly to the bucket. No Worker and no WAF rule are necessary. |
+| 2026-12-30 | A full private build with real data passed on a local computer. The first try used too much memory. The exporter now has a limit of 2 GiB. |
+| 2026-12-30 | The owner decided that a person starts `geo-db-weekly-build` by hand. Removed the schedule. |
+| 2026-12-30 | Removed the MaxMind download from the test workflows. No test uses these files. |
+| 2026-12-30 | The owner decided to move geo-db to its own repository, `jaredwray/geo-db`. |
+| 2026-12-30 | Moved the code to `jaredwray/geo-db`. Removed the nginx container. |

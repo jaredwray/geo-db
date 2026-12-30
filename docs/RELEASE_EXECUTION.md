@@ -1,0 +1,120 @@
+# geo-db weekly build
+
+The `geo-db-weekly-build` workflow makes the City and ASN databases.
+It connects the [private build command](./RELEASE_BUILD.md) to the [versioned publisher](./RELEASE_PUBLICATION.md).
+It runs on GitHub-hosted runners. It does not use Docker or Google Cloud.
+
+The [geo-db launch plan](./GEO_DB_LAUNCH_PLAN.md) tracks the remaining work.
+
+## Schedule and modes
+
+A person starts the workflow by hand from the default branch. It has no schedule now.
+The planned weekly time is Tuesday at 14:17 UTC. To use it, add the schedule to the workflow file.
+
+| Mode | Result |
+| --- | --- |
+| `build` | Downloads the sources, makes the databases, checks them, and saves all files. It publishes nothing. |
+| `publish` | Does the same work. Then it publishes the files if each check passes. |
+| `replay` | Builds again from the saved source files of an earlier release. It publishes nothing. |
+
+A manual run uses `build` if you do not select a different mode.
+When a schedule exists, a scheduled run uses `publish` when `publicationEnabled` is `true` in the settings file. If not, it uses `build`.
+The code rejects a publication when `publicationEnabled` is `false`.
+
+## Jobs
+
+| Job | Work |
+| --- | --- |
+| `admit` | Freezes the request, the settings, the policy, the benchmark, and the current release. It gives a small ticket to the next jobs. |
+| `build` | Downloads the sources, makes the three files, checks them, and saves them to R2. |
+| `publish` | Restores the saved files, checks them again, publishes them, and then changes `latest.json`. |
+| `record-failure` | Writes a failure record to R2 when a job fails or a person cancels it. |
+
+Each job has a new checkout and builds the MMDB exporter from the same commit with the same pinned Go version.
+Admission records the commit, the lockfile hash, and the exporter hash. Each later job compares them and stops if one is different.
+
+To run a failed job again, use **Re-run failed jobs**. The job then uses the same ticket and the same saved source files.
+**Re-run all jobs** makes a new release request.
+
+## Settings
+
+The file `packages/geoip-db/config/weekly-build.json` contains the settings. A change needs a pull request.
+
+| Setting | Meaning |
+| --- | --- |
+| `storage` | The bucket and the public download address |
+| `policy`, `benchmark` | The key, the SHA-256, and the size of each file |
+| `publicationEnabled` | Permits a publication |
+| `limits`, `intake`, `budgets`, `resources` | The size, time, memory, and disk limits |
+
+Admission uses the policy and the benchmark from `packages/geoip-db/config` when a file with the same name exists there.
+Then a person does not upload these files. If no such file exists, admission reads the key from the bucket.
+A benchmark that must stay private needs the WAF rule in the [launch plan](./GEO_DB_LAUNCH_PLAN.md) (D3) first.
+
+When you change the policy or the benchmark, change its SHA-256 and its size in the settings file. A test compares them.
+
+## Secrets
+
+Set these secrets on the `production` environment in GitHub:
+
+| Secret | Value |
+| --- | --- |
+| `CLOUDFLARE_ACCOUNT_ID` | The Cloudflare account that has the bucket. The site deployment uses the same secret. |
+| `GEO_DB_R2_ACCESS_KEY_ID` | An R2 key that can read and write only the `geo-db` bucket |
+| `GEO_DB_R2_SECRET_ACCESS_KEY` | The secret of that key |
+
+Do not use the key of the `geoip-hyphen-ai` bucket. That bucket has licensed MaxMind files.
+
+Only the last step of each job gets the secrets. The SQLite, MMDB, and validation programs do not get them.
+
+## Bucket
+
+One bucket, `geo-db`, contains all data. Do not put secret data in it, because `download.geo-db.org` makes each key readable.
+
+| Key | Content | For the public |
+| --- | --- | --- |
+| `latest.json`, `releases/` | Published releases | Yes, at `https://download.geo-db.org/` |
+| `sources/` | Source files | Not secret |
+| `runs/` | Requests, saved builds, and reports | Not secret |
+| `schedules/`, `dispatches/`, `rollbacks/` | Run records and logs | Not secret |
+| `configuration/` | Policy or benchmark | Not secret |
+
+The domain `download.geo-db.org` does not exist yet. A private build does not need it.
+A publication needs it, because the publisher reads each file through the public address.
+
+## Results
+
+The job summary shows the status, the last stage, the assessment, the time of each stage, and the size of each file.
+It also shows the free disk and the memory of the runner.
+
+| Build status | Meaning | Job result |
+| --- | --- | --- |
+| `ready` | Each check passed. The files can be published. | Success |
+| `incomplete` | All files are saved, but the policy or the benchmark has no approval. | Success with a warning in `build` and `replay`. Failure in `publish`. |
+| `failed` | A stage or a check failed. | Failure |
+
+The build is always `incomplete` until a person approves the policy and the benchmark.
+
+R2 keeps the last 16 MiB of each log under `dispatches/`.
+The GitHub log shows the last 20 lines only after a failure. These lines can contain a source record or a file path.
+
+## Limits
+
+The settings request 6,144 MiB of memory and 13 GiB of disk. The script stops before the build if the runner has less.
+The budgets use a maximum of 70% of these limits. The build stops when a stage uses more than its budget.
+The script stops a build or a publication after 5 hours. GitHub stops the job after 355 minutes.
+
+## Operator commands
+
+`scripts/run-geo-db.sh ACTION` runs one step on a Linux computer with a clean checkout, `jq`, and the MMDB exporter.
+Set the same environment variables that `.github/actions/run-geo-db/action.yml` sets.
+
+- `recover` completes a publication that stopped after it started to change the public files.
+- `cancel` records a cancellation. Do this before you stop the workflow run.
+
+`pnpm --filter @geo-db/geoip-db release:run ACTION` also has two commands that only read data:
+
+- `health` reports a missing scheduled run and a release that is more than 8 days old.
+- `retention` reports old files that no release uses. It does not delete a file. It does not report the files of an `incomplete` build.
+
+No workflow runs `health` or `retention` now. Phase 5 of the launch plan adds an alert.

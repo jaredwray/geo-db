@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1",
+  "environment": "production",
+  "storage": {
+    "bucket": "geo-db",
+    "origin": "https://download.geo-db.org/"
+  },
+  "policy": {
+    "key": "configuration/release-validation-policy-v1.draft.json",
+    "sha256": "b258e7379cb1075df489a3628b8fa7655266930dd968fc6575cfdb3aaf63a571",
+    "bytes": 1447
+  },
+  "benchmark": {
+    "key": "configuration/benchmark-unseeded-v1.json",
+    "sha256": "cc83fbb01f54edd8d92d074a487f40d2e3576d85c750b72f312c727eca0ae11f",
+    "bytes": 378
+  },
+  "publicationEnabled": false,
+  "limits": {
+    "metadataBytes": 5242880,
+    "artifactBytes": 4294967296,
+    "sqliteBytes": 4294967296
+  },
+  "intake": {
+    "attempts": 3,
+    "timeoutMs": 1800000
+  },
+  "budgets": {
+    "maxDurationMs": 14400000,
+    "maxRssBytes": 4294967296,
+    "maxScratchBytes": 9663676416
+  },
+  "maxAssessmentAgeMs": 21600000,
+  "resources": {
+    "memoryMiB": 6144,
+    "scratchGiB": 13,
+    "timeoutSeconds": 18000
+  }
+}

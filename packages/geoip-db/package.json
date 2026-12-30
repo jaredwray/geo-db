@@ -1,0 +1,57 @@
+{
+	"name": "@geo-db/geoip-db",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./reporting": "./src/reporting/index.ts"
+	},
+	"scripts": {
+		"lint": "biome check --error-on-warnings",
+		"test": "pnpm lint && pnpm typecheck && pnpm exporter:test && vitest run --coverage",
+		"exporter:build": "node scripts/exporter-toolchain.mjs build",
+		"exporter:test": "node scripts/exporter-toolchain.mjs test",
+		"profile:export": "tsx scripts/profile-export.ts",
+		"release:export": "tsx scripts/export-public.ts",
+		"quality:report": "tsx scripts/report-quality.ts",
+		"release:validate": "tsx scripts/validate-release.ts",
+		"release:fetch": "tsx scripts/fetch-release.ts",
+		"release:publish": "tsx scripts/publish-release.ts",
+		"release:build": "tsx scripts/build-release.ts",
+		"release:run": "tsx scripts/run-execution.ts",
+		"release:report": "tsx scripts/report-release.ts",
+		"review:places": "tsx scripts/review-places.ts",
+		"test:ci": "pnpm test",
+		"ingest:geonames": "tsx scripts/ingest-geonames.ts",
+		"ingest:postal": "tsx scripts/ingest-postal.ts",
+		"build:canonical": "tsx scripts/build-canonical.ts",
+		"test:integration": "vitest run --config vitest.config.integration.ts",
+		"build:candidate": "tsx scripts/build-candidate.ts",
+		"build:db": "pnpm build:candidate",
+		"validate": "tsx scripts/validate-against-maxmind.ts",
+		"lint:fix": "biome check --write --error-on-warnings",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@ai-sdk/google": "^4.0.108",
+		"@ai-sdk/openai": "^4.0.105",
+		"@ai-sdk/xai": "^5.0.33",
+		"@aws-sdk/client-s3": "^3.1179.0",
+		"@aws-sdk/lib-storage": "^3.1179.0",
+		"ai": "^7.0.157",
+		"better-sqlite3": "^13.2.0",
+		"csv-parse": "^7.0.3",
+		"dotenv": "^18.0.10",
+		"geo-tz": "^8.1.11",
+		"maxmind": "5.1.0",
+		"unzipper": "^0.12.5",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@maxmind/geoip2-node": "^7.0.0",
+		"@geo-db/contracts": "workspace:*",
+		"@types/better-sqlite3": "^9.6.0",
+		"@types/unzipper": "^0.10.11",
+		"ip2location-nodejs": "^9.8.0"
+	}
+}

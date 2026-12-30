@@ -1,0 +1,33 @@
+packages:
+  - "packages/*"
+
+minimumReleaseAge: 10080 # 7 days, in minutes
+minimumReleaseAgeStrict: true # fail instead of falling back to a too-new version
+minimumReleaseAgeIgnoreMissingTime: false # missing publish-time metadata fails closed
+trustPolicy: no-downgrade # fail if a later version has weaker trust evidence
+strictDepBuilds: true # fail if a dependency has an unapproved lifecycle script
+dangerouslyAllowAllBuilds: false
+blockExoticSubdeps: true # transitive deps must come from the registry, not git/tarball URLs
+injectWorkspacePackages: true
+# miniflare pins ws at 8.21.0. Every current release keeps that pin.
+# The override selects the fixed 8.x line for GHSA-37g9-w4hg-h9qr.
+overrides:
+  "miniflare>ws": "^8.23.0"
+  # miniflare 5.20261023.3-beta pins undici at 7.30.1. Release 7.30.5 is the newest 7.x fix outside the cooldown.
+  "miniflare>undici": "7.30.5"
+  # ecto allows fumanchu ^4.7.2. Release 4.7.6 depends on the fixed handlebars and markdown-it.
+  "ecto>@jaredwray/fumanchu": "4.7.6"
+  # These parents allow fast-uri 3 or 4. These releases are the newest fixes outside the cooldown.
+  "ajv>fast-uri": "3.1.9"
+  # minimatch allows brace-expansion ^5.0.8. Release 5.1.2 is the newest 5.x fix outside the cooldown.
+  "minimatch>brace-expansion": "5.1.2"
+  # @tailwindcss/node allows source-map-js ^1.2.1. Release 1.3.0 is the newest 1.x fix outside the cooldown.
+  "@tailwindcss/node>source-map-js": "1.3.0"
+  # glob uses minimatch 11. Release 11.0.10 replaces 11.0.9.
+  "glob>minimatch": "11.0.10"
+allowBuilds:
+  '@swc/core': true
+  better-sqlite3: false # 13.x N-API prebuilds; skip implicit node-gyp rebuild
+  esbuild: true
+  protobufjs: true
+  workerd: true # This install links the official workerd binary.
