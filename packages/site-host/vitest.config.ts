@@ -6,7 +6,8 @@ export default defineConfig({
 		coverage: {
 			provider: "v8",
 			include: ["src/**/*.ts"],
-			reporter: ["json", "text", "lcov"],
+			// Codecov needs paths from the repository root. Two packages have src/cli.ts.
+			reporter: ["json", "text", ["lcov", { projectRoot: "../.." }]],
 			thresholds: {
 				statements: 100,
 				branches: 100,
