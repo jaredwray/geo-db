@@ -14,6 +14,8 @@ pnpm test
 
 This single command runs linting (Biome), all Vitest tests, and code coverage (V8). All three must pass.
 
+The command also runs the offline tests of `scripts/setup-cloud-environment.sh`. The code coverage does not measure shell scripts.
+
 ## Code Coverage
 
 Maintain 100% code coverage. Every new or changed line of code must be covered by tests. Do not merge or consider work complete unless `pnpm test` reports 100% coverage across statements, branches, functions, and lines.
@@ -26,7 +28,7 @@ Never bypass the shims.
 - Keep `~/.safe-chain/shims` first on `PATH`.
 - Run `npm`, `npx`, `pnpm`, and `pnpx` only through the shims. Do not run a different copy by its
   full path.
-- Run `pip`, `pip3`, `pipx`, `uv`, `uvx`, `poetry`, and `python -m pip` only through the shims.
+- Run `pip`, `pip3`, `pipx`, `uv`, `uvx`, `poetry`, `pdm`, `python -m pip`, and `python3 -m pip` only through the shims.
 - Do not install a package with `curl | sh` or with a package manager that has no shim.
 - If Safe Chain blocks a package, stop. Do not use a different command, path, or package to get the
   same code. Tell the user the package name and the Safe Chain message.
