@@ -5,8 +5,8 @@ Tracking against https://github.com/jaredwray/agentic/blob/main/skills/security/
 Profile: Node (pnpm), Go · publishes nothing · private
 
 ## 1. Security docs
-- [ ] `SECURITY.md` present — contact info + "How this repository is secured" summary (PR #3 pending)
-- [ ] `DEFENSE_IN_DEPTH.md` present (this file) (PR #3 pending)
+- [x] `SECURITY.md` present — contact info + "How this repository is secured" summary — PR #3
+- [x] `DEFENSE_IN_DEPTH.md` present (this file) — PR #3
 
 ## 2. CODEOWNERS and cloud bootstrap
 - [x] `.github/CODEOWNERS` covers `/.github/`, `/.vscode/`, `/.cursor/`, `/.devcontainer/`, `/.claude/`, `/.codex/`, `/scripts/` with owners the maintainer names — verified 2026-12-30
@@ -22,7 +22,7 @@ Profile: Node (pnpm), Go · publishes nothing · private
 - [x] `packageManager: pnpm@11.3+` pinned in `package.json` — verified 2026-12-30
 - [x] 7-day cooldown: `minimumReleaseAge: 10080`, `minimumReleaseAgeStrict: true`, `minimumReleaseAgeIgnoreMissingTime: false`; no first-party `minimumReleaseAgeExclude` — verified 2026-12-30
 - [x] `trustPolicy: no-downgrade`; no first-party `trustPolicyExclude` — verified 2026-12-30
-- [ ] Lifecycle scripts blocked: `strictDepBuilds: true`, `dangerouslyAllowAllBuilds: false`, `allowBuilds: {}` baseline
+- [ ] Lifecycle scripts blocked: `strictDepBuilds: true`, `dangerouslyAllowAllBuilds: false`, `allowBuilds: {}` baseline (PR #4 pending)
 - [x] `blockExoticSubdeps: true` — verified 2026-12-30
 - [x] Lockfile committed; CI installs with `pnpm install --frozen-lockfile` — verified 2026-12-30
 

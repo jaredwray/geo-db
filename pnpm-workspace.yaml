@@ -29,5 +29,4 @@ allowBuilds:
   '@swc/core': true
   better-sqlite3: false # 13.x N-API prebuilds; skip implicit node-gyp rebuild
   esbuild: true
-  protobufjs: true
   workerd: true # This install links the official workerd binary.
