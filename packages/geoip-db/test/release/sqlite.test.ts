@@ -482,7 +482,14 @@ describe("public SQLite build", () => {
 	])("fails closed for invalid %s input %#", async (id, content, message) => {
 		const options = input();
 		replaceSource(options, id, gzipSync(content));
-		expect((await failure(options)).message).toContain(message);
+		const error = await failure(options);
+		expect(error.message).toContain(message);
+		// The later stages need the disk space of the GeoNames files.
+		expect(
+			fs
+				.readdirSync(dirname(error.candidatePath), { recursive: true })
+				.filter((name) => /\.(zip|txt)$/.test(String(name))),
+		).toEqual([]);
 	});
 
 	it.each([
