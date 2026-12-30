@@ -48,7 +48,7 @@ The private `.fetch-*` directory is the installed symlink's backing storage and 
 The net.info API serves an installed release when `GEO_DATA_RELEASE` names it. The value is the installed directory's name, `<releaseId>.<manifestSha256>`, and the API looks for it under `data/releases` in its working directory, so set `outputDirectory` to that path. Before it listens, the API:
 
 1. Requires `manifest.json` to hash to the pinned SHA-256, satisfy the published-release contract, and describe the pinned release ID.
-2. Requires `cityMmdb` to match its manifest byte count and SHA-256 and to open as a `NetInfo-City` database.
+2. Requires `cityMmdb` to match its manifest byte count and SHA-256 and to open as a `geo-db-City` database. The name was `NetInfo-City` until December 30, 2026. The net.info API must accept the new name before it can serve a release.
 
 Any failure stops startup, so an instance never serves a missing, truncated or substituted file. The API does not repeat the downloader's evidence checks, but it hashes the files it serves again, because installed files remain mutable (see below). `/healthz` reports the release ID as the data version, and lookup cache keys include it. With `GEO_DATA_RELEASE` blank or unset, the API serves the MaxMind files in `data/`. To switch releases or roll back, deploy with another installed pin. The deployment workflows do not fetch a release yet; that follows the first publication.
 

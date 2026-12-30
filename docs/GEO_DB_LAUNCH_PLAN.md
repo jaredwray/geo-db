@@ -400,7 +400,7 @@ Exit: two consecutive weekly releases publish and appear on the site with no man
 
 - [ ] **[code]** Add a Cloudflare Worker with a daily schedule. It sends an alert when `latest.json` is more than 8 days old.
 - [ ] **[code]** Import new benchmark data each month. A person approves it.
-- [ ] **[code]** Use the previous DB-IP edition when the current file does not exist. Select the edition at admission.
+- [x] **[code]** Use the previous DB-IP edition during the first UTC day of a month. DB-IP adds the new file during that day.
 - [ ] **[code]** Report an old `Last-Modified` time for each source.
 - [ ] Do the cancellation drill and the recovery drill.
 - [x] **[code]** Remove the legacy commands `build:upload` and `upload:db`.
@@ -472,3 +472,5 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-30 | The first full build on a GitHub runner passed, release `2026-12-30.52838827526.1`. It used 60 minutes, 3,027 MiB of memory, and 6,912 MiB of scratch. The files are 138 MB (City), 14 MB (ASN), and 153 MB (SQLite). |
 | 2026-12-30 | The first deployment of `https://geo-db.org` passed. It has no downloads. |
 | 2026-12-30 | The owner selected D6 option A for the first release. The policy, the reports, and the site can now show "Accuracy not measured". |
+| 2026-12-30 | The owner changed the MMDB database types to `geo-db-City` and `geo-db-ASN`. |
+| 2026-12-30 | A build on the first UTC day of a month now uses the previous DB-IP edition. |

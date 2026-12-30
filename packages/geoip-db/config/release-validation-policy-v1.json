@@ -61,7 +61,7 @@
     "maxIntakeHours": 24,
     "maxAsnSkewHours": 24,
     "dbipGraceHours": 72,
-    "allowPreviousDbipEdition": false
+    "allowPreviousDbipEdition": true
   },
   "changes": {
     "maxRowDecreaseBps": 1500,

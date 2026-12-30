@@ -39,7 +39,7 @@ The expected integrity result is `ok`. Check that the release ID matches the pag
 
 ## Make a first lookup
 
-Use a generic MMDB reader for the branded `NetInfo-City` and `NetInfo-ASN` database types. With the `maxmind` Node.js reader in your own application:
+Use a generic MMDB reader for the branded `geo-db-City` and `geo-db-ASN` database types. With the `maxmind` Node.js reader in your own application:
 
 ```js
 import maxmind from 'maxmind';

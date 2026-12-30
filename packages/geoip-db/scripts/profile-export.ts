@@ -16,7 +16,7 @@ import { exportPublicDatabase } from "../src/export/build.js";
 import { writeHashedStream } from "../src/hashed-stream.js";
 import { buildPublicSQLite } from "../src/release/sqlite.js";
 import {
-	defaultReleaseSources,
+	releaseSourcesFor,
 	sourceArchiveSchema,
 } from "../src/sources/archive.js";
 
@@ -76,7 +76,7 @@ try {
 			throw new Error(
 				"Profile source archive already sealed; use a fresh directory for new intake",
 			);
-		const definitions = defaultReleaseSources(new Date());
+		const definitions = releaseSourcesFor(new Date().toISOString());
 		const sources = [];
 		for (const { format, ...source } of definitions) {
 			const response = await fetch(source.url, {

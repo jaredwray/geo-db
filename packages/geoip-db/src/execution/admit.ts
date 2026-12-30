@@ -19,10 +19,7 @@ import {
 } from "../publish/records.js";
 import { registerState, requestStateKey } from "../publish/state.js";
 import type { ObjectStore } from "../release/objects.js";
-import {
-	defaultReleaseSources,
-	sourceArchiveSchema,
-} from "../sources/archive.js";
+import { releaseSourcesFor, sourceArchiveSchema } from "../sources/archive.js";
 import { digestJson } from "../validate/release/sources.js";
 import { weeklySlot } from "./monitor.js";
 import {
@@ -156,7 +153,7 @@ export async function admitExecution(
 	const benchmark = await retain("benchmark");
 	let replayArchive: Execution["replayArchive"] = null;
 	let sourceDefinitionSha256 = digestJson(
-		defaultReleaseSources(new Date(invocation.order.createdAt)),
+		releaseSourcesFor(invocation.order.createdAt),
 	);
 	if (invocation.replayReleaseId !== null) {
 		const archiveKey = `runs/${invocation.replayReleaseId}/sources.json`;

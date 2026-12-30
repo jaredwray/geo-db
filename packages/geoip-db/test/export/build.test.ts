@@ -92,8 +92,8 @@ describe("SQLite to MMDB export", () => {
 		expect(repeat.artifacts).toEqual(result.artifacts);
 		const city = await open(join(options.outputDirectory, "city.mmdb"));
 		const asn = await open(join(options.outputDirectory, "asn.mmdb"));
-		expect(city.metadata.databaseType).toBe("NetInfo-City");
-		expect(asn.metadata.databaseType).toBe("NetInfo-ASN");
+		expect(city.metadata.databaseType).toBe("geo-db-City");
+		expect(asn.metadata.databaseType).toBe("geo-db-ASN");
 		expect(city.get("1.0.0.1")).toMatchObject({
 			city: { names: { en: "Los Angeles" } },
 			country: { iso_code: "US" },

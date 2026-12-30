@@ -20,6 +20,7 @@ import {
 	defaultReleaseSources,
 	sourceArchiveSchema,
 } from "../../src/sources/archive.js";
+import { digestJson } from "../../src/validate/release/sources.js";
 import { unmeasured } from "../validate/quality/fixtures.js";
 import { policy } from "../validate/release/fixtures.js";
 import { fixture } from "./fixture.js";
@@ -157,9 +158,14 @@ it("publishes with the committed settings after the owner approves the policy", 
 	};
 	committed.policy = env.retain("config/approved-policy.json", approved);
 	env.settings = settingsSchema.parse(committed);
-	expect((await readExecution(env.control, await admit())).request.mode).toBe(
-		"publish",
+	// DB-IP adds the January edition some hours after this build starts.
+	env.invocation.order.createdAt = "2027-01-01T00:23:00Z";
+	const execution = await readExecution(env.control, await admit());
+	expect(execution.request.mode).toBe("publish");
+	expect(execution.configuration.sourceDefinitionSha256).toBe(
+		digestJson(defaultReleaseSources(new Date("2026-12-01"))),
 	);
+	expect(approved.freshness.allowPreviousDbipEdition).toBe(true);
 	expect(approved.calibrationSha256).toBe(
 		hash(readFileSync(join(directory, "release-calibration-v1.json"))),
 	);

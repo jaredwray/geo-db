@@ -175,7 +175,7 @@ describe("coverage normalization", () => {
 			Array.fromAsync(coalesce([{ ...one, family: 6 }, one])),
 		).rejects.toThrow("unordered");
 		expect(description("asn", "release")).toContain(
-			"NetInfo-ASN; release=release;",
+			"geo-db-ASN; release=release;",
 		);
 	});
 });

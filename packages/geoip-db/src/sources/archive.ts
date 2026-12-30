@@ -120,6 +120,16 @@ export function defaultReleaseSources(date: Date): ReleaseSourceDefinition[] {
 	]);
 }
 
+/**
+ * Select the sources for a new build. DB-IP adds the edition of a month during
+ * its first day, thus a build that starts on that day uses the previous one.
+ */
+export function releaseSourcesFor(
+	createdAt: string,
+): ReleaseSourceDefinition[] {
+	return defaultReleaseSources(new Date(Date.parse(createdAt) - 86400000));
+}
+
 export interface ArchiveIntakeOptions {
 	releaseId: string;
 	directory: string;
