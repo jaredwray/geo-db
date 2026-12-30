@@ -1,0 +1,113 @@
+name: geo-db-weekly-build
+
+# This workflow builds the City and ASN databases and saves each file in the geo-db bucket.
+# A person starts it by hand. It has no schedule now.
+# To start it each week, add a schedule for Tuesday at 14:17 UTC: "17 14 * * 2".
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Private build, publication, or replay of saved sources
+        type: choice
+        options: [build, publish, replay]
+        default: build
+      replay_release_id:
+        description: Original release ID (only for replay)
+        type: string
+        default: ""
+
+concurrency:
+  group: geo-db-weekly-build
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  admit:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      ticket: ${{ steps.admit.outputs.ticket }}
+      mode: ${{ steps.admit.outputs.mode }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Freeze the build request
+        id: admit
+        uses: $/.github/actions/run-geo-db
+        with:
+          step: admit
+          mode: ${{ inputs.mode }}
+          replay-release-id: ${{ inputs.replay_release_id }}
+          cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          r2-access-key-id: ${{ secrets.GEO_DB_R2_ACCESS_KEY_ID }}
+          r2-secret-access-key: ${{ secrets.GEO_DB_R2_SECRET_ACCESS_KEY }}
+
+  build:
+    needs: admit
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build, check, and save the databases
+        uses: $/.github/actions/run-geo-db
+        with:
+          step: build
+          ticket: ${{ needs.admit.outputs.ticket }}
+          cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          r2-access-key-id: ${{ secrets.GEO_DB_R2_ACCESS_KEY_ID }}
+          r2-secret-access-key: ${{ secrets.GEO_DB_R2_SECRET_ACCESS_KEY }}
+
+  publish:
+    needs: [admit, build]
+    if: needs.admit.outputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Publish the checked files
+        uses: $/.github/actions/run-geo-db
+        with:
+          step: publish
+          ticket: ${{ needs.admit.outputs.ticket }}
+          cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          r2-access-key-id: ${{ secrets.GEO_DB_R2_ACCESS_KEY_ID }}
+          r2-secret-access-key: ${{ secrets.GEO_DB_R2_SECRET_ACCESS_KEY }}
+
+  record-failure:
+    needs: [admit, build, publish]
+    if: >-
+      always() && needs.admit.result == 'success'
+      && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Record the failure in the bucket
+        uses: $/.github/actions/run-geo-db
+        with:
+          step: fail
+          ticket: ${{ needs.admit.outputs.ticket }}
+          cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          r2-access-key-id: ${{ secrets.GEO_DB_R2_ACCESS_KEY_ID }}
+          r2-secret-access-key: ${{ secrets.GEO_DB_R2_SECRET_ACCESS_KEY }}

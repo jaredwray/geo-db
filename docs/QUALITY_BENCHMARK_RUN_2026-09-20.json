@@ -1,0 +1,122 @@
+{
+  "kind": "full-source-benchmark-command-validation",
+  "codeCommit": "ac25063",
+  "assessedAt": "2026-09-20T17:38:19.646Z",
+  "releaseId": "2026-09-19.export-profile",
+  "command": "pnpm --filter @geo-db/geoip-db quality:report CONFIG.json",
+  "exitCode": 1,
+  "candidate": {
+    "sha256": "d5cfc9b006f2f6f80e4c48d42ed876c26e7ed037a4fc6ddd00d41b677125b838",
+    "bytes": 1834618880
+  },
+  "benchmark": {
+    "version": "unseeded-v1",
+    "sha256": "cc83fbb01f54edd8d92d074a487f40d2e3576d85c750b72f312c727eca0ae11f",
+    "bytes": 378
+  },
+  "policy": {
+    "version": "quality-v1-draft",
+    "sha256": "bb2177063379623bfb33c536f2eca80d962c21b07d919c23ea17e4570eda527e",
+    "bytes": 763
+  },
+  "baseline": null,
+  "result": {
+    "kind": "benchmark-quality",
+    "verdict": "incomplete",
+    "selection": {
+      "supplied": 0,
+      "selected": 0,
+      "excluded": {}
+    },
+    "checks": [
+      {
+        "id": "benchmark-kind",
+        "status": "pass",
+        "reason": "Synthetic fixtures cannot establish real-world accuracy.",
+        "required": true
+      },
+      {
+        "id": "benchmark-time",
+        "status": "pass",
+        "reason": "The frozen benchmark must exist by the assessment time.",
+        "required": true
+      },
+      {
+        "id": "policy-review",
+        "status": "incomplete",
+        "reason": "Quality floors require a reviewed policy and calibration evidence.",
+        "required": true
+      },
+      {
+        "id": "policy-time",
+        "status": "pass",
+        "reason": "Policy review cannot occur after assessment.",
+        "required": true
+      },
+      {
+        "id": "baseline",
+        "status": "incomplete",
+        "reason": "Regression checks compare both candidates on the same selected observations.",
+        "required": true
+      },
+      {
+        "id": "evidence-completeness",
+        "status": "pass",
+        "reason": "Unapproved, stale, restricted, uncertain, or dependent evidence cannot silently disappear from a passing benchmark.",
+        "required": true
+      },
+      {
+        "id": "all-all-samples",
+        "status": "incomplete",
+        "reason": "Requires 100 observations from 20 ASNs.",
+        "required": true
+      },
+      {
+        "id": "all-all-floors",
+        "status": "incomplete",
+        "reason": "Absolute quality floors must be calibrated before approval.",
+        "required": true
+      },
+      {
+        "id": "family-4-samples",
+        "status": "incomplete",
+        "reason": "Requires 100 observations from 20 ASNs.",
+        "required": true
+      },
+      {
+        "id": "family-4-floors",
+        "status": "incomplete",
+        "reason": "Absolute quality floors must be calibrated before approval.",
+        "required": true
+      },
+      {
+        "id": "family-6-samples",
+        "status": "incomplete",
+        "reason": "Requires 100 observations from 20 ASNs.",
+        "required": true
+      },
+      {
+        "id": "family-6-floors",
+        "status": "incomplete",
+        "reason": "Absolute quality floors must be calibrated before approval.",
+        "required": true
+      }
+    ]
+  },
+  "outputs": {
+    "quality.json": {
+      "sha256": "1da7b035aa957de943ca97961dc1600361afcd7da3bf8d8e0e43d7704bedc21e",
+      "bytes": 22015
+    },
+    "quality.html": {
+      "sha256": "a33368eb0a1363d11587e339d2851fa4c3e5c6fda43ef70f6de6e3147326e4a4",
+      "bytes": 21648
+    }
+  },
+  "limitations": [
+    "Validates pinned file handling, full-size SQLite opening/integrity, cleanup, and report generation.",
+    "No reviewed real-world observations or approved production quality floors were supplied. No geolocation accuracy claim can be made.",
+    "Scoring with observations, baseline regressions, and failure handling are exercised by synthetic tests; this run does not establish performance with a populated real benchmark.",
+    "This benchmark report does not authorize release publication. Full release binding and publication remain E2/F."
+  ]
+}

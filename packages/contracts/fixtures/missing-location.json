@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1",
+  "range": {
+    "family": 4,
+    "start": "c0000200",
+    "end": "c00002ff"
+  },
+  "location": {
+    "country": null,
+    "countryCode": null,
+    "region": null,
+    "city": null,
+    "postalCode": null,
+    "coordinates": null,
+    "timezone": null,
+    "geonameId": null
+  },
+  "provenance": {}
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "2",
+  "releaseId": "2026-09-20.123456789.1",
+  "order": {
+    "createdAt": "2026-09-20T00:23:00Z",
+    "runId": "123456789",
+    "runAttempt": "1"
+  },
+  "build": {
+    "commit": "cccccccccccccccccccccccccccccccccccccccc",
+    "lockfileSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "configSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "sqliteSchemaVersion": "2",
+    "mmdbSchemaVersion": "1",
+    "exporterVersion": "1"
+  },
+  "mode": "publish",
+  "environment": "staging",
+  "replayReleaseId": null
+}

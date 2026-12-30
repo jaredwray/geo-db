@@ -1,0 +1,24 @@
+{
+  "name": "@geo-db/geo-db-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsx src/cli.ts",
+    "lint": "biome check --error-on-warnings",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm lint && pnpm typecheck && pnpm --filter @geo-db/geoip-db exporter:build && vitest run --coverage",
+    "test:ci": "pnpm test",
+    "e2e": "pnpm --filter @geo-db/geoip-db exporter:build && playwright test"
+  },
+  "dependencies": {
+    "@geo-db/contracts": "workspace:*",
+    "@geo-db/geoip-db": "workspace:*",
+    "docula": "3.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1"
+  }
+}

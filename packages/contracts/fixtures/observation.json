@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1",
+  "id": "observation-1",
+  "releaseId": "synthetic-2026-09-08",
+  "observedAt": "2026-09-08T00:00:00Z",
+  "ip": "192.0.2.1",
+  "detected": {
+    "country": "United States",
+    "countryCode": "US",
+    "region": "Example Region",
+    "city": "Example City",
+    "postalCode": null,
+    "coordinates": {
+      "lat": 0,
+      "lng": 0
+    },
+    "timezone": null,
+    "geonameId": null
+  },
+  "browserLocation": null,
+  "permission": "denied",
+  "consent": {
+    "purposeVersion": "synthetic-purpose-1",
+    "recordedAt": "2026-09-08T00:00:00Z"
+  },
+  "retentionPolicyVersion": "synthetic-retention-1",
+  "deleteAfter": "2026-09-09T00:00:00Z"
+}

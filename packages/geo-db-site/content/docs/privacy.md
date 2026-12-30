@@ -1,0 +1,20 @@
+---
+title: Privacy & use
+order: 6
+---
+
+These static pages do not request access to your device's location and include no analytics scripts, tracking cookies or browser-side release API calls. Following a download or external link sends a request to that service. Hosting and download providers may receive normal request metadata, including an IP address.
+
+Public quality reports contain aggregate statistics. Raw benchmark observations, evidence links and private coordinates are excluded from public report assets. Do not add personal observations to public issue reports.
+
+## Use estimates with context
+
+IP geolocation describes network-level estimates. It does not reliably locate an individual or a household, and a VPN, mobile carrier, hosting network or shared connection can change the relationship between a network and a user.
+
+Preserve unknown values. Keep ASN registration country separate from physical location. Read sample sizes, exclusions and uncertainty before relying on benchmark percentages.
+
+## Data and software terms
+
+The release's source and license notices govern the data it includes. Keep attribution and transformation notices with any permitted redistribution. The repository's software license does not automatically apply to upstream datasets.
+
+See [sources and licenses](../sources/) and the notices linked from each release. This page describes the site's behavior and data-use guidance; it does not replace those notices or the terms of external services.

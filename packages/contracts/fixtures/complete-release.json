@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1",
+  "releaseId": "synthetic-2026-09-08",
+  "createdAt": "2026-09-08T00:00:00Z",
+  "buildCommit": "cccccccccccccccccccccccccccccccccccccccc",
+  "imageDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "sources": [
+    {
+      "id": "synthetic-source",
+      "edition": "fixture-1",
+      "retrievedAt": "2026-09-08T00:00:00Z",
+      "url": "https://sources.example.invalid/fixture",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bytes": 456,
+      "licenseId": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Synthetic test data; no real source snapshot.",
+      "transformationNotice": "Invented fixture values; hashes and sizes are placeholders.",
+      "publication": "allowed"
+    }
+  ],
+  "notices": {
+    "url": "https://downloads.example.invalid/releases/synthetic-2026-09-08/NOTICE.txt",
+    "objectKey": "releases/synthetic-2026-09-08/NOTICE.txt",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bytes": 123,
+    "generation": "9007199254740993"
+  },
+  "state": "published",
+  "artifacts": {
+    "cityMmdb": {
+      "url": "https://downloads.example.invalid/releases/synthetic-2026-09-08/city.mmdb",
+      "objectKey": "releases/synthetic-2026-09-08/city.mmdb",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 123,
+      "generation": "9007199254740993"
+    },
+    "asnMmdb": {
+      "url": "https://downloads.example.invalid/releases/synthetic-2026-09-08/asn.mmdb",
+      "objectKey": "releases/synthetic-2026-09-08/asn.mmdb",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 123,
+      "generation": "9007199254740993"
+    },
+    "sqliteGzip": {
+      "url": "https://downloads.example.invalid/releases/synthetic-2026-09-08/geo.sqlite.gz",
+      "objectKey": "releases/synthetic-2026-09-08/geo.sqlite.gz",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 123,
+      "generation": "9007199254740993"
+    }
+  },
+  "verification": {
+    "artifact": {
+      "url": "https://downloads.example.invalid/releases/synthetic-2026-09-08/quality.json",
+      "objectKey": "releases/synthetic-2026-09-08/quality.json",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 123,
+      "generation": "9007199254740993"
+    },
+    "policyVersion": "synthetic-policy-1",
+    "benchmarkSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "verdict": "pass"
+  }
+}

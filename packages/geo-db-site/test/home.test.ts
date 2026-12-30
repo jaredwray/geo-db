@@ -1,0 +1,81 @@
+import { expect, it } from "vitest";
+import { renderHome } from "../src/home.js";
+import { type Selection, selectReleases } from "../src/releases.js";
+import { checkedAt, empty, fixtures, pointer } from "./fixtures.js";
+
+const data = fixtures();
+it.each(["empty", "archive"] as const)(
+	"renders %s without pretending downloads are available",
+	(state) => {
+		const html = renderHome(empty, {
+			state,
+			checkedAt,
+			current: null,
+			publishedAt: null,
+			reports: [],
+		});
+		expect(html).toContain(
+			state === "empty"
+				? "Downloads are not available yet"
+				: "No current release has been selected",
+		);
+		expect(html).not.toContain("Download City MMDB");
+	},
+);
+it.each(["latest", "pinned", "fallback"] as const)(
+	"renders %s with exact pinned artifacts and honest status",
+	async (state) => {
+		const selection = await selectReleases(
+			data.config,
+			data.current.store,
+			data.directory,
+			checkedAt,
+			async () => pointer(data.current),
+		);
+		const html = renderHome(data.config, {
+			...selection,
+			state,
+			publishedAt: state === "latest" ? selection.publishedAt : null,
+		});
+		expect(html).toContain("Download City MMDB");
+		expect(html).toContain("Download ASN MMDB");
+		expect(html).toContain("Download SQLite");
+		expect(html.includes("Published ")).toBe(state === "latest");
+		expect(html.includes("pinned fallback")).toBe(state === "fallback");
+		expect(html.includes("discovery is disabled")).toBe(state === "pinned");
+		for (const artifact of Object.values(data.current.manifest.artifacts))
+			expect(html).toContain(artifact.sha256);
+	},
+);
+it("credits and links each data source and its license before a release exists", () => {
+	const html = renderHome(empty, {
+		state: "empty",
+		checkedAt,
+		current: null,
+		publishedAt: null,
+		reports: [],
+	});
+	// DB-IP requires this link text on a site that shows its data.
+	expect(html).toContain('href="https://db-ip.com">IP Geolocation by DB-IP');
+	for (const link of [
+		"https://www.geonames.org/",
+		"https://iptoasn.com/",
+		"https://creativecommons.org/licenses/by/4.0/",
+		"https://opendatacommons.org/licenses/pddl/1-0/",
+	])
+		expect(html).toContain(`href="${link}"`);
+});
+it("escapes HTML and Handlebars delimiters in data before compiling the partial", () => {
+	const selection: Selection = {
+		state: "empty",
+		checkedAt: '<img src=x> {{secret}} & "quoted"',
+		current: null,
+		publishedAt: null,
+		reports: [],
+	};
+	const html = renderHome(empty, selection);
+	expect(html).toContain(
+		"&lt;img src=x&gt; &#123;&#123;secret&#125;&#125; &amp; &quot;quoted&quot;",
+	);
+	expect(html).not.toContain("{{secret}}");
+});

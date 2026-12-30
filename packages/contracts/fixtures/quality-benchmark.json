@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1",
+  "version": "synthetic-benchmark-v1",
+  "createdAt": "2026-09-03T00:00:00Z",
+  "kind": "synthetic",
+  "selectionMethod": "Synthetic regression fixture; these addresses and labels are not independent location evidence.",
+  "limitations": ["All evidence digests, review identities, labels, and policy thresholds in this fixture are synthetic."],
+  "observations": [
+    { "id": "fixture-v4-a", "ip": "1.0.0.1", "networkAsn": 123, "networkType": "residential", "split": "evaluation", "observedAt": "2026-09-01T00:00:00Z", "expiresAt": "2026-10-01T00:00:00Z", "origin": "synthetic", "permittedUse": "aggregate-report", "evidenceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "review": { "state": "approved", "reviewerId": "fixture-reviewer", "reviewedAt": "2026-09-02T00:00:00Z" }, "expected": { "country": "US", "region": "California", "city": "Los Angeles", "coordinates": { "lat": 34.05223, "lng": -118.24368, "uncertaintyKm": 0 } } },
+    { "id": "fixture-v4-b", "ip": "1.0.0.4", "networkAsn": 456, "networkType": "mobile", "split": "evaluation", "observedAt": "2026-09-01T00:00:00Z", "expiresAt": "2026-10-01T00:00:00Z", "origin": "synthetic", "permittedUse": "aggregate-report", "evidenceSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "review": { "state": "approved", "reviewerId": "fixture-reviewer", "reviewedAt": "2026-09-02T00:00:00Z" }, "expected": { "country": "US", "region": "California", "city": "Los Angeles", "coordinates": { "lat": 34.05223, "lng": -118.24368, "uncertaintyKm": 0 } } },
+    { "id": "fixture-v6-a", "ip": "2001::1", "networkAsn": 111, "networkType": "hosting", "split": "evaluation", "observedAt": "2026-09-01T00:00:00Z", "expiresAt": "2026-10-01T00:00:00Z", "origin": "synthetic", "permittedUse": "aggregate-report", "evidenceSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "review": { "state": "approved", "reviewerId": "fixture-reviewer", "reviewedAt": "2026-09-02T00:00:00Z" }, "expected": { "country": "GB", "region": "England", "city": "London", "coordinates": { "lat": 51.50853, "lng": -0.12574, "uncertaintyKm": 0 } } },
+    { "id": "fixture-v6-b", "ip": "2001:4860::1", "networkAsn": 222, "networkType": "institutional", "split": "evaluation", "observedAt": "2026-09-01T00:00:00Z", "expiresAt": "2026-10-01T00:00:00Z", "origin": "synthetic", "permittedUse": "aggregate-report", "evidenceSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "review": { "state": "approved", "reviewerId": "fixture-reviewer", "reviewedAt": "2026-09-02T00:00:00Z" }, "expected": { "country": "GB", "region": "England", "city": "London", "coordinates": { "lat": 51.50853, "lng": -0.12574, "uncertaintyKm": 0 } } }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1",
+  "version": "quality-v1-draft",
+  "review": { "state": "pending", "reviewerId": null, "reviewedAt": null },
+  "calibrationSha256": null,
+  "holdoutAfter": "2026-09-01T00:00:00Z",
+  "maxObservationAgeDays": 30,
+  "maxUncertaintyKm": 10,
+  "maxSamplesPerNetwork": 5,
+  "bootstrapReplicates": 1000,
+  "requireBaseline": true,
+  "segments": [
+    { "scope": { "kind": "all", "value": "all" }, "minSamples": 100, "minNetworks": 20, "minimumRates": {}, "maximumDrops": {} },
+    { "scope": { "kind": "family", "value": "4" }, "minSamples": 100, "minNetworks": 20, "minimumRates": {}, "maximumDrops": {} },
+    { "scope": { "kind": "family", "value": "6" }, "minSamples": 100, "minNetworks": 20, "minimumRates": {}, "maximumDrops": {} }
+  ]
+}

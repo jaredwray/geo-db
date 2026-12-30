@@ -1,0 +1,51 @@
+{
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"vcs": {
+		"enabled": false,
+		"clientKind": "git",
+		"useIgnoreFile": false
+	},
+	"files": {
+		"ignoreUnknown": false,
+		"includes": [
+			"packages/*/src/**/*.ts",
+			"packages/*/test/**/*.ts",
+			"packages/geo-db-site/e2e/**/*.ts",
+			"packages/geo-db-site/playwright.config.ts",
+			"packages/geoip-db/scripts/export-public.ts",
+			"packages/geoip-db/scripts/profile-export.ts",
+			"packages/geoip-db/scripts/report-quality.ts",
+			"packages/geoip-db/scripts/validate-release.ts",
+			"packages/geoip-db/scripts/fetch-release.ts",
+			"packages/geoip-db/scripts/publish-release.ts",
+			"packages/geoip-db/scripts/build-release.ts",
+			"packages/geoip-db/scripts/build-stage.ts",
+			"packages/geoip-db/scripts/run-execution.ts",
+			"packages/geoip-db/scripts/report-release.ts",
+			"packages/geoip-db/scripts/exporter-toolchain.mjs"
+		]
+	},
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "tab"
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended"
+		}
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "double"
+		}
+	},
+	"assist": {
+		"enabled": true,
+		"actions": {
+			"source": {
+				"organizeImports": "on"
+			}
+		}
+	}
+}

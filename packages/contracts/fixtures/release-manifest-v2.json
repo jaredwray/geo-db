@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "2",
+  "releaseId": "2026-09-20.123456789.1",
+  "order": {
+    "createdAt": "2026-09-20T00:23:00Z",
+    "runId": "123456789",
+    "runAttempt": "1"
+  },
+  "build": {
+    "commit": "cccccccccccccccccccccccccccccccccccccccc",
+    "lockfileSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "configSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "sqliteSchemaVersion": "2",
+    "mmdbSchemaVersion": "1",
+    "exporterVersion": "1"
+  },
+  "requestSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+  "sourceSetSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+  "candidateSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+  "sources": [
+    {
+      "id": "synthetic-source",
+      "edition": "synthetic-fixture-1",
+      "retrievedAt": "2026-09-20T00:23:00Z",
+      "checkedAt": "2026-09-20T00:23:00Z",
+      "lastModified": null,
+      "httpEtag": null,
+      "url": "https://sources.example.invalid/fixture.gz",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bytes": 456,
+      "licenseId": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Synthetic test data; no real source snapshot.",
+      "transformationNotice": "Invented values and placeholder digests; never publish as real evidence.",
+      "publication": "allowed"
+    }
+  ],
+  "state": "published",
+  "artifacts": {
+    "cityMmdb": {
+      "storage": "r2",
+      "objectKey": "releases/2026-09-20.123456789.1/city.mmdb",
+      "url": "https://downloads.example.invalid/releases/2026-09-20.123456789.1/city.mmdb",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 123,
+      "etag": "\"opaque-city.mmdb\""
+    },
+    "asnMmdb": {
+      "storage": "r2",
+      "objectKey": "releases/2026-09-20.123456789.1/asn.mmdb",
+      "url": "https://downloads.example.invalid/releases/2026-09-20.123456789.1/asn.mmdb",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bytes": 123,
+      "etag": "\"opaque-asn.mmdb\""
+    },
+    "sqliteGzip": {
+      "storage": "r2",
+      "objectKey": "releases/2026-09-20.123456789.1/database.sqlite.gz",
+      "url": "https://downloads.example.invalid/releases/2026-09-20.123456789.1/database.sqlite.gz",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bytes": 123,
+      "etag": "\"opaque-database.sqlite.gz\""
+    }
+  },
+  "sourceManifest": {
+    "storage": "r2",
+    "objectKey": "releases/2026-09-20.123456789.1/sources.json",
+    "url": "https://downloads.example.invalid/releases/2026-09-20.123456789.1/sources.json",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bytes": 123,
+    "etag": "\"opaque-sources.json\""
+  },
+  "notices": {
+    "storage": "r2",
+    "objectKey": "releases/2026-09-20.123456789.1/notices.txt",
+    "url": "https://downloads.example.invalid/releases/2026-09-20.123456789.1/notices.txt",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bytes": 123,
+    "etag": "\"opaque-notices.txt\""
+  },
+  "verification": {
+    "artifact": {
+      "storage": "r2",
+      "objectKey": "releases/2026-09-20.123456789.1/validation.json",
+      "url": "https://downloads.example.invalid/releases/2026-09-20.123456789.1/validation.json",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 123,
+      "etag": "\"opaque-validation.json\""
+    },
+    "policyVersion": "synthetic-policy-1",
+    "policySha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "benchmarkSha256": "5555555555555555555555555555555555555555555555555555555555555555",
+    "verdict": "pass"
+  }
+}

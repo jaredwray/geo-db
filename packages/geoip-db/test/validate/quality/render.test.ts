@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import { evaluateQuality } from "../../../src/validate/quality/evaluate.js";
+import { renderQualityReport } from "../../../src/validate/quality/render.js";
+import { evaluation } from "./fixtures.js";
+
+describe("public quality reports", () => {
+	it("renders aggregate rates, clustered intervals, distances and checks without private rows", () => {
+		const report = evaluateQuality(evaluation());
+		const html = renderQualityReport(report);
+		for (const fragment of [
+			"Benchmark quality: pass",
+			"95% interval",
+			"No paired coordinates",
+			"median 0.0 km",
+			"Required segment: pass",
+			"Descriptive segment",
+			"Insufficient networks",
+			"<p>None.</p>",
+			"Content-Security-Policy",
+			'<html lang="en"',
+			"does not establish artifact integrity",
+		])
+			expect(html).toContain(fragment);
+		for (const secret of [
+			"fixture-reviewer",
+			"fixture-v4-a",
+			"1.0.0.1",
+			"34.05223",
+			"Los Angeles",
+			"<script",
+			"https://",
+		])
+			expect(html).not.toContain(secret);
+		expect(html).toContain("100.00%");
+		expect(html).toContain("No paired coordinates");
+	});
+	it("shows missing baselines, exclusions and incomplete required segments", () => {
+		const options = evaluation();
+		options.policy.requireBaseline = false;
+		options.benchmark.observations[0].permittedUse = "restricted";
+		const html = renderQualityReport(
+			evaluateQuality({
+				...options,
+				inputs: { ...options.inputs, baselineSha256: null },
+				baselineLookup: undefined,
+			}),
+		);
+		expect(html).toContain("No baseline");
+		expect(html).toContain("incomplete (optional)");
+		expect(html).toContain("restricted-use: 1");
+		expect(html).toContain("Benchmark quality: incomplete");
+	});
+	it("escapes every public text surface, including declared selection metadata", () => {
+		const options = evaluation();
+		const hostile = `<script data-x="'&">alert(1)</script>`;
+		options.benchmark.selectionMethod = hostile;
+		options.benchmark.limitations = [hostile];
+		const report = evaluateQuality(options);
+		report.releaseId = hostile;
+		report.checks[0].reason = hostile;
+		const html = renderQualityReport(report);
+		expect(html).not.toContain(hostile);
+		expect(html).toContain(
+			"&lt;script data-x=&quot;&#39;&amp;&quot;&gt;alert(1)&lt;/script&gt;",
+		);
+	});
+	it("renders a generic failure with no accidental partial success", () => {
+		const html = renderQualityReport({
+			schemaVersion: "1",
+			kind: "benchmark-quality-error",
+			verdict: "fail",
+			reason:
+				"Quality evaluation could not be completed; consult the private job diagnostics.",
+		});
+		expect(html).toContain("Quality evaluation failed");
+		expect(html).not.toContain("Benchmark quality: pass");
+	});
+});

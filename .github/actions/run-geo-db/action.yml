@@ -1,0 +1,93 @@
+name: Run geo-db step
+description: Prepare the pinned tools. Run one step of the weekly geo-db build.
+
+inputs:
+  step:
+    description: admit, build, publish, or fail
+    required: true
+  mode:
+    description: Mode for the admit step. An empty value uses the committed settings.
+    required: false
+    default: ""
+  replay-release-id:
+    description: Original release ID for a replay
+    required: false
+    default: ""
+  ticket:
+    description: Ticket from the admit step
+    required: false
+    default: ""
+  cloudflare-account-id:
+    description: Cloudflare account that has the geo-db bucket
+    required: true
+  r2-access-key-id:
+    description: R2 key that can read and write the geo-db bucket
+    required: true
+  r2-secret-access-key:
+    description: Secret of the R2 key
+    required: true
+
+outputs:
+  ticket:
+    description: Identity of the frozen build request
+    value: ${{ steps.run.outputs.ticket }}
+  mode:
+    description: Mode of the frozen build request
+    value: ${{ steps.run.outputs.mode }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install Socket Firewall
+      uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+      with:
+        mode: firewall-free
+        firewall-version: "1.16.0"
+
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version-file: .nvmrc
+        package-manager-cache: false
+    - run: corepack enable
+      shell: bash
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version-file: .nvmrc
+        package-manager-cache: false
+
+    - name: Set up the pinned MMDB toolchain
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version: "1.26.12"
+        cache: false
+
+    - name: Install Dependencies
+      shell: bash
+      run: sfw pnpm install --frozen-lockfile
+
+    - name: Build the MMDB exporter
+      shell: bash
+      run: pnpm --filter @geo-db/geoip-db exporter:build
+
+    - name: Run the step
+      id: run
+      shell: bash
+      env:
+        STEP: ${{ inputs.step }}
+        GH_TOKEN: ${{ github.token }}
+        GEO_DB_MODE: ${{ inputs.mode }}
+        GEO_DB_REPLAY_ID: ${{ inputs.replay-release-id }}
+        GEO_DB_TICKET_JSON: ${{ inputs.ticket }}
+        GEO_DB_EXECUTION_ID: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
+        R2_ACCESS_KEY_ID: ${{ inputs.r2-access-key-id }}
+        R2_SECRET_ACCESS_KEY: ${{ inputs.r2-secret-access-key }}
+      run: |
+        set -euo pipefail
+        if [ "$STEP" = admit ]; then
+          # The creation time stays the same when a person runs the workflow again.
+          GEO_DB_CREATED_AT=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          export GEO_DB_CREATED_AT
+        fi
+        unset GH_TOKEN
+        bash scripts/run-geo-db.sh "$STEP"

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1",
+  "version": "unseeded-v1",
+  "createdAt": "2026-09-20T00:00:00Z",
+  "kind": "independent",
+  "selectionMethod": "No reviewed independent observations have been supplied. This empty snapshot exercises the incomplete-report path only.",
+  "limitations": ["No real-world geolocation accuracy can be inferred from this snapshot."],
+  "observations": []
+}

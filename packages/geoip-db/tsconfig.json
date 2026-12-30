@@ -1,0 +1,23 @@
+{
+	"compilerOptions": {
+		"target": "ESNext",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"types": ["node"],
+		"strict": true,
+		"esModuleInterop": true,
+		"forceConsistentCasingInFileNames": true,
+		"skipLibCheck": true,
+		"outDir": "./dist",
+		"rootDir": ".",
+		"allowJs": true,
+		"checkJs": true,
+		"resolveJsonModule": true,
+		"allowSyntheticDefaultImports": true,
+		"noImplicitAny": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true
+	},
+	"include": ["src/**/*", "scripts/export-public.ts", "scripts/profile-export.ts", "scripts/report-quality.ts", "scripts/validate-release.ts", "scripts/fetch-release.ts", "scripts/publish-release.ts", "scripts/build-release.ts", "scripts/build-stage.ts", "scripts/run-execution.ts", "scripts/report-release.ts", "scripts/review-places.ts", "scripts/exporter-toolchain.mjs"],
+	"exclude": ["node_modules", "dist"]
+}
