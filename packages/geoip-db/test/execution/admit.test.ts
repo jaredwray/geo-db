@@ -144,19 +144,14 @@ it("admits the committed weekly settings with an empty bucket", async () => {
 	env.control.objects.clear();
 	await expect(admit()).rejects.toThrow("committed");
 });
-it("publishes with the committed settings after the owner approves the policy", async () => {
+it("publishes with the committed settings and the approved policy", async () => {
 	const directory = resolve(import.meta.dirname, "../../config");
-	const read = (name: string) =>
-		JSON.parse(readFileSync(join(directory, name), "utf8"));
-	const committed = read("weekly-build.json");
+	const read = (name: string) => readFileSync(join(directory, name), "utf8");
+	const committed = JSON.parse(read("weekly-build.json"));
 	committed.storage.endpoint = env.settings.storage.endpoint;
-	const approved = read(basename(committed.policy.key));
-	approved.review = approved.quality.review = {
-		state: "approved",
-		reviewerId: "synthetic-reviewer",
-		reviewedAt: "2026-09-03T00:00:00Z",
-	};
-	committed.policy = env.retain("config/approved-policy.json", approved);
+	const policyText = read(basename(committed.policy.key));
+	const approved = JSON.parse(policyText);
+	env.control.set(committed.policy.key, policyText);
 	env.settings = settingsSchema.parse(committed);
 	// DB-IP adds the January edition some hours after this build starts.
 	env.invocation.order.createdAt = "2027-01-01T00:23:00Z";
@@ -167,7 +162,7 @@ it("publishes with the committed settings after the owner approves the policy", 
 	);
 	expect(approved.freshness.allowPreviousDbipEdition).toBe(true);
 	expect(approved.calibrationSha256).toBe(
-		hash(readFileSync(join(directory, "release-calibration-v1.json"))),
+		hash(read("release-calibration-v1.json")),
 	);
 });
 it("captures the direct API baseline rather than public cached discovery", async () => {

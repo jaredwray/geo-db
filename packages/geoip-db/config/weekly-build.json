@@ -7,8 +7,8 @@
   },
   "policy": {
     "key": "configuration/release-validation-policy-v1.json",
-    "sha256": "bb342d9ec707a16dd33602c69de3feddafb97bc5afcca94ce1aa96a5e6280ef8",
-    "bytes": 1917
+    "sha256": "30707806c3fc67a6c46b0e2d966e2e4c4d12f93e10a1a5ad38deb2a02473a99e",
+    "bytes": 1969
   },
   "benchmark": {
     "key": "configuration/benchmark-unseeded-v1.json",

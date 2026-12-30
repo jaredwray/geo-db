@@ -376,7 +376,7 @@ Exit: the bucket has all three files and the reports of one full build.
 - [x] **[code]** Set a short download name for each release file. The key contains the hash.
 - [ ] **[code]** Add the anchor importer for D6 option B.
 - [x] **[code]** Set the limits in the policy from the Phase 2 measurements. Set `publicationEnabled` to `true` in `weekly-build.json`.
-- [ ] **[owner]** Examine and approve the policy.
+- [x] **[owner]** Examine and approve the policy.
 - [x] **[owner]** Make sure that Cloudflare does not send a challenge or a redirect on `download.geo-db.org`. The publisher downloads each file through this domain.
 - [ ] Run one manual `publish`. Download each file and check the hashes.
 - [ ] **[code]** Set the development site configuration to `https://download.geo-db.org/`.
@@ -474,3 +474,4 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-30 | The owner selected D6 option A for the first release. The policy, the reports, and the site can now show "Accuracy not measured". |
 | 2026-12-30 | The owner changed the MMDB database types to `geo-db-City` and `geo-db-ASN`. |
 | 2026-12-30 | A build on the first UTC day of a month now uses the previous DB-IP edition. |
+| 2026-12-30 | The owner approved the policy `release-validation-v1`. The build can now publish a release. |
