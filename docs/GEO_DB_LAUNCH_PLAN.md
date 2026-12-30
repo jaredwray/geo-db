@@ -461,3 +461,4 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-30 | The first GitHub build stopped before the download. The runner had 11 GiB of free disk and 7,931 MiB of memory. The build now removes unused runner software first. |
 | 2026-12-30 | Decreased the peak disk use of the SQLite stage from 8.4 GiB to 4.7 GiB. |
 | 2026-12-30 | The `tests` workflow now sends the coverage to Codecov. It also runs for each push to `main`. |
+| 2026-12-30 | Prepared the first release, `v0.1.0`. The GitHub release starts the first deployment of `https://geo-db.org`. |
