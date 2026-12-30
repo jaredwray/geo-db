@@ -21,6 +21,9 @@ We will acknowledge receipt, work with you on a coordinated disclosure timeline,
 
 This repository follows the [defense-in-depth](https://github.com/jaredwray/agentic/blob/main/skills/security/defense-in-depth/SKILL.md) checklist. [DEFENSE_IN_DEPTH.md](./DEFENSE_IN_DEPTH.md) records the progress. These measures are in the repository:
 
+- Each change to `main` uses a pull request. The checks `tests-node-24`, `e2e`, and `zizmor` are required. Only the owner can bypass a rule, and only in a pull request.
+- Only an administrator can make a tag. A published release cannot change.
+- Only actions from GitHub, verified creators, and an approved list can run.
 - CI does not commit generated output.
 - Each GitHub Action has a full commit SHA.
 - The default workflow permission is `contents: read`.
