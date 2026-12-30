@@ -34,7 +34,8 @@ pnpm test
 
 | Workflow | Start | Result |
 | --- | --- | --- |
-| `tests`, `e2e`, `check-workflows` | A pull request | Checks the change |
+| `tests` | A pull request, a push to `main`, or by hand | Runs the tests and sends the coverage to Codecov |
+| `e2e`, `check-workflows` | A pull request | Checks the change |
 | `geo-db-weekly-build` | By hand | Builds the databases and saves them in the `geo-db` bucket |
 | `deploy-geodb-development` | A push to `main`, or by hand | Deploys https://dev.geo-db.org |
 | `deploy-geodb` | A published GitHub release, or by hand with a release tag | Deploys https://geo-db.org |
@@ -47,6 +48,7 @@ Set these secrets on GitHub:
 | `CLOUDFLARE_ACCOUNT_ID` | Repository | The two site deployments and the weekly build |
 | `R2_ACCESS_KEY_ID` | `production` environment | The weekly build |
 | `R2_SECRET_ACCESS_KEY` | `production` environment | The weekly build |
+| `CODECOV_TOKEN` | Repository | The coverage upload in `tests` |
 
 Do not set the Cloudflare secrets on an environment. An environment secret replaces the repository secret with the same name.
 

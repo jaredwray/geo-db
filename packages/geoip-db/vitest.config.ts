@@ -25,7 +25,8 @@ export default defineConfig({
 				functions: 100,
 				lines: 100,
 			},
-			reporter: ["json", "text", "lcov"],
+			// Codecov needs paths from the repository root. Two packages have src/cli.ts.
+			reporter: ["json", "text", ["lcov", { projectRoot: "../.." }]],
 			exclude: [
 				"vitest.config.ts",
 				"test/**",
