@@ -55,13 +55,13 @@ When you change the policy or the benchmark, change its SHA-256 and its size in 
 
 ## Secrets
 
-Set these secrets on the `production` environment in GitHub:
+Set these secrets in GitHub:
 
-| Secret | Value |
-| --- | --- |
-| `CLOUDFLARE_ACCOUNT_ID` | The Cloudflare account that has the bucket. The site deployment uses the same secret. |
-| `GEO_DB_R2_ACCESS_KEY_ID` | An R2 key that can read and write only the `geo-db` bucket |
-| `GEO_DB_R2_SECRET_ACCESS_KEY` | The secret of that key |
+| Secret | Location | Value |
+| --- | --- | --- |
+| `CLOUDFLARE_ACCOUNT_ID` | Repository | The Cloudflare account that has the bucket. The site deployments use the same secret. |
+| `R2_ACCESS_KEY_ID` | `production` environment | An R2 key that can read and write only the `geo-db` bucket |
+| `R2_SECRET_ACCESS_KEY` | `production` environment | The secret of that key |
 
 Do not use the key of the `geoip-hyphen-ai` bucket. That bucket has licensed MaxMind files.
 
