@@ -319,9 +319,9 @@ Exit: a merge to `main` has no failed workflow.
 - [x] **[owner]** At Namecheap, replace the name servers with the two name servers that Cloudflare gives.
 - [x] **[owner]** Make sure that the GitHub plan supports environment secrets for a private repository.
 - [x] **[owner]** Make a Cloudflare token that can deploy Workers and change Workers routes for this zone.
-- [ ] **[owner]** Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository secrets. The two environments use them.
+- [x] **[owner]** Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository secrets. The two environments use them.
 - [ ] **[owner]** Set "Always Use HTTPS" for the `geo-db.org` zone.
-- [ ] **[owner]** Make one R2 bucket, `geo-db`, without a jurisdiction.
+- [x] **[owner]** Make one R2 bucket, `geo-db`, without a jurisdiction.
 - [ ] **[owner]** Ask RIPE NCC for permission to publish aggregate accuracy results (D6).
 - [x] **[code]** Credit and thank each source on the site. Link the site to the source code (D7).
 - [x] **[owner]** Confirm CC BY 4.0 for the combined database (D7).
@@ -347,7 +347,7 @@ Exit: a merge to `main` changes `https://dev.geo-db.org`.
 - [x] **[code]** Put the settings in `packages/geoip-db/config/weekly-build.json`. They use one bucket, 6,144 MiB of memory, and 13 GiB of scratch.
 - [x] **[code]** Set `weeklySlot` in `monitor.ts` to Tuesday at 14:17 UTC.
 - [ ] **[owner]** Make one R2 key that can read and write only the `geo-db` bucket.
-- [ ] **[owner]** Set `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` on the `production` environment.
+- [x] **[owner]** Set `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` on the `production` environment.
 - [ ] Run the build in `build` mode. Record the time, the memory, the disk, and the file sizes in the progress log.
 
 The first run ends with a warning because the draft policy and the empty benchmark have no approval. The stored files are the goal.
@@ -447,3 +447,5 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-30 | Moved the code to `jaredwray/geo-db`. Removed the nginx container. |
 | 2026-12-30 | Changed the names of the R2 secrets to `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`. |
 | 2026-12-30 | The owner decided that the two Cloudflare secrets are repository secrets. |
+| 2026-12-30 | The first deployment of `https://dev.geo-db.org` from this repository passed. |
+| 2026-12-30 | The first GitHub build stopped before the download. The runner had 11 GiB of free disk and 7,931 MiB of memory. The build now removes unused runner software first. |
