@@ -48,8 +48,8 @@ jobs:
           mode: ${{ inputs.mode }}
           replay-release-id: ${{ inputs.replay_release_id }}
           cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          r2-access-key-id: ${{ secrets.GEO_DB_R2_ACCESS_KEY_ID }}
-          r2-secret-access-key: ${{ secrets.GEO_DB_R2_SECRET_ACCESS_KEY }}
+          r2-access-key-id: ${{ secrets.R2_ACCESS_KEY_ID }}
+          r2-secret-access-key: ${{ secrets.R2_SECRET_ACCESS_KEY }}
 
   build:
     needs: admit
@@ -67,8 +67,8 @@ jobs:
           step: build
           ticket: ${{ needs.admit.outputs.ticket }}
           cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          r2-access-key-id: ${{ secrets.GEO_DB_R2_ACCESS_KEY_ID }}
-          r2-secret-access-key: ${{ secrets.GEO_DB_R2_SECRET_ACCESS_KEY }}
+          r2-access-key-id: ${{ secrets.R2_ACCESS_KEY_ID }}
+          r2-secret-access-key: ${{ secrets.R2_SECRET_ACCESS_KEY }}
 
   publish:
     needs: [admit, build]
@@ -87,8 +87,8 @@ jobs:
           step: publish
           ticket: ${{ needs.admit.outputs.ticket }}
           cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          r2-access-key-id: ${{ secrets.GEO_DB_R2_ACCESS_KEY_ID }}
-          r2-secret-access-key: ${{ secrets.GEO_DB_R2_SECRET_ACCESS_KEY }}
+          r2-access-key-id: ${{ secrets.R2_ACCESS_KEY_ID }}
+          r2-secret-access-key: ${{ secrets.R2_SECRET_ACCESS_KEY }}
 
   record-failure:
     needs: [admit, build, publish]
@@ -109,5 +109,5 @@ jobs:
           step: fail
           ticket: ${{ needs.admit.outputs.ticket }}
           cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          r2-access-key-id: ${{ secrets.GEO_DB_R2_ACCESS_KEY_ID }}
-          r2-secret-access-key: ${{ secrets.GEO_DB_R2_SECRET_ACCESS_KEY }}
+          r2-access-key-id: ${{ secrets.R2_ACCESS_KEY_ID }}
+          r2-secret-access-key: ${{ secrets.R2_SECRET_ACCESS_KEY }}

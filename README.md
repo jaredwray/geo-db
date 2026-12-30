@@ -39,14 +39,16 @@ pnpm test
 | `deploy-geodb-development` | A push to `main`, or by hand | Deploys https://dev.geo-db.org |
 | `deploy-geodb` | A published GitHub release, or by hand with a release tag | Deploys https://geo-db.org |
 
-Set these secrets on the GitHub environments:
+Set these secrets on GitHub:
 
-| Secret | `development` | `production` |
+| Secret | Location | Used by |
 | --- | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | Yes | Yes |
-| `CLOUDFLARE_ACCOUNT_ID` | Yes | Yes |
-| `GEO_DB_R2_ACCESS_KEY_ID` | No | Yes |
-| `GEO_DB_R2_SECRET_ACCESS_KEY` | No | Yes |
+| `CLOUDFLARE_API_TOKEN` | Repository | The two site deployments |
+| `CLOUDFLARE_ACCOUNT_ID` | Repository | The two site deployments and the weekly build |
+| `R2_ACCESS_KEY_ID` | `production` environment | The weekly build |
+| `R2_SECRET_ACCESS_KEY` | `production` environment | The weekly build |
+
+Do not set the Cloudflare secrets on an environment. An environment secret replaces the repository secret with the same name.
 
 The [launch plan](./docs/GEO_DB_LAUNCH_PLAN.md) tracks the remaining work. The [weekly build guide](./docs/RELEASE_EXECUTION.md) describes the build.
 
