@@ -14,6 +14,8 @@ pnpm test
 
 This single command runs linting (Biome), all Vitest tests, and code coverage (V8). All three must pass.
 
+The command also runs the offline tests of `scripts/setup-cloud-environment.sh`. The code coverage does not measure shell scripts.
+
 ## Code Coverage
 
 Maintain 100% code coverage. Every new or changed line of code must be covered by tests. Do not merge or consider work complete unless `pnpm test` reports 100% coverage across statements, branches, functions, and lines.
