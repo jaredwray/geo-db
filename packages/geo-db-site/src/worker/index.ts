@@ -44,6 +44,7 @@ async function handleRequest(
 	request: Request,
 	environment: Environment,
 	cache: PageCache,
+	waitUntil: (work: Promise<unknown>) => void,
 ): Promise<Response> {
 	const url = new URL(request.url);
 	const { pathname } = url;
@@ -77,7 +78,7 @@ async function handleRequest(
 	const origin = environment.RELEASE_ORIGIN;
 	let list: Awaited<ReturnType<typeof loadReleaseList>>;
 	try {
-		list = await loadReleaseList(origin, url, cache);
+		list = await loadReleaseList(origin, url, cache, waitUntil);
 	} catch (error) {
 		console.error(error);
 		return pathname === "/"
@@ -138,10 +139,15 @@ async function handleRequest(
 }
 
 export default {
-	fetch: (request: Request, environment: Environment) =>
+	fetch: (
+		request: Request,
+		environment: Environment,
+		context: { waitUntil(work: Promise<unknown>): void },
+	) =>
 		handleRequest(
 			request,
 			environment,
 			(caches as unknown as { default: PageCache }).default,
+			(work) => context.waitUntil(work),
 		),
 };

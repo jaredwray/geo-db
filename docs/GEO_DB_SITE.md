@@ -59,7 +59,7 @@ The publisher writes `https://download.geo-db.org/index.json` after each publica
 The list has the current release, each published release, and the URL, size, and SHA-256 of each file.
 `releaseIndexSchema` in `packages/contracts` defines the format. A reader must ignore fields that it does not know.
 
-The Worker in `packages/geo-db-site/src/worker` reads this list. A new release appears in approximately five minutes, without a deployment.
+The Worker in `packages/geo-db-site/src/worker` reads this list for each page. A new release appears immediately, without a deployment.
 
 | Path | Content from the Worker |
 |---|---|

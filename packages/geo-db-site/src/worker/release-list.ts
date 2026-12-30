@@ -4,8 +4,6 @@ import { fetchBytes, HttpError, parseJson } from "../http.js";
 /** The part of the Cloudflare cache that the Worker uses. */
 export type PageCache = Pick<Cache, "match" | "put">;
 
-const freshSeconds = 300;
-const retrySeconds = 60;
 const savedSeconds = 7 * 24 * 60 * 60;
 
 export const cacheable = (body: string, seconds: number) =>
@@ -25,43 +23,35 @@ function parseIndex(body: Buffer, origin: string): ReleaseIndex {
 }
 
 /**
- * Read `index.json`, at most one time in five minutes for each Cloudflare location.
+ * Read `index.json` for each page, thus a new release appears immediately.
  * If the read fails, use the last good copy. Return null before the first release.
  */
 export async function loadReleaseList(
 	origin: string,
 	siteUrl: URL,
 	cache: PageCache,
+	waitUntil: (work: Promise<unknown>) => void,
 ): Promise<ReleaseIndex | null> {
-	// The two sites can have different code, thus each hostname has its own copies.
-	const fresh = new URL("/.release-list/fresh", siteUrl).href;
-	const saved = new URL("/.release-list/saved", siteUrl).href;
-	const read = async (key: string) => {
-		const copy = await cache.match(key);
-		return copy && releaseIndexSchema.parse(await copy.json());
-	};
-	const recent = await read(fresh);
-	if (recent) return recent;
+	// The two sites can have different code, thus each hostname has its own copy.
+	const key = new URL("/.release-list", siteUrl).href;
 	try {
 		const index = parseIndex(
 			await fetchBytes(
 				new URL("index.json", origin),
 				5 * 1024 * 1024,
 				"The release list",
-				5000,
+				2000,
 			),
 			origin,
 		);
-		const body = JSON.stringify(index);
-		await cache.put(saved, cacheable(body, savedSeconds));
-		await cache.put(fresh, cacheable(body, freshSeconds));
+		// The page does not wait for the copy.
+		waitUntil(cache.put(key, cacheable(JSON.stringify(index), savedSeconds)));
 		return index;
 	} catch (error) {
-		const last = await read(saved);
-		if (last) {
+		const saved = await cache.match(key);
+		if (saved) {
 			console.error(error);
-			await cache.put(fresh, cacheable(JSON.stringify(last), retrySeconds));
-			return last;
+			return releaseIndexSchema.parse(await saved.json());
 		}
 		if (error instanceof HttpError && error.status === 404) return null;
 		throw error;

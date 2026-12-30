@@ -22,22 +22,30 @@ async function publish(name: "prior" | "current") {
 }
 const folder = (pin: { releaseId: string; manifestSha256: string }) =>
 	`/reports/releases/${pin.releaseId}.${pin.manifestSha256}/`;
-const get = (path: string, init?: RequestInit) =>
-	worker.fetch(new Request(`https://geo-db.org${path}`, init), {
-		RELEASE_ORIGIN: origin,
-		ASSETS: {
-			fetch: async (request) =>
-				new URL(request.url).pathname === "/"
-					? new Response(staticHome, {
-							headers: {
-								"content-type": "text/html; charset=utf-8",
-								"content-security-policy": "default-src 'none'",
-								etag: '"static"',
-							},
-						})
-					: new Response("static file", { status: 404 }),
+async function get(path: string, init?: RequestInit) {
+	const work: Promise<unknown>[] = [];
+	const response = await worker.fetch(
+		new Request(`https://geo-db.org${path}`, init),
+		{
+			RELEASE_ORIGIN: origin,
+			ASSETS: {
+				fetch: async (request) =>
+					new URL(request.url).pathname === "/"
+						? new Response(staticHome, {
+								headers: {
+									"content-type": "text/html; charset=utf-8",
+									"content-security-policy": "default-src 'none'",
+									etag: '"static"',
+								},
+							})
+						: new Response("static file", { status: 404 }),
+			},
 		},
-	});
+		{ waitUntil: (item) => work.push(item) },
+	);
+	await Promise.all(work);
+	return response;
+}
 
 beforeEach(() => {
 	vi.useFakeTimers({ toFake: ["Date"] });
@@ -87,12 +95,10 @@ it("shows the static pages before the first release", async () => {
 	expect((await get("/reports/")).status).toBe(404);
 	expect(console.error).not.toHaveBeenCalled();
 });
-it("shows a new release on the home page without a deployment, within five minutes", async () => {
+it("shows a new release on the home page as soon as the list changes", async () => {
 	const first = await publish("prior");
 	expect(await (await get("/")).text()).toContain(first.releaseId);
 	const second = await publish("current");
-	expect(await (await get("/")).text()).not.toContain(second.releaseId);
-	vi.advanceTimersByTime(300_000);
 	const response = await get("/");
 	const page = await response.text();
 	expect(page).toContain("<h1>Home</h1>");
@@ -108,7 +114,6 @@ it("shows a new release on the home page without a deployment, within five minut
 		"default-src 'none'",
 	);
 	expect(response.headers.get("etag")).toBeNull();
-	expect(fetched).toEqual(["index.json", "index.json"]);
 });
 it("lists each release and names the current one", async () => {
 	const first = await publish("prior");
@@ -121,9 +126,9 @@ it("verifies the release before it shows the report, and then uses its copy", as
 	const path = folder(await publish("current"));
 	const page = await (await get(path)).text();
 	expect(page).toContain("Release verification");
-	const count = fetched.length;
+	fetched = [];
 	expect(await (await get(path)).text()).toBe(page);
-	expect(fetched).toHaveLength(count);
+	expect(fetched).toEqual(["index.json"]);
 	const json = await get(`${path}report.json`);
 	expect(json.headers.get("content-type")).toBe("application/json");
 	expect((await json.json()).manifest.releaseId).toBe(
@@ -141,17 +146,13 @@ it("does not show or save a report that does not match its hash", async () => {
 	data.current.store.set(objectKey, report);
 	expect((await get(path)).status).toBe(200);
 });
-it("keeps the last good list if a read fails, and tries again after one minute", async () => {
+it("uses the last good list while a read fails, for seven days", async () => {
 	const { releaseId } = await publish("current");
 	await get("/");
-	vi.advanceTimersByTime(300_000);
 	failure = 500;
 	expect(await (await get("/")).text()).toContain(releaseId);
-	await get("/");
-	expect(fetched).toHaveLength(2);
-	vi.advanceTimersByTime(60_000);
-	await get("/");
-	expect(fetched).toHaveLength(3);
+	vi.advanceTimersByTime(7 * 24 * 60 * 60 * 1000);
+	expect(await (await get("/")).text()).toContain("list is not available now");
 });
 it.each(["failure", "redirect", "other server"])(
 	"says that the list is not available after a %s, if it has no good copy",

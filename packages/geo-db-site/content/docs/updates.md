@@ -9,7 +9,7 @@ A release's source editions and publication time are shown with its downloads. U
 
 ## Latest release and archive
 
-The website shows a new release approximately five minutes after we publish it. Your browser does not check for updates. Load the page again to see a new release.
+The website shows a new release as soon as we publish it. Your browser does not check for updates. Load the page again to see a new release.
 
 - **Latest verified release** is the current release that we selected. We verified its files before we published it. If a release has a problem, we can select an older one.
 - The archive lists each release that we published. It is not a list of every file in the download bucket.
