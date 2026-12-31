@@ -21,7 +21,8 @@ Each release includes the credits and the licenses of all three sources. Each so
 | Source | Contribution | Upstream license |
 |---|---|---|
 | [DB-IP City Lite](https://db-ip.com/db/download/ip-to-city-lite) | Base location ranges and estimates | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| [GeoNames](https://www.geonames.org/) | Matched place identities and administrative names | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [GeoNames](https://www.geonames.org/) | Matched place identities, administrative names and time zones | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [GeoNames postal codes](https://download.geonames.org/export/zip/) | Estimated postal codes | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [IPtoASN](https://iptoasn.com/) | Separate IPv4 and IPv6 ASN ranges and organization data | [PDDL 1.0](https://opendatacommons.org/licenses/pddl/1-0/) |
 
 These are the intended public inputs. The manifest and notices for the release you download identify the exact included versions and applicable terms. Upstream editions change at different intervals, so a fresh weekly build may legitimately retain a source edition after checking it again.
@@ -40,6 +41,10 @@ The GeoNames gazetteer helps us associate supported location records with place 
 
 The [gazetteer documentation](https://download.geonames.org/export/dump/readme.txt) identifies its license as CC BY 4.0. We credit GeoNames and describe our normalization and matching in release notices. Thank you to the GeoNames community for maintaining and improving this shared reference, and for allowing other projects to build on it.
 
+A matched place also gives the time zone of a record. The time zone is an estimate, because the location is an estimate.
+
+GeoNames also publishes a [postal code file](https://download.geonames.org/export/zip/readme.txt) with the CC BY 4.0 license. We use the nearest postal code in the same country as an estimate. The file includes approximately 120 countries. For some countries, it has only the first part of each code.
+
 ### IPtoASN: understanding the network
 
 [IPtoASN](https://iptoasn.com/), maintained by Frank Denis, provides IPv4 and IPv6 ranges associated with autonomous system numbers and network descriptions. We build these ranges separately from location ranges so network ownership information does not overwrite a location estimate. A network's registration country is not evidence of a device's physical country.
@@ -52,7 +57,7 @@ CC BY 4.0 permits sharing and adaptation, including commercial use, subject to i
 
 The builder normalizes source records, matches place identities, removes unsupported address space and retains intentional gaps. SQLite records the supported field provenance. Source agreement alone is not independent evidence that an estimated location is correct.
 
-Postal and boundary-derived timezone enrichment are excluded under the current public field policy. Private diagnostic providers and raw benchmark observations are not public release sources.
+Releases with SQLite schema 2 do not contain time zones or postal codes. We do not use time zone boundary data. Private diagnostic providers and raw benchmark observations are not public release sources.
 
 ## Attribution and sponsorship
 

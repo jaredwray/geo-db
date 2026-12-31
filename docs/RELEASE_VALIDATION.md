@@ -14,22 +14,22 @@ Every pin is `{ "path": "/private/file", "sha256": "<64 lowercase hexadecimal ch
 | `archive` | Pin for the sealed source archive from fresh intake. Its normalized `sourceArchiveSchema` JSON hash must equal the canonical database's `sourceSetSha256`. The raw file digest is recorded separately. |
 | `policy` | Pin for `releaseValidationPolicySchema`, containing the benchmark policy, freshness requirements, calibrated release-change limits, and resource budgets. |
 | `benchmark` | Pin for the private independent observation snapshot described in the [benchmark guide](./QUALITY_BENCHMARK.md). |
-| `candidate` | Pin for the compact standalone public SQLite schema-2 candidate. |
+| `candidate` | Pin for the compact standalone public SQLite schema-3 candidate. |
 | `artifacts` | Object with `cityMmdb`, `asnMmdb`, and `sqliteGzip` file pins. |
-| `sourceFiles` | Map from the four original source IDs to private compressed archive paths. The validator streams their bytes against the sealed archive's hashes and sizes. |
+| `sourceFiles` | Map from the five original source IDs to private compressed archive paths. The validator streams their bytes against the sealed archive's hashes and sizes. |
 | `buildMetrics` | Pin for trusted observer measurements, or `null` for an incomplete assessment. |
 | `baseline` | `null`, or an object with `manifest`, `report`, `details`, and uncompressed `candidate` pins for an older published release. |
 | `outputDirectory` | New private directory for this assessment; must not already exist. |
 
 The request, configuration, archive metadata, policy, benchmark, candidate, artifacts, measurements, and baseline files are copied into a private workspace and verified before use. Changing the caller's files afterward cannot change the assessment. Source archive bodies are streamed once for verification and are not consumed afterward. Paths and configuration are trusted operator inputs, not public request parameters. Provision a private output parent under trusted ancestors; directory creation and exclusive writes do not authenticate parent ownership or ACLs.
 
-The command snapshots the actual Go verifier executable and checks its version/modules and full-file digest against the frozen configuration. Requests must name SQLite schema `2`, MMDB schema `1`, and exporter `1`. Executor admission in G must enforce the request's actual commit, image, lockfile, and configuration; declarative request fields are not runtime attestation.
+The command snapshots the actual Go verifier executable and checks its version/modules and full-file digest against the frozen configuration. Requests must name SQLite schema `3`, MMDB schema `1`, and exporter `1`. Executor admission in G must enforce the request's actual commit, image, lockfile, and configuration; declarative request fields are not runtime attestation.
 
 ## Required checks
 
-- **Sources:** exactly the implemented DB-IP, GeoNames places, and two IPtoASN definitions, formats, public permissions, notices, and URLs; complete matching compressed bytes; no future checks or modification times; recent upstream checks; bounded intake and ASN check skew. Normal builds require retrieval under the current request. Replays retain the original release/archive identity and timestamps and can fail current freshness requirements.
+- **Sources:** exactly the implemented DB-IP, GeoNames places, GeoNames postal, and two IPtoASN definitions, formats, public permissions, notices, and URLs; complete matching compressed bytes; no future checks or modification times; recent upstream checks; bounded intake and ASN check skew. Normal builds require retrieval under the current request. Replays retain the original release/archive identity and timestamps and can fail current freshness requirements.
 - **DB-IP edition:** the current UTC month, or the immediately previous month only when explicitly enabled inside the policy's month-boundary grace. The checked-in policy uses 24-hour checks/intake/skew and a 72-hour grace, with previous-edition reuse enabled. A build that starts on the first UTC day of a month selects the previous edition, because DB-IP adds the new file during that day. The release report shows the edition.
-- **Canonical SQLite:** exact schema/metadata allowlists; no extra tables, columns, views or triggers; no free-list pages, WAL mode or trailing bytes; integrity checks; a streaming scan of every row for range widths/order/nonoverlap, supported country/territory codes, matching English country names, coordinates, cleared provenance, forbidden postal/timezone values, and global-address scope. Real zero coordinates remain populated. Both families must have location and ASN coverage. Stored counts and source identities must match independently calculated values.
+- **Canonical SQLite:** exact schema/metadata allowlists; no extra tables, columns, views or triggers; no free-list pages, WAL mode or trailing bytes; integrity checks; a streaming scan of every row for range widths/order/nonoverlap, supported country/territory codes, matching English country names, coordinates, cleared provenance, postal codes without coordinates, time zones without a matched place or an IANA name, and global-address scope. Real zero coordinates remain populated. Both families must have location and ASN coverage. Stored counts and source identities must match independently calculated values.
 - **Exports:** complete decoded interval/value parity against SQLite with both existing MMDB readers, original range-boundary/gap/seeded-interior probes, and frozen metadata. Gzip must round-trip to the candidate's exact size/hash and match canonical recompression; extra gzip headers or members cannot hide additional payloads. The verifier checks these files directly and does not accept `export.json` as proof of success.
 - **Independent quality:** E1 evaluates candidate and baseline on the identical selected observations using the nested reviewed policy. Missing predictions stay in denominators. The nested policy's canonical JSON digest is reported inside the detailed benchmark result; the version-2 release report binds the entire outer policy's exact file digest.
 - **Release changes:** row/address coverage loss, unknown-field increases by both row and address count, coalesced range churn, artifact growth, build duration, peak process RSS, and peak scratch. Limits use integer basis points. IPv6 counts are decimal strings and comparisons use integer arithmetic, including single-address changes above JavaScript's safe-integer range. Churn counts added/removed/changed/unchanged coalesced intervals; it is not an estimate of affected people or traffic.
@@ -54,6 +54,10 @@ The largest measured change is between the DB-IP editions of November and Decemb
 | Peak scratch | 6.75 GiB | 9 GiB |
 
 The change limits apply when a previous release exists. The first release uses only the last three limits.
+
+### The first release with schema 3
+
+The previous release can have SQLite schema 2, in which `postalCode` and `timezone` are always NULL. The validator then compares only the fields that both releases have. Thus the range churn does not count the two new fields. All other limits apply without a change. When the two releases have schema 3, the range churn includes the two fields.
 
 ## Previous release and measurements
 

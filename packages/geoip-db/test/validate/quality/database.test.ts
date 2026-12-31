@@ -4,7 +4,7 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openQualityDatabase } from "../../../src/validate/quality/database.js";
-import { fixture } from "../../export/fixture.js";
+import { fixture, toSchema2 } from "../../export/fixture.js";
 
 let directory: string;
 let path: string;
@@ -80,6 +80,15 @@ describe("canonical benchmark lookup", () => {
 		} finally {
 			reader.close();
 		}
+	});
+	it("reads the schema 2 database of an earlier release", async () => {
+		await toSchema2(path);
+		const reader = openQualityDatabase(path);
+		expect(reader.lookup("1.0.0.1")).toMatchObject({
+			country: "US",
+			city: "Los Angeles",
+		});
+		reader.close();
 	});
 	it.each([
 		"PRAGMA user_version=1",

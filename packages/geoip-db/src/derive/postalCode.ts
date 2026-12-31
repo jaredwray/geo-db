@@ -77,7 +77,8 @@ export function createPostalCodeResolver(
 				return "";
 			}
 
-			const cacheKey = `${country}|${Math.round(lat * 100)}:${Math.round(lng * 100)}`;
+			// Do not round the coordinates. A nearby location can have a different result.
+			const cacheKey = `${country}|${lat}:${lng}`;
 			const cached = cache.get(cacheKey);
 			if (cached !== undefined) {
 				return cached;
@@ -101,6 +102,9 @@ export function createPostalCodeResolver(
 					}
 
 					for (const entry of bucket) {
+						// The latitude alone can show that an entry is too far. Some buckets have
+						// more than 100,000 entries, thus do not calculate each full distance.
+						if (Math.abs(entry.lat - lat) * KM_PER_DEGREE >= bestDist) continue;
 						const dist = haversineDistance(lat, lng, entry.lat, entry.lng);
 						if (dist < bestDist) {
 							bestDist = dist;

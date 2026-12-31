@@ -109,6 +109,7 @@ describe("parseGeoNameLine", () => {
 		];
 		const result = parseGeoNameLine(fields);
 		expect(result.name).toBe("São Paulo");
+		expect(result.timezone).toBe("America/Sao_Paulo");
 		expect(result.nameKey).toBe("sao paulo");
 		expect(result.asciiNameKey).toBe("sao paulo");
 	});
@@ -179,7 +180,23 @@ describe("parseGeoNameLine", () => {
 		expect(result.lat).toBe(0);
 		expect(result.lng).toBe(0);
 		expect(result.population).toBe(0);
+		expect(result.timezone).toBe("");
 	});
+
+	it.each(["GMT+1 hour", "2024-04-04", "America/", "America//New_York"])(
+		"rejects a place whose time zone is %j",
+		(timezone) => {
+			const fields = Array<string>(19).fill("");
+			fields[0] = "5368361";
+			fields[4] = "34.05223";
+			fields[5] = "-118.24368";
+			fields[8] = "US";
+			fields[17] = timezone;
+			expect(() => parseGeoNameLine(fields)).toThrow(
+				`Invalid time zone for GeoNames record 5368361: "${timezone}"`,
+			);
+		},
+	);
 
 	it.each(["us", "USA", "United States"])(
 		"rejects a place whose country code is %j",

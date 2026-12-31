@@ -26,13 +26,15 @@ export function initSchema(db: Database.Database): void {
 	createTables(db);
 	// Databases created before the column existed gain it on open, so appending
 	// stages keep working on them.
-	const runColumns = db.prepare("PRAGMA table_info(ingest_runs)").all() as {
-		name: string;
-	}[];
-	if (!runColumns.some((column) => column.name === "recordsSkipped")) {
-		db.exec(
-			"ALTER TABLE ingest_runs ADD COLUMN recordsSkipped INTEGER NOT NULL DEFAULT 0",
-		);
+	for (const [table, name, definition] of [
+		["ingest_runs", "recordsSkipped", "INTEGER NOT NULL DEFAULT 0"],
+		["geonames_places", "timezone", "TEXT NOT NULL DEFAULT ''"],
+	]) {
+		const columns = db.prepare(`PRAGMA table_info(${table})`).all() as {
+			name: string;
+		}[];
+		if (!columns.some((column) => column.name === name))
+			db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`);
 	}
 }
 
@@ -47,7 +49,8 @@ function createTables(db: Database.Database): void {
 			lng REAL NOT NULL,
 			population INTEGER NOT NULL,
 			nameKey TEXT NOT NULL,
-			asciiNameKey TEXT NOT NULL
+			asciiNameKey TEXT NOT NULL,
+			timezone TEXT NOT NULL DEFAULT ''
 		);
 		CREATE INDEX IF NOT EXISTS idx_geonames_name ON geonames_places(countryCode, nameKey);
 		CREATE INDEX IF NOT EXISTS idx_geonames_ascii_name ON geonames_places(countryCode, asciiNameKey);

@@ -97,7 +97,7 @@ export function checkSources(
 		[
 			"source-eligibility",
 			identity,
-			"Exactly the implemented DB-IP, GeoNames, and IPtoASN sources, editions, permissions, formats, and notices are required.",
+			"Exactly the implemented DB-IP, GeoNames, GeoNames postal code, and IPtoASN sources, editions, permissions, formats, and notices are required.",
 		],
 		[
 			"source-freshness",

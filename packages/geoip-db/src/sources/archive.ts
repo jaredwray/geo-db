@@ -67,7 +67,7 @@ const intakeRequestSchema = z.strictObject({
 	startedAt: timestamp,
 });
 
-/** Public build inputs exclude the postal and boundary-timezone sources blocked by policy. */
+/** Public build inputs exclude the boundary-timezone source that the policy blocks. */
 export function defaultReleaseSources(date: Date): ReleaseSourceDefinition[] {
 	const edition = date.toISOString().slice(0, 7);
 	const geonames = {
@@ -78,7 +78,7 @@ export function defaultReleaseSources(date: Date): ReleaseSourceDefinition[] {
 		licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
 		attribution: "GeoNames, https://www.geonames.org/",
 		transformationNotice:
-			"Normalized places and administrative names; matched GeoNames identifiers. See the source snapshot digest for the exact edition.",
+			"Normalized places and administrative names; matched GeoNames identifiers and the time zones of the matched places. See the source snapshot digest for the exact edition.",
 		publication: "allowed" as const,
 		format: "geonames-zip" as const,
 	};
@@ -116,6 +116,14 @@ export function defaultReleaseSources(date: Date): ReleaseSourceDefinition[] {
 				"Normalized location ranges, excluded special-purpose space, and matched supported GeoNames places. City Lite has reduced coverage and accuracy.",
 			publication: "allowed",
 			format: "dbip-gzip",
+		},
+		{
+			...geonames,
+			id: "geonames_postal",
+			url: "https://download.geonames.org/export/zip/allCountries.zip",
+			attribution: "GeoNames Postal Codes, https://www.geonames.org/",
+			transformationNotice:
+				"Selected the nearest postal code in the same country for each location. The postal code is an estimate. See the source snapshot digest for the exact edition.",
 		},
 	]);
 }

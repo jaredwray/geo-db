@@ -4,7 +4,7 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { inspectDatabase } from "../../../src/validate/release/database.js";
-import { fixture } from "../../export/fixture.js";
+import { fixture, toSchema2 } from "../../export/fixture.js";
 
 let directory: string, path: string;
 let expected: Parameters<typeof inspectDatabase>[1];
@@ -23,6 +23,7 @@ beforeEach(async () => {
 	db.close();
 	expected = {
 		releaseId: metadata.releaseId,
+		sqliteSchemaVersion: metadata.sqliteSchemaVersion,
 		sourceSetSha256: metadata.sourceSetSha256,
 		sources: JSON.parse(metadata.sources),
 	};
@@ -42,10 +43,36 @@ describe("full canonical database validation", () => {
 			expect(result.statistics.locations4.unknown.country.rows).toBe(1);
 			expect(result.statistics.locations4.unknown.lat.rows).toBe(2);
 			expect(result.statistics.locations4.addresses).toBe("272");
+			expect(result.statistics.locations4.unknown.postalCode.rows).toBe(3);
+			expect(result.statistics.locations4.unknown.timezone.rows).toBe(3);
 			expect(BigInt(result.statistics.asns6.addresses)).toBeGreaterThan(0n);
 		} finally {
 			result.db.close();
 		}
+	});
+	it("reads a schema 2 release only as schema 2", async () => {
+		await toSchema2(path);
+		expect(() => inspectDatabase(path, expected)).toThrow(
+			"Unexpected public SQLite schema",
+		);
+		const result = inspectDatabase(path, {
+			...expected,
+			sqliteSchemaVersion: "2",
+		});
+		result.db.close();
+		expect(result.statistics.locations4.unknown.timezone.rows).toBe(5);
+		mutate(
+			"UPDATE locations SET postalCode='90012', provenance=json_set(provenance, '$.postalCode', json('[\"dbip\",\"geonames_postal\"]')) WHERE countryCode='US' AND lat IS NOT NULL",
+		);
+		expect(() =>
+			inspectDatabase(path, { ...expected, sqliteSchemaVersion: "2" }),
+		).toThrow("without its evidence");
+	});
+	it("rejects a schema version that this code cannot read", () => {
+		mutate("PRAGMA user_version=4");
+		expect(() =>
+			inspectDatabase(path, { ...expected, sqliteSchemaVersion: "4" }),
+		).toThrow("Unexpected public SQLite schema");
 	});
 	it.each([
 		["version", "PRAGMA user_version=1"],
@@ -123,8 +150,20 @@ describe("full canonical database validation", () => {
 			"UPDATE locations SET lng=NULL WHERE countryCode='US'",
 		],
 		[
-			"postal",
-			"UPDATE locations SET postalCode='private' WHERE countryCode='US'",
+			"postal code without provenance",
+			"UPDATE locations SET postalCode='00233' WHERE countryCode='GH'",
+		],
+		[
+			"postal code without coordinates",
+			"UPDATE locations SET postalCode='90012', provenance=json_set(provenance, '$.postalCode', json('[\"dbip\",\"geonames_postal\"]')) WHERE lat IS NULL",
+		],
+		[
+			"time zone without a matched place",
+			"UPDATE locations SET timezone='Africa/Accra', provenance=json_set(provenance, '$.timezone', json('[\"dbip\",\"geonames\"]')) WHERE countryCode='GH'",
+		],
+		[
+			"time zone that is not an IANA name",
+			"UPDATE locations SET timezone='Pacific time' WHERE timezone IS NOT NULL",
 		],
 		[
 			"location provenance",

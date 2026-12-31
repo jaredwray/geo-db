@@ -16,7 +16,7 @@ The pipeline made one full private build with the live R2 storage on December 30
 | Question | Answer |
 | --- | --- |
 | Where does the weekly build run? | In its own GitHub Actions workflow, `geo-db-weekly-build`. It does not use Google Cloud or Docker. |
-| How do the source files get to R2? | The build downloads four fixed URLs and saves the files to the `geo-db` bucket. The code exists. |
+| How do the source files get to R2? | The build downloads five fixed URLs and saves the files to the `geo-db` bucket. The code exists. |
 | Does an agent do that work through MCP? | No. A Grok agent monitors and diagnoses. It does not move files and does not publish. |
 | Where do downloads go? | To one bucket, `geo-db`. `https://download.geo-db.org/` serves only the releases from it. |
 | How does the site launch? | Cloudflare Workers. `main` goes to `dev.geo-db.org`. A GitHub release goes to `geo-db.org`. The two targets work. |
@@ -106,12 +106,13 @@ Phase 4 makes it start `deploy-geodb` after a successful publication.
 
 ### D2. Get the sources with code, not with an agent
 
-The build uses four fixed URLs. The total is 518 MB each week.
+The build uses five fixed URLs. The total is 538 MB each week.
 
 | Source | Size on the review date | Update interval |
 | --- | --- | --- |
 | DB-IP City Lite | 84.5 MB | Monthly |
 | GeoNames `allCountries.zip` | 422.6 MB | Daily |
+| GeoNames postal `allCountries.zip` | 20.1 MB | Daily |
 | IPtoASN IPv4 | 8.8 MB | Hourly, as the provider states |
 | IPtoASN IPv6 | 2.3 MB | Hourly, as the provider states |
 
@@ -245,7 +246,7 @@ Build a small MCP server after the weekly build is stable. Use a Cloudflare Work
 | `geo_db_status` | Read the latest release, its age, and the last run. |
 | `geo_db_build_report` | Read the stage names, the check IDs, and the times of one run. |
 | `geo_db_compare_releases` | Read the changes between two manifests. |
-| `geo_db_source_status` | Read the upstream headers for the four fixed URLs. |
+| `geo_db_source_status` | Read the upstream headers for the five fixed URLs. |
 | `geo_db_start_build` | Start a build in `build` mode only. The server permits a small number each day. |
 
 - The server requires authentication.

@@ -16,12 +16,17 @@ export interface Churn {
 	unchanged: number;
 }
 export type RangeChurn = Record<keyof DatabaseStatistics, Churn>;
-/** Merge two ordered streams; harmless adjacent equal-value segmentation is ignored. */
+/**
+ * Merge two ordered streams; harmless adjacent equal-value segmentation is ignored.
+ * If the previous release has schema 2, compare only the fields that both releases have.
+ * Without this rule, the two new fields change almost each location.
+ */
 export async function rangeChurn(
 	current: Database.Database,
 	previous: Database.Database,
 ): Promise<RangeChurn> {
 	const result = {} as RangeChurn;
+	const schema2Fields = previous.pragma("user_version", { simple: true }) === 2;
 	for (const kind of ["city", "asn"] as const) {
 		const table = kind === "city" ? "locations" : "asns";
 		for (const family of [4, 6])
@@ -31,7 +36,7 @@ export async function rangeChurn(
 				changed: 0,
 				unchanged: 0,
 			};
-		const left = coalesce(records(current, kind)),
+		const left = coalesce(records(current, kind, schema2Fields)),
 			right = coalesce(records(previous, kind));
 		try {
 			let a = await left.next(),

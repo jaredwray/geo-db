@@ -43,6 +43,8 @@ export interface GeoNamePlace {
 	nameKey: string;
 	/** The ASCII name as `normalizePlaceName` keys it. */
 	asciiNameKey: string;
+	/** The IANA name, or an empty string if GeoNames does not give one. */
+	timezone: string;
 }
 
 /** A first-order administrative division (feature `A`/`ADM1`) and the names it is known by. */

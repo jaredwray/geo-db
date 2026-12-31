@@ -26,6 +26,7 @@ import { gzipSQLite, verifyGzip } from "../../export/gzip.js";
 import { prepareWorker } from "../../export/toolchain.js";
 import { verifyMMDB } from "../../export/verify.js";
 import { writeHashedStream } from "../../hashed-stream.js";
+import { sqliteSchemaVersion } from "../../release/schema.js";
 import { sourceArchiveSchema } from "../../sources/archive.js";
 import { snapshotFile } from "../../sources/snapshot.js";
 import { openQualityDatabase } from "../quality/database.js";
@@ -151,7 +152,7 @@ export async function runReleaseValidation(
 			throw new Error("Frozen request configuration mismatch");
 		if (
 			Date.parse(request.order.createdAt) > now ||
-			request.build.sqliteSchemaVersion !== "2" ||
+			request.build.sqliteSchemaVersion !== sqliteSchemaVersion ||
 			request.build.mmdbSchemaVersion !== "1" ||
 			request.build.exporterVersion !== "1"
 		)
@@ -225,6 +226,7 @@ export async function runReleaseValidation(
 		const current = await stage("canonical-sqlite", () => {
 			const result = inspectDatabase(paths.candidate, {
 				releaseId: request.releaseId,
+				sqliteSchemaVersion,
 				sourceSetSha256,
 				sources: archive.sources.map((entry) => entry.source),
 			});
@@ -299,6 +301,7 @@ export async function runReleaseValidation(
 					throw new Error("Baseline metrics binding mismatch");
 				const database = inspectDatabase(paths.baselineCandidate, {
 					releaseId: manifest.releaseId,
+					sqliteSchemaVersion: manifest.build.sqliteSchemaVersion,
 					sourceSetSha256: manifest.sourceSetSha256,
 					sources: manifest.sources,
 				});

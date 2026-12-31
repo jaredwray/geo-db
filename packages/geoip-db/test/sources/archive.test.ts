@@ -60,8 +60,13 @@ describe("fresh source archive intake", () => {
 			"iptoasn_v4",
 			"iptoasn_v6",
 			"dbip",
+			"geonames_postal",
 		]);
 		expect(sources[3].url).toContain("2026-09.csv.gz");
+		// The full files for Great Britain, Canada, and the Netherlands have other terms.
+		expect(sources[4].url).toBe(
+			"https://download.geonames.org/export/zip/allCountries.zip",
+		);
 		expect(sources.every((source) => source.publication === "allowed")).toBe(
 			true,
 		);
@@ -102,7 +107,7 @@ describe("fresh source archive intake", () => {
 				.update(JSON.stringify(input.definitions))
 				.digest("hex"),
 		);
-		expect(fetchMock).toHaveBeenCalledTimes(4);
+		expect(fetchMock).toHaveBeenCalledTimes(5);
 		expect(archive.sources.map((entry) => entry.source.id)).toEqual(
 			input.definitions.map((source) => source.id),
 		);
@@ -131,7 +136,7 @@ describe("fresh source archive intake", () => {
 		expect(
 			await acquireSourceArchive({ ...input, directory: directory() }),
 		).toEqual(archive);
-		expect(fetchMock).toHaveBeenCalledTimes(4);
+		expect(fetchMock).toHaveBeenCalledTimes(5);
 	});
 
 	it("fetches changed files again within the same month for a new release", async () => {
@@ -150,7 +155,7 @@ describe("fresh source archive intake", () => {
 			original.sources[0].source.sha256,
 		);
 		expect(newer.sources[0].source.lastModified).toBeNull();
-		expect(fetchMock).toHaveBeenCalledTimes(8);
+		expect(fetchMock).toHaveBeenCalledTimes(10);
 	});
 
 	it("rejects duplicate definitions before any download", async () => {
@@ -308,7 +313,7 @@ describe("fresh source archive intake", () => {
 		).rejects.toThrow();
 		fetchMock.mockImplementation(async () => new Response("later snapshot"));
 		const archive = await acquireSourceArchive(input);
-		expect(fetchMock).toHaveBeenCalledTimes(5);
+		expect(fetchMock).toHaveBeenCalledTimes(6);
 		expect(
 			input.store.objects.get(archive.sources[0].key)?.bytes.toString(),
 		).toBe("first snapshot");

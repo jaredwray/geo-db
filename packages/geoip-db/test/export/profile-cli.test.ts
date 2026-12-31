@@ -135,7 +135,7 @@ it("seals fresh source bytes and reports sampled RSS and nested scratch usage", 
 	const saved = JSON.parse(
 		actualFs.readFileSync(join(directory, "sources.json"), "utf8"),
 	);
-	expect(saved.sources).toHaveLength(4);
+	expect(saved.sources).toHaveLength(5);
 	expect(saved.sources[0].source).toMatchObject({
 		bytes: 3,
 		lastModified: "2026-09-19T00:00:00.000Z",
@@ -149,7 +149,7 @@ it("seals fresh source bytes and reports sampled RSS and nested scratch usage", 
 		stage: "acquire",
 		failure: null,
 		peakProcessTreeRssBytes: 102400,
-		samples: 5,
+		samples: 6,
 		cpu: "test CPU",
 		goMemoryLimit: null,
 	});

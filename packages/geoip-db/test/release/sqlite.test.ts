@@ -19,6 +19,7 @@ vi.mock("node:fs", async (importOriginal) => {
 import * as candidate from "../../src/build/candidate.js";
 import * as database from "../../src/db.js";
 import * as geonames from "../../src/geonames/ingest.js";
+import * as postal from "../../src/geonames/postal.js";
 import { toUint32 } from "../../src/ip/ipv4.js";
 import { to16ByteBEBuffer } from "../../src/ip/ipv6.js";
 import {
@@ -83,6 +84,9 @@ function input() {
 	fs.mkdirSync(sourceDirectory);
 	const bytes: Record<string, Buffer> = {
 		geonames: fs.readFileSync(join(fixtures, "geonames-sample.zip")),
+		geonames_postal: fs.readFileSync(
+			join(fixtures, "postal-release-sample.zip"),
+		),
 		dbip: gzipSync(locationRows.join("\n")),
 		iptoasn_v4: gzipSync(asnV4.join("\n")),
 		iptoasn_v6: gzipSync(asnV6.join("\n")),
@@ -211,7 +215,7 @@ describe("public SQLite build", () => {
 		});
 		try {
 			expect(db.pragma("journal_mode", { simple: true })).toBe("delete");
-			expect(db.pragma("user_version", { simple: true })).toBe(2);
+			expect(db.pragma("user_version", { simple: true })).toBe(3);
 			expect(db.pragma("freelist_count", { simple: true })).toBe(0);
 			expect(() => assertSQLiteIntegrity(db)).not.toThrow();
 			expect(() => validatePublicRanges(db)).not.toThrow();
@@ -239,11 +243,13 @@ describe("public SQLite build", () => {
 				region: "Queensland",
 				city: "Brisbane",
 				geonameId: null,
+				postalCode: null,
+				timezone: null,
 			});
 			expect(location("8.8.8.0")).toMatchObject({
 				geonameId: 5368361,
-				postalCode: null,
-				timezone: null,
+				postalCode: "90012",
+				timezone: "America/Los_Angeles",
 				provenance: JSON.stringify({
 					country: ["dbip"],
 					countryCode: ["dbip"],
@@ -251,6 +257,8 @@ describe("public SQLite build", () => {
 					city: ["dbip"],
 					lat: ["dbip"],
 					lng: ["dbip"],
+					postalCode: ["dbip", "geonames_postal"],
+					timezone: ["dbip", "geonames"],
 					geonameId: ["dbip", "geonames"],
 				}),
 			});
@@ -333,7 +341,7 @@ describe("public SQLite build", () => {
 				).map(({ key, value }) => [key, value]),
 			);
 			expect(metadata.releaseId).toBe(options.releaseId);
-			expect(metadata.sqliteSchemaVersion).toBe("2");
+			expect(metadata.sqliteSchemaVersion).toBe("3");
 			expect(metadata.sourceArchiveCreatedAt).toBe(options.archive.createdAt);
 			expect(JSON.parse(metadata.sources)).toEqual(
 				options.archive.sources.map((entry) => entry.source),
@@ -341,10 +349,10 @@ describe("public SQLite build", () => {
 		} finally {
 			db.close();
 		}
-		// The raw dump includes this value; the public database must not retain freed source pages.
-		expect(
-			fs.readFileSync(build.path).includes(Buffer.from("America/Los_Angeles")),
-		).toBe(false);
+		// The postal dump includes this value; the public database must not retain freed source pages.
+		expect(fs.readFileSync(build.path).includes(Buffer.from("Tijuana"))).toBe(
+			false,
+		);
 		const again = await buildPublicSQLite({
 			...options,
 			outputPath: join(directory, "repeat.sqlite"),
@@ -352,13 +360,61 @@ describe("public SQLite build", () => {
 		expect(again.sha256).toBe(build.sha256);
 	});
 
-	it("enforces public column types, range widths, and prohibited derived fields", async () => {
+	it("uses a postal code only from the same country and within the distance limit", async () => {
+		const options = input();
+		replaceSource(
+			options,
+			"dbip",
+			gzipSync(
+				[
+					// The code 22000 in Mexico is 22 km away. The nearest code in the US is 160 km away.
+					"8.8.8.0,8.8.8.255,NA,US,California,San Diego,32.7157,-117.1611",
+					"8.8.9.0,8.8.9.255,NA,US,California,Compton,33.8958,-118.2201",
+					locationRows[6],
+				].join("\n"),
+			),
+		);
+		const build = await buildPublicSQLite(options);
+		expect(
+			query(
+				build.path,
+				"SELECT city, postalCode, timezone FROM locations ORDER BY family, start",
+			),
+		).toEqual([
+			{ city: "San Diego", postalCode: null, timezone: null },
+			{ city: "Compton", postalCode: "90001", timezone: null },
+			{ city: "London", postalCode: "WC2N", timezone: "Europe/London" },
+		]);
+	});
+
+	it("leaves the time zone unknown if the matched place does not have one", async () => {
+		const ingest = geonames.ingestGeoNames;
+		vi.spyOn(geonames, "ingestGeoNames").mockImplementationOnce(
+			async (...args) => {
+				const run = await ingest(...args);
+				args[0].exec("UPDATE geonames_places SET timezone=''");
+				return run;
+			},
+		);
+		const build = await buildPublicSQLite(input());
+		expect(
+			query(
+				build.path,
+				"SELECT geonameId, timezone FROM locations WHERE geonameId IS NOT NULL",
+			),
+		).toEqual([
+			{ geonameId: 5368361, timezone: null },
+			{ geonameId: 2643743, timezone: null },
+		]);
+	});
+
+	it("enforces public column types, range widths, and the evidence for derived fields", async () => {
 		const result = await buildPublicSQLite(input());
 		const db = new Database(result.path);
 		try {
 			for (const change of [
-				"postalCode='12345'",
-				"timezone='Europe/London'",
+				"postalCode='12345', lat=NULL, lng=NULL",
+				"timezone='Australia/Brisbane'",
 				"lat=91",
 				"lng=181",
 				"lat=NULL",
@@ -456,7 +512,7 @@ describe("public SQLite build", () => {
 		expect(fs.readFileSync(next.outputPath, "utf8")).toBe("winner");
 	});
 
-	it.each(["dbip", "iptoasn_v4", "iptoasn_v6", "geonames"])(
+	it.each(["dbip", "iptoasn_v4", "iptoasn_v6", "geonames", "geonames_postal"])(
 		"retains a private candidate after corrupt %s decompression",
 		async (id) => {
 			const options = input();
@@ -559,9 +615,10 @@ describe("public SQLite build", () => {
 		expect((await failure(options)).message).toBe("cannot open");
 	});
 
-	it("refuses GeoNames stages that report errors despite completion or contain no places", async () => {
+	it("refuses GeoNames stages that report errors despite completion or contain no data", async () => {
 		const options = input();
 		const ingest = geonames.ingestGeoNames;
+		const ingestPostal = postal.ingestPostalCodes;
 		vi.spyOn(geonames, "ingestGeoNames").mockImplementationOnce(
 			async (...args) => ({
 				...(await ingest(...args)),
@@ -577,6 +634,16 @@ describe("public SQLite build", () => {
 			},
 		);
 		expect((await failure(options)).message).toContain("contains no places");
+		vi.spyOn(postal, "ingestPostalCodes").mockImplementationOnce(
+			async (...args) => {
+				const run = await ingestPostal(...args);
+				args[0].exec("DELETE FROM geonames_postal_codes");
+				return run;
+			},
+		);
+		expect((await failure(options)).message).toContain(
+			"contains no postal codes",
+		);
 	});
 
 	it("reports cleanup errors after successful promotion without discarding the result", async () => {

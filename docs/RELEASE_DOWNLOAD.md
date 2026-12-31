@@ -32,7 +32,7 @@ The manifest hash is a caller-supplied trust anchor, not a signature or proof of
 
 ## Verification and installation
 
-1. Read only `releases/<releaseId>/manifest.json`, enforce the metadata limit, and hash its exact bytes before parsing. Require published state, the requested workflow identity, SQLite schema 2, MMDB schema 1, and exporter version 1.
+1. Read only `releases/<releaseId>/manifest.json`, enforce the metadata limit, and hash its exact bytes before parsing. Require published state, the requested workflow identity, SQLite schema 2 or 3, MMDB schema 1, and exporter version 1.
 2. Fetch the manifest-pinned `validation.json`. Require a passing version-2 bundle, unique check IDs, and all core E2 checks marked required/pass. An optional initial-release baseline check may remain incomplete, as permitted by the reviewed E2 policy.
 3. Fetch `releases/<releaseId>/validation-details.<sha256>.json`, using the digest in the required `details-sha256` check. Verify the detail identities, artifact sizes/hashes, source/notice file digests, and build measurement identities/times. Preserve the original detail bytes locally, including the aggregate evidence fields that the downloader does not interpret.
 4. Fetch and verify `sources.json` and `notices.txt` against both the manifest and bound details. Require the source document's identity and complete source list to match the manifest exactly.

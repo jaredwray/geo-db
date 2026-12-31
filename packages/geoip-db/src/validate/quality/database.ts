@@ -4,6 +4,7 @@ import { identifier } from "@geo-db/contracts";
 import Database from "better-sqlite3";
 import { toUint32 } from "../../ip/ipv4.js";
 import { to16ByteBEBuffer } from "../../ip/ipv6.js";
+import { isReadableSchema } from "../../release/schema.js";
 import {
 	assertSQLiteIntegrity,
 	type PublicAsn,
@@ -23,10 +24,10 @@ export function openQualityDatabase(path: string) {
 				.all() as { name: string }[]
 		).map((row) => row.name);
 		if (
-			db.pragma("user_version", { simple: true }) !== 2 ||
+			!isReadableSchema(String(db.pragma("user_version", { simple: true }))) ||
 			!isDeepStrictEqual(tables, ["asns", "locations", "release_metadata"])
 		)
-			throw new Error("Expected public SQLite schema 2");
+			throw new Error("Expected a public SQLite schema");
 		assertSQLiteIntegrity(db);
 		const metadata = db
 			.prepare("SELECT value FROM release_metadata WHERE key='releaseId'")

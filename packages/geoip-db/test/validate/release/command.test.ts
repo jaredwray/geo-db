@@ -11,6 +11,7 @@ import * as changes from "../../../src/validate/release/changes.js";
 import { runReleaseValidation } from "../../../src/validate/release/command.js";
 import * as database from "../../../src/validate/release/database.js";
 import type { ReleaseValidationOptions } from "../../../src/validate/release/inputs.js";
+import { toSchema2 } from "../../export/fixture.js";
 import { pin, readJson, rebind, setup, writePin } from "./fixtures.js";
 
 vi.mock("node:fs", async (importOriginal) => {
@@ -364,7 +365,7 @@ describe("release validation orchestration", () => {
 		);
 		expect(
 			readJson(join(options.outputDirectory, "sources.json")).sources,
-		).toHaveLength(4);
+		).toHaveLength(5);
 		const writes = vi
 			.mocked(fs.writeFileSync)
 			.mock.calls.map((call) => String(call[0]));
@@ -409,6 +410,27 @@ describe("release validation orchestration", () => {
 				(check: { id: string }) => check.id === "locations6-address-loss",
 			).status,
 		).toBe("pass");
+	});
+	it("accepts the first schema 3 release after a schema 2 baseline", async () => {
+		await addBaseline();
+		const baseline = options.baseline as NonNullable<typeof options.baseline>;
+		await toSchema2(baseline.candidate.path);
+		baseline.candidate = await pin(baseline.candidate.path);
+		await rewriteBaseline(({ manifest, report, details }) => {
+			const { sha256 } = baseline.candidate;
+			manifest.build.sqliteSchemaVersion = "2";
+			manifest.candidateSha256 = sha256;
+			report.candidateSha256 = sha256;
+			details.inputs.candidate = sha256;
+			details.buildMetrics.candidateSha256 = sha256;
+		});
+		const result = await runReleaseValidation(options, diagnostic);
+		expect(diagnostic.mock.calls).toEqual([]);
+		expect(result.verdict).toBe("pass");
+		expect(details().churn.locations4.changed).toBe(0);
+		expect(details().baselineStatistics.locations4.unknown.timezone.rows).toBe(
+			5,
+		);
 	});
 	it("cannot observe caller mutations after its inputs have been copied", async () => {
 		const original = database.inspectDatabase;
