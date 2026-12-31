@@ -1,3 +1,4 @@
+import type { PublicReport } from "@geo-db/geoip-db/reporting";
 import { expect, it } from "vitest";
 import { renderHome, replaceDownloads } from "../src/home.js";
 import { type Selection, selectReleases } from "../src/releases.js";
@@ -67,6 +68,25 @@ it.each([
 		).toBe(labelled);
 	},
 );
+it("shows the size of each download in MB, or in GB from one gigabyte", async () => {
+	const selection = await selectReleases(
+		data.config,
+		data.current.store,
+		data.directory,
+		checkedAt,
+		async () => pointer(data.current),
+	);
+	const { artifacts } = (selection.current as PublicReport).manifest;
+	artifacts.cityMmdb.bytes = 137_513_489;
+	artifacts.asnMmdb.bytes = 14_095_793;
+	artifacts.sqliteGzip.bytes = 1_834_618_880;
+	const html = renderHome(data.config, selection);
+	expect(
+		[...html.matchAll(/<p class="file-size">([\d.]+ .B)</g)].map(
+			([, size]) => size,
+		),
+	).toEqual(["138 MB", "14.1 MB", "1.83 GB"]);
+});
 it("credits and links each data source and its license before a release exists", () => {
 	const html = renderHome(empty, {
 		state: "empty",

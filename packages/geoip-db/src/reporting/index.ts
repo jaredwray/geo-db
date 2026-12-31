@@ -7,6 +7,7 @@ export {
 	type ArchivedRelease,
 	accuracyNotMeasured,
 	archivedRelease,
+	fileSize,
 	renderReleasePage,
 	renderReportIndex,
 	reportPath,

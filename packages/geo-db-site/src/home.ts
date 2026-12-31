@@ -4,6 +4,7 @@ import {
 	accuracyNotMeasured,
 	archivedRelease,
 	escapeHtml,
+	fileSize,
 	type PublicReport,
 	reportPath,
 } from "@geo-db/geoip-db/reporting";
@@ -188,7 +189,7 @@ function renderRelease(
 	const cards = Object.entries(release.files)
 		.map(
 			([name, file]) =>
-				`<article class="cell download"><p class="eyebrow">IPv4 + IPv6 <span aria-hidden="true">${extensions[name as keyof typeof extensions]}</span></p><h3>${labels[name as keyof typeof labels]}</h3><p>${descriptions[name as keyof typeof descriptions]}</p><a class="button" href="${text(file.url)}">Download ${labels[name as keyof typeof labels]} <span aria-hidden="true">↓</span></a><p class="file-size">${file.bytes.toLocaleString("en-US")} bytes</p><details><summary>SHA-256 checksum</summary><code>${text(file.sha256)}</code></details></article>`,
+				`<article class="cell download"><p class="eyebrow">IPv4 + IPv6 <span aria-hidden="true">${extensions[name as keyof typeof extensions]}</span></p><h3>${labels[name as keyof typeof labels]}</h3><p>${descriptions[name as keyof typeof descriptions]}</p><a class="button" href="${text(file.url)}">Download ${labels[name as keyof typeof labels]} <span aria-hidden="true">↓</span></a><p class="file-size">${fileSize(file.bytes)}</p><details><summary>SHA-256 checksum</summary><code>${text(file.sha256)}</code></details></article>`,
 		)
 		.join("");
 	const accuracy =
