@@ -25,7 +25,7 @@ export const assetIgnore = "**/.DS_Store\n**/.git\n**/node_modules\n";
 
 /** The site has no script. A browser must not run one. */
 export const contentSecurityPolicy =
-	"default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+	"default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 export function environmentName(value: string): Environment {
 	if ((environments as readonly string[]).includes(value))

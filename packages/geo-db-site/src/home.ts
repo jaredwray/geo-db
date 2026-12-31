@@ -8,6 +8,7 @@ import {
 	reportPath,
 } from "@geo-db/geoip-db/reporting";
 import type { SiteConfig } from "./config.js";
+import { renderGlobe } from "./globe.js";
 import type { Selection } from "./releases.js";
 
 // The generated partial is compiled by Handlebars; neutralize template delimiters too.
@@ -17,6 +18,11 @@ const labels = {
 	cityMmdb: "City MMDB",
 	asnMmdb: "ASN MMDB",
 	sqliteGzip: "SQLite · gzip",
+};
+const extensions = {
+	cityMmdb: ".mmdb",
+	asnMmdb: ".mmdb",
+	sqliteGzip: ".sqlite.gz",
 };
 const descriptions = {
 	cityMmdb:
@@ -62,15 +68,106 @@ const sources = [
 	},
 ];
 
+/** Each source has one color. The globe, the pipeline, and the credits use it. */
+const tone = (index: number) => `tone-${index + 1}`;
+
 function renderThanks(base: string) {
 	const cards = sources
 		.map(
-			(source) =>
-				`<article class="download-card"><p class="eyebrow">${source.role}</p><h3>${source.name}</h3><p>${source.thanks}</p><a class="text-link" href="${source.url}">${source.credit} <span aria-hidden="true">↗</span></a><p class="file-size">License: <a href="${source.licenseUrl}">${source.license}</a></p></article>`,
+			(source, index) =>
+				`<article class="cell source ${tone(index)}"><p class="eyebrow">${source.role}</p><h3>${source.name}</h3><p>${source.thanks}</p><a class="text-link" href="${source.url}">${source.credit} <span aria-hidden="true">↗</span></a><p class="file-size">License: <a href="${source.licenseUrl}">${source.license}</a></p></article>`,
 		)
 		.join("");
-	return `<section class="section" id="thanks"><div class="section-heading"><div><p class="eyebrow">With gratitude</p><h2>Thank you to the people behind the data.</h2></div><a class="text-link" href="${base}/docs/sources/">Sources and licenses <span aria-hidden="true">↗</span></a></div><div class="download-grid">${cards}</div><p class="fine-print">geo-db.org exists because these projects share their work. Please keep their credits when you use a release, and support them if you can.</p></section>`;
+	return `<section class="section" id="thanks"><div class="section-heading reveal"><div><p class="eyebrow">With gratitude</p><h2>Thank you to the people behind the data.</h2></div><a class="text-link" href="${base}/docs/sources/">Sources and licenses <span aria-hidden="true">→</span></a></div><div class="cells rise">${cards}</div><p class="fine-print">geo-db.org exists because these projects share their work. Please keep their credits when you use a release, and support them if you can.</p></section>`;
 }
+
+function renderHero(base: string) {
+	const legend = sources
+		.map(
+			(source, index) =>
+				`<li class="${tone(index)}">${source.role} <span>${source.name}</span></li>`,
+		)
+		.join("");
+	return `<section class="hero"><div class="hero-text"><p class="pill"><span class="status-dot" aria-hidden="true"></span> Independent IP geolocation</p><h1><span>A location is an estimate.</span> <em>The evidence is open.</em></h1><p class="lede">City, network and country data you can inspect. Download versioned databases, trace their sources, and see exactly how each release was tested.</p><div class="actions"><a class="button" href="#downloads">Explore downloads <span aria-hidden="true">↓</span></a><a class="button secondary" href="${base}/docs/methodology/">How we check each release</a></div></div><div class="stage">${renderGlobe()}</div><div class="stage-bar"><ul class="legend">${legend}</ul><p>The arcs are an illustration.</p><label class="motion"><input type="checkbox" id="pause-motion"> Pause motion</label></div></section>`;
+}
+
+const principles = [
+	["Versioned releases", "Each release keeps its ID, its files, and its page."],
+	["Traceable sources", "Each report gives the source editions and hashes."],
+	["Open evidence", "Each report says if we measured the accuracy."],
+];
+const renderPrinciples = () =>
+	`<div class="cells principles">${principles.map(([title, detail]) => `<div class="cell"><strong>${title}</strong><p>${detail}</p></div>`).join("")}</div>`;
+
+/** The lines go between the centers of three nodes and one point. */
+const wires = (paths: string[], tones: boolean) =>
+	`<svg class="wires" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true">${paths.map((path, index) => `<g${tones ? ` class="${tone(index)}"` : ""}><path d="${path}"/><path class="beam" pathLength="100" d="${path}"/></g>`).join("")}</svg>`;
+
+function renderPipeline(base: string) {
+	const inputs = sources
+		.map(
+			(source, index) =>
+				`<li class="${tone(index)}"><strong>${source.name}</strong><span>${source.role}</span></li>`,
+		)
+		.join("");
+	const outputs = Object.entries(labels)
+		.map(
+			([name, label]) =>
+				`<li><strong>${label}</strong><span>${extensions[name as keyof typeof extensions]}</span></li>`,
+		)
+		.join("");
+	const rows = [50, 150, 250];
+	return `<div class="pipeline"><ul class="nodes" aria-label="Data sources">${inputs}</ul>${wires(
+		rows.map((y) => `M0 ${y}C50 ${y} 50 150 100 150`),
+		true,
+	)}<div class="core"><img src="${base}/mark.svg" width="44" height="44" alt=""><strong>One canonical build</strong><span>Source, export, and integrity checks</span></div>${wires(
+		rows.map((y) => `M0 150C50 150 50 ${y} 100 ${y}`),
+		false,
+	)}<ul class="nodes" aria-label="Database formats">${outputs}</ul></div>`;
+}
+
+const evidence = [
+	{
+		title: "Start with the sources",
+		detail:
+			"Edition dates, licenses, attribution and source hashes travel with each release.",
+		art: `<div class="art art-hashes" aria-hidden="true">${sources.map((_, index) => `<span class="${tone(index)}"></span>`).join("")}</div>`,
+	},
+	{
+		title: "Read the denominators",
+		detail:
+			"When we measure accuracy, missing predictions count. Reports expose selected observations, exclusions and unvalidated groups.",
+		art: `<div class="art art-counts" aria-hidden="true">${"<i></i>".repeat(60)}</div>`,
+	},
+	{
+		title: "Keep uncertainty visible",
+		detail:
+			"Network-clustered intervals and distance summaries describe the reviewed sample, not the entire internet.",
+		art: `<div class="art art-range" aria-hidden="true"><i></i><i></i><i></i></div>`,
+	},
+];
+
+function renderEvidence(base: string) {
+	const cells = evidence
+		.map(
+			({ title, detail, art }) =>
+				`<li class="cell">${art}<h3>${title}</h3><p>${detail}</p></li>`,
+		)
+		.join("");
+	return `<section class="section" id="evidence"><div class="section-heading reveal"><div><p class="eyebrow">Understand the result</p><h2>Useful data.<br>Honest limitations.</h2></div><div class="section-detail"><p>IP addresses describe networks, not individual homes. Coverage and accuracy are different questions. Every release report shows the coverage and says if we measured the accuracy.</p><a class="text-link" href="${base}/docs/methodology/">Explore the methodology <span aria-hidden="true">→</span></a></div></div>${renderPipeline(base)}<ul class="cells evidence rise">${cells}</ul></section>`;
+}
+
+/** The example is the same as the example in the guide for the first lookup. */
+const example = `<code><b>import</b> maxmind <b>from</b> <q>'maxmind'</q>;
+
+<b>const</b> city = <b>await</b> maxmind.open(<q>'./city.mmdb'</q>);
+<b>const</b> asn = <b>await</b> maxmind.open(<q>'./asn.mmdb'</q>);
+
+console.log(city.get(<q>'8.8.8.8'</q>));
+console.log(asn.get(<q>'8.8.8.8'</q>));</code>`;
+
+const renderStart = (base: string) =>
+	`<section class="section start"><div><p class="eyebrow">From download to first lookup</p><h2>Make the database your own.</h2><p>Choose a format, verify a checksum, and keep the release ID with your results.</p><a class="button" href="${base}/docs/getting-started/">Read the quick start <span aria-hidden="true">→</span></a></div><figure class="terminal reveal"><figcaption>lookup.js</figcaption><pre>${example}</pre></figure></section>`;
 
 /** The release data that the build and the live release list both have. */
 type ShownRelease = ArchivedRelease & {
@@ -91,14 +188,14 @@ function renderRelease(
 	const cards = Object.entries(release.files)
 		.map(
 			([name, file]) =>
-				`<article class="download-card"><p class="eyebrow">IPv4 + IPv6</p><h3>${labels[name as keyof typeof labels]}</h3><p>${descriptions[name as keyof typeof descriptions]}</p><a class="button" href="${text(file.url)}">Download ${labels[name as keyof typeof labels]} <span aria-hidden="true">↓</span></a><p class="file-size">${file.bytes.toLocaleString("en-US")} bytes</p><details><summary>SHA-256 checksum</summary><code>${text(file.sha256)}</code></details></article>`,
+				`<article class="cell download"><p class="eyebrow">IPv4 + IPv6 <span aria-hidden="true">${extensions[name as keyof typeof extensions]}</span></p><h3>${labels[name as keyof typeof labels]}</h3><p>${descriptions[name as keyof typeof descriptions]}</p><a class="button" href="${text(file.url)}">Download ${labels[name as keyof typeof labels]} <span aria-hidden="true">↓</span></a><p class="file-size">${file.bytes.toLocaleString("en-US")} bytes</p><details><summary>SHA-256 checksum</summary><code>${text(file.sha256)}</code></details></article>`,
 		)
 		.join("");
 	const accuracy =
 		release.accuracyStatus === "measured"
 			? ""
 			: `<p class="notice"><strong>Accuracy not measured.</strong> ${accuracyNotMeasured}</p>`;
-	return `<div class="release-summary"><div><p class="eyebrow">${status}</p><h3>${text(release.releaseId)}</h3></div><a class="text-link" href="${base}/reports/${reportPath(release)}index.html">Read this release’s evidence <span aria-hidden="true">↗</span></a></div>${notice}${accuracy}<div class="download-grid">${cards}</div><p class="release-time">Assessed ${text(release.assessedAt)}${release.publishedAt === null ? "" : ` · Published ${text(release.publishedAt)}`}.</p>`;
+	return `<div class="release-summary"><div><p class="eyebrow">${status}</p><h3>${text(release.releaseId)}</h3></div><a class="text-link" href="${base}/reports/${reportPath(release)}index.html">Read this release’s evidence <span aria-hidden="true">→</span></a></div>${notice}${accuracy}<div class="cells">${cards}</div><p class="release-time">Assessed ${text(release.assessedAt)}${release.publishedAt === null ? "" : ` · Published ${text(release.publishedAt)}`}.</p>`;
 }
 
 const finePrint = (value: string) => `<p class="fine-print">${value}</p>`;
@@ -174,5 +271,5 @@ export function renderHome(config: SiteConfig, selection: Selection) {
 					status,
 					notice,
 				);
-	return `<section class="hero"><div><p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Independent IP geolocation</p><h1>A location is an estimate.<br><em>The evidence is open.</em></h1><p class="lede">City, network and country data you can inspect. Download versioned databases, trace their sources, and see exactly how each release was tested.</p><div class="actions"><a class="button" href="#downloads">Explore downloads <span aria-hidden="true">↓</span></a><a class="text-link" href="${base}/docs/methodology/">How we check each release <span aria-hidden="true">↗</span></a></div></div><div class="atlas" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="orbit orbit-three"></span><span class="atlas-point"></span><span class="atlas-label">AN ESTIMATE, WITH CONTEXT</span><span class="atlas-coordinate">IPv4 / IPv6</span></div></section><div class="principles"><span><b>01</b> Versioned releases</span><span><b>02</b> Traceable sources</span><span><b>03</b> Open evidence</span></div><section class="section" id="downloads"><div class="section-heading"><div><p class="eyebrow">Take the data with you</p><h2>One release. Three formats.</h2></div><a class="text-link" href="${base}/reports/index.html">Version archive <span aria-hidden="true">↗</span></a></div>${liveStart}${downloads}${finePrint(`Metadata checked ${text(selection.checkedAt)}. This page is a snapshot from that build. Verify downloaded bytes against their SHA-256; database files are not downloaded by the website builder.`)}${liveEnd}</section><section class="evidence section"><div><p class="eyebrow">Understand the result</p><h2>Useful data.<br>Honest limitations.</h2><p>IP addresses describe networks, not individual homes. Coverage and accuracy are different questions. Every release report shows the coverage and says if we measured the accuracy.</p><a class="text-link" href="${base}/docs/methodology/">Explore the methodology <span aria-hidden="true">↗</span></a></div><ol class="evidence-list"><li><span>01</span><div><h3>Start with the sources</h3><p>Edition dates, licenses, attribution and source hashes travel with each release.</p></div></li><li><span>02</span><div><h3>Read the denominators</h3><p>When we measure accuracy, missing predictions count. Reports expose selected observations, exclusions and unvalidated groups.</p></div></li><li><span>03</span><div><h3>Keep uncertainty visible</h3><p>Network-clustered intervals and distance summaries describe the reviewed sample, not the entire internet.</p></div></li></ol></section>${renderThanks(base)}<section class="guide-strip"><div><p class="eyebrow">From download to first lookup</p><h2>Make the database your own.</h2><p>Choose a format, verify a checksum, and keep the release ID with your results.</p></div><a class="button secondary" href="${base}/docs/getting-started/">Read the quick start <span aria-hidden="true">↗</span></a></section>`;
+	return `${renderHero(base)}${renderPrinciples()}<section class="section" id="downloads"><div class="section-heading reveal"><div><p class="eyebrow">Take the data with you</p><h2>One release. Three formats.</h2></div><a class="text-link" href="${base}/reports/index.html">Version archive <span aria-hidden="true">→</span></a></div>${liveStart}${downloads}${finePrint(`Metadata checked ${text(selection.checkedAt)}. This page is a snapshot from that build. Verify downloaded bytes against their SHA-256; database files are not downloaded by the website builder.`)}${liveEnd}</section>${renderEvidence(base)}${renderThanks(base)}${renderStart(base)}`;
 }

@@ -22,9 +22,15 @@ it("builds real Docula guides offline with no releases and inventories only publ
 	expect(html).not.toContain("<script");
 	expect(html).not.toContain("Download City MMDB");
 	expect(html).toContain('rel="canonical" href="https://geo-db.org/"');
-	expect(
-		readFileSync(join(result.path, "docs/getting-started/index.html"), "utf8"),
-	).toContain("sha256sum");
+	const guide = readFileSync(
+		join(result.path, "docs/getting-started/index.html"),
+		"utf8",
+	);
+	expect(guide).toContain("sha256sum");
+	// The menu of the guides shows the current guide only.
+	expect(guide.match(/href="[^"]+" aria-current="page"/g)).toEqual([
+		'href="/docs/getting-started/" aria-current="page"',
+	]);
 	expect(readFileSync(join(result.path, "sitemap.xml"), "utf8")).toContain(
 		"https://geo-db.org/docs/methodology/",
 	);

@@ -40,7 +40,7 @@ it("sets the static response headers on every path", () => {
 			"/*",
 			"  X-Content-Type-Options: nosniff",
 			"  Referrer-Policy: strict-origin-when-cross-origin",
-			"  Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+			"  Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
 			"  Cache-Control: no-cache",
 			"",
 		].join("\n"),
