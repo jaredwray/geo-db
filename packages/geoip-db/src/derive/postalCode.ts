@@ -77,7 +77,8 @@ export function createPostalCodeResolver(
 				return "";
 			}
 
-			const cacheKey = `${country}|${Math.round(lat * 100)}:${Math.round(lng * 100)}`;
+			// Do not round the coordinates. A nearby location can have a different result.
+			const cacheKey = `${country}|${lat}:${lng}`;
 			const cached = cache.get(cacheKey);
 			if (cached !== undefined) {
 				return cached;

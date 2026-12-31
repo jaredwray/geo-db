@@ -68,15 +68,15 @@ describe("createPostalCodeResolver", () => {
 		expect(resolver.resolve("US", 0, 0)).toBe("");
 	});
 
-	it("should cache results for same rounded coordinates", () => {
-		insertPostalCode("US", "94043", "Mountain View", 37.3861, -122.0839);
+	it("should not use the result of a different location", () => {
+		insertPostalCode("US", "north", "North", 40.449, -100);
 
 		const resolver = createPostalCodeResolver(db);
-		const result1 = resolver.resolve("US", 37.385, -122.084);
-		const result2 = resolver.resolve("US", 37.385, -122.084);
 
-		expect(result1).toBe("94043");
-		expect(result2).toBe("94043");
+		expect(resolver.resolve("US", 40.004, -100)).toBe("north");
+		// This location is 50.4 km away, thus it is not in the limit.
+		expect(resolver.resolve("US", 39.996, -100)).toBe("");
+		expect(resolver.resolve("US", 40.004, -100)).toBe("north");
 	});
 
 	it("should search across adjacent spatial buckets", () => {
