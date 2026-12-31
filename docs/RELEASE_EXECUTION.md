@@ -49,7 +49,7 @@ The file `packages/geoip-db/config/weekly-build.json` contains the settings. A c
 
 Admission uses the policy and the benchmark from `packages/geoip-db/config` when a file with the same name exists there.
 Then a person does not upload these files. If no such file exists, admission reads the key from the bucket.
-A benchmark that must stay private needs the WAF rule in the [launch plan](./GEO_DB_LAUNCH_PLAN.md) (D3) first.
+The WAF rule in the [launch plan](./GEO_DB_LAUNCH_PLAN.md) (D3) keeps the benchmark in the bucket private. Do not put a private benchmark in `config`.
 
 When you change the policy or the benchmark, change its SHA-256 and its size in the settings file. A test compares them.
 
@@ -69,15 +69,15 @@ Only the last step of each job gets the secrets. The SQLite, MMDB, and validatio
 
 ## Bucket
 
-One bucket, `geo-db`, contains all data. Do not put secret data in it, because `download.geo-db.org` makes each key readable.
+One bucket, `geo-db`, contains all data. The WAF rule in the [launch plan](./GEO_DB_LAUNCH_PLAN.md) (D3) permits only the first row of this table. Without the rule, `download.geo-db.org` makes each key readable.
 
 | Key | Content | For the public |
 | --- | --- | --- |
 | `latest.json`, `index.json`, `releases/` | Published releases | Yes, at `https://download.geo-db.org/` |
-| `sources/` | Source files | Not secret |
-| `runs/` | Requests, saved builds, and reports | Not secret |
-| `schedules/`, `dispatches/`, `rollbacks/` | Run records and logs | Not secret |
-| `configuration/` | Policy or benchmark | Not secret |
+| `sources/` | Source files | No |
+| `runs/` | Requests, saved builds, and reports | No |
+| `schedules/`, `dispatches/`, `rollbacks/` | Run records and logs | No |
+| `configuration/` | Policy or benchmark | No |
 
 The domain `download.geo-db.org` does not exist yet. A private build does not need it.
 A publication needs it, because the publisher reads each file through the public address.

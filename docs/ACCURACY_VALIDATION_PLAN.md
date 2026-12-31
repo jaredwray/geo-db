@@ -116,6 +116,19 @@ Calculate each minimum from the current public release, before the candidate exi
 4. Permit a maximum drop of 2 points for `country` and 4 points for the distance metrics.
 5. Record the inputs, the results, and the independence test in a calibration file.
 
+The first calculation used release `2026-12-30.52866232350.1` and eight different samples. The owner then selected looser limits:
+
+| Group | Country | Within 50 km | Within 100 km |
+| --- | --- | --- | --- |
+| Home | 96% | 57% | 66% |
+| Data center | 92% | 67% | 71% |
+| IPv4 | 94% | 62% | 69% |
+| IPv6 | 92% | 62% | 68% |
+| All | 94% | 63% | 69% |
+
+The minimum for `lookup` is 99% in each group. With 100%, one missing address stops a release.
+These values are in `release-validation-policy-v3.json`. The policy is `pending`, and no build uses it.
+
 A minimum finds a release that is worse than usual. It does not state that the database is good.
 
 **A failed check stops the publication.** This is also true for a benchmark that is too old.
@@ -125,9 +138,9 @@ Thus the monthly refresh needs an alert at 35 days.
 
 The benchmark contains IP addresses and approximate home locations. It must not be public.
 
-- `download.geo-db.org` makes the full bucket readable. We read a file in `runs/` without a login on December 31, 2026.
-- The build copies the benchmark to `runs/<release-id>/inputs/`. The public file `execution.json` gives its exact key.
-- Thus add the WAF rule in [D3](./GEO_DB_LAUNCH_PLAN.md#d3-use-one-bucket-and-downloadgeo-dborg) **before** the first upload of a benchmark.
+- Without the WAF rule, `download.geo-db.org` makes the full bucket readable. Do not remove the rule.
+- The build copies the benchmark to `runs/<release-id>/inputs/`. The file `runs/<release-id>/execution.json` gives its exact key.
+- Thus the WAF rule in [D3](./GEO_DB_LAUNCH_PLAN.md#d3-use-one-bucket-and-downloadgeo-dborg) must be active **before** the first upload of a benchmark. The owner added it on December 31, 2026.
 - Do not commit a benchmark to the repository. Commit only its key, hash, and size in `weekly-build.json`.
 - The public report has only totals. It has no IP address and no location.
 
@@ -139,7 +152,7 @@ An **[owner]** task needs account access or a decision. A **[code]** task needs 
 
 - [x] **[owner]** Send the message below to `atlas@ripe.net`. The owner sent it on December 31, 2026.
 - [ ] **[owner]** Save the answer of the RIPE NCC as a file. The approval command needs it.
-- [ ] **[owner]** Add the WAF rule. Then make sure that a file in `runs/` returns 403 and a release file returns 200.
+- [x] **[owner]** Add the WAF rule. A test on December 31, 2026 found that files in `runs/` return 403 and release files return 200.
 - [x] **[owner]** Approve the claims and the policy proposals in this plan. The owner approved them on December 31, 2026.
 
 > We publish geo-db.org, a free IP location database with the license CC BY 4.0. A company sponsors the project.
@@ -166,8 +179,9 @@ Exit: `quality:report` gives a result for the current public release with a real
 
 ### Step 3. Calibration
 
-- [ ] **[code]** Run the calibration and the independence test. Write the calibration file.
-- [ ] **[code]** Add `release-validation-policy-v3.json` with the new quality policy.
+- [x] **[code]** Run a trial calibration and the independence test. The results are private.
+- [x] **[code]** Add `release-validation-policy-v3.json` with the new limits and the status `pending`.
+- [ ] **[code]** Write the calibration file from the approved benchmark. Put its hash in the policy.
 - [ ] **[owner]** Approve the benchmark and the policy.
 
 Exit: an approved policy has the status `measured`.

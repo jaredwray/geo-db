@@ -156,11 +156,11 @@ A user cannot list the files in the bucket.
 | Current release pointer | `latest.json` | Yes |
 | List of releases for the site | `index.json` | Yes |
 | Published releases | `releases/` | Yes |
-| Source files | `sources/` | Not secret |
-| Build records, logs, and unpublished builds | `runs/`, `schedules/`, `dispatches/`, `rollbacks/` | Not secret |
-| Policy and benchmark | `configuration/` | Not secret now |
+| Source files | `sources/` | The WAF rule blocks them |
+| Build records, logs, and unpublished builds | `runs/`, `schedules/`, `dispatches/`, `rollbacks/` | The WAF rule blocks them |
+| Policy and benchmark | `configuration/` | The WAF rule blocks them |
 
-**Do not put secret data in this bucket.** If the benchmark must stay private, first add this WAF rule with the action **Block**:
+**Do not remove this WAF rule.** It keeps the accuracy benchmark private. It has the action **Block**:
 
 ```text
 (http.host eq "download.geo-db.org" and not starts_with(http.request.uri.path, "/releases/") and not http.request.uri.path in {"/latest.json" "/index.json"})
@@ -479,3 +479,5 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-31 | The owner approved the policy `release-validation-v2`. The limit for the growth of a file changed from 15% to 20%. |
 | 2026-12-31 | The first build with a previous release stopped. The validation used 9.4 GiB of disk, and the budget was 9 GiB. The build now downloads the previous release after the export. The disk budget is 13 GiB. |
 | 2026-12-31 | Added the RIPE Atlas importer. The owner asked the RIPE NCC for permission. The label stays until a release has a result. |
+| 2026-12-31 | The owner added the WAF rule. Only `releases/`, `latest.json`, and `index.json` are public. |
+| 2026-12-31 | The owner approved the accuracy claims and selected looser limits than the calculated minimum. Added the draft policy `release-validation-v3`. |
