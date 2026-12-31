@@ -6,8 +6,8 @@
     "origin": "https://download.geo-db.org/"
   },
   "policy": {
-    "key": "configuration/release-validation-policy-v1.json",
-    "sha256": "30707806c3fc67a6c46b0e2d966e2e4c4d12f93e10a1a5ad38deb2a02473a99e",
+    "key": "configuration/release-validation-policy-v2.json",
+    "sha256": "5acfa1053fcfa47422b39a9fa0a058ffa1d2df7c8291bc9f2b90ef337278c725",
     "bytes": 1969
   },
   "benchmark": {
