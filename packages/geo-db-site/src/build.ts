@@ -93,7 +93,7 @@ export async function buildSite(
 				encode({
 					siteTitle: "geo-db.org",
 					siteDescription:
-						"Versioned IP geolocation databases, traceable sources and measured quality.",
+						"Download free City and ASN databases for local IP lookups. Choose MMDB or SQLite, check the sources and see how to use the data in your app.",
 					siteUrl: siteUrl.origin,
 					baseUrl: siteUrl.pathname.replace(/\/$/, ""),
 					templatePath: "../templates",
@@ -144,7 +144,7 @@ export async function buildSite(
 					selection.current?.pin.releaseId ?? null,
 					config.publishedSite === null
 						? undefined
-						: "Every release this site has published stays listed, verified again against its exact manifest pin by each site build. The list is a snapshot from that build, not a live latest-release feed.",
+						: "This list includes all releases available when we built this page.",
 					theme,
 				),
 			);

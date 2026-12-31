@@ -1,31 +1,29 @@
 ---
-title: Updates & corrections
+title: Updates & reporting problems
+description: Check for new databases, select a release for your app or report a problem without sharing private data.
 order: 5
 ---
 
-The build pipeline is designed for weekly releases from freshly checked upstream files. A new public release requires every required validation gate to pass. A failed build keeps the previous published release available.
+We check our sources every week. Some sources change less often. We publish a new release only when it passes the required checks. If a check fails, the previous release stays available.
 
-A release's source editions and publication time are shown with its downloads. Use the archive to check actual update history. Once a release is published here, it stays in the archive and its page stays at the same address. Guides are not removed either: if one is renamed, its old address redirects to the new page.
+## Which release should I use?
 
-## Latest release and archive
+Start with the current release on the [downloads page](../../#downloads). We may switch back to an earlier version if we find a problem. If we can’t load the list, we show the last available copy or a message.
 
-The website shows a new release as soon as we publish it. Your browser does not check for updates. Load the page again to see a new release.
+## How do I check for updates automatically?
 
-- **Latest verified release** is the current release that we selected. We verified its files before we published it. If a release has a problem, we can select an older one.
-- The archive lists each release that we published. It is not a list of every file in the download bucket.
+Read the [download index](https://download.geo-db.org/index.json). Match `currentReleaseId` to an entry in `releases`. That entry has the file URLs, sizes and SHA-256 checksums.
 
-If the website cannot read the release list, it shows the last good list or says that the list is not available.
-
-## Find new releases with a program
-
-Read [`index.json`](https://download.geo-db.org/index.json). `currentReleaseId` names the current release. `releases` starts with the newest release and gives the URL, size and SHA-256 of each file. Ignore fields that you do not know, because we can add fields.
+The newest entry comes first. It may differ from the current release. Ignore fields you don’t recognize. We may add fields later.
 
 ## Reproduce a result
 
-Keep the release ID and manifest checksum alongside your artifact checksum. Dates alone do not identify exact bytes. The release page records the code, configuration, container and source digests needed to trace a build.
+Save the release ID and the checksums for the manifest and your file. To repeat a lookup, choose the same release from [All releases](../../reports/index.html). Check the file against the checksum you saved.
 
-## Report a problem
+## Found a bug or a broken link?
 
-For a software bug, broken guide or reproducibility issue, use the [project issue tracker](https://github.com/jaredwray/geo-db/issues). Include the release ID, relevant file checksum and a description of the behavior. Do not put personal IP addresses, exact private coordinates, credentials or private benchmark evidence in a public issue.
+[Open a GitHub issue](https://github.com/jaredwray/geo-db/issues). Tell us what happened, what you expected and which release you used. For a file problem, include its checksum.
 
-A private geolocation-correction intake is not available on this site yet. Until a reviewed submission channel exists, do not upload personal observation data through the public issue tracker.
+## Is a location wrong?
+
+We don’t have a private way to accept location corrections yet. GitHub issues are public. Please leave out personal IP addresses, private coordinates, passwords, tokens and private test data.

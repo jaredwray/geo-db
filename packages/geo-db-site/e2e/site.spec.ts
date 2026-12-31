@@ -48,14 +48,16 @@ for (const theme of ["light", "dark"] as const) {
 			});
 			for (const state of ["empty", "latest", "fallback", "pinned"]) {
 				await page.goto(`/${state}/`);
-				await expect(page).toHaveTitle("geo-db.org");
+				await expect(page).toHaveTitle(
+					"Free IP geolocation databases for IPv4 and IPv6 · geo-db.org",
+				);
 				await expect(page.locator("h1")).toContainText(
 					"IP geolocation. Open by design.",
 				);
 				if (state === "empty") {
 					await expect(
 						page.getByRole("heading", {
-							name: "Downloads are not available yet",
+							name: "No releases yet",
 						}),
 					).toBeVisible();
 					await expect(
@@ -65,8 +67,8 @@ for (const theme of ["light", "dark"] as const) {
 					await expect(
 						page.getByText(
 							{
-								latest: "Latest verified release",
-								fallback: "Previous verified release",
+								latest: "Current release",
+								fallback: "Earlier release",
 								pinned: "Pinned release",
 							}[state] as string,
 							{ exact: true },
@@ -225,9 +227,12 @@ test("works with JavaScript disabled and returns real 404s", async ({
 	const page = await context.newPage();
 	await page.goto("http://127.0.0.1:4187/latest/");
 	await expect(page.locator(".theme")).toBeHidden();
-	await page.getByRole("link", { name: "Read the quick start" }).click();
+	await page.getByRole("link", { name: "Follow the setup guide" }).click();
 	await expect(
-		page.getByRole("heading", { name: "Getting started", exact: true }),
+		page.getByRole("heading", {
+			name: "Getting started with IP lookups",
+			exact: true,
+		}),
 	).toBeVisible();
 	for (const path of ["missing", ".metadata/", "docula.config.json"])
 		expect((await request.get(`/latest/${path}`)).status()).toBe(404);
@@ -262,13 +267,13 @@ test("the globe turns, and a visitor can turn it by hand or stop it", async ({
 	await expect.poll(turned).toBeGreaterThan(15);
 	expect(await turned()).toBeLessThan(90);
 	await page.mouse.up();
-	await page.getByLabel("Pause motion").check();
+	await page.getByLabel("Pause animation").check();
 	await expect.poll(() => movingParts(page)).toBe(0);
 	// A visitor who asks the system for less motion gets a globe that does not move.
-	await page.getByLabel("Pause motion").uncheck();
+	await page.getByLabel("Pause animation").uncheck();
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await expect.poll(() => movingParts(page)).toBe(0);
-	await expect(page.getByLabel("Pause motion")).toBeHidden();
+	await expect(page.getByLabel("Pause animation")).toBeHidden();
 	await expect(page.locator(".globe-land svg").first()).toBeAttached();
 });
 test("the pages use the fonts of the site", async ({ page }) => {
@@ -310,19 +315,19 @@ test("the production Worker shows the published release under the content policy
 		"x-content-type-options": "nosniff",
 	});
 	await expect(
-		page.getByText("Latest verified release", { exact: true }),
+		page.getByText("Current release", { exact: true }),
 	).toBeVisible();
 	await expect(page.getByRole("link", { name: /^Download / })).toHaveCount(3);
 	await audit(2);
 	// The Worker verifies the release metadata in the Cloudflare runtime.
-	await page.getByRole("link", { name: /Read this release/ }).click();
+	await page.getByRole("link", { name: /View release report/ }).click();
 	await expect(
-		page.getByRole("heading", { name: "Release verification" }),
+		page.getByRole("heading", { name: "Technical details" }),
 	).toBeVisible();
 	await audit(1);
-	await page.getByRole("link", { name: "Release archive" }).click();
+	await page.getByRole("link", { name: "All releases" }).click();
 	await expect(
-		page.getByRole("heading", { name: "Release archive" }),
+		page.getByRole("heading", { name: "All releases" }),
 	).toBeVisible();
 	await audit(1);
 	expect((await request.get(`${origin}/docs/formats/`)).status()).toBe(200);
@@ -360,7 +365,7 @@ test("each type of page lets Cloudflare Web Analytics run and send its data", as
 	);
 	await page.goto(`${origin}/`);
 	const report = await page
-		.getByRole("link", { name: /Read this release/ })
+		.getByRole("link", { name: /View release report/ })
 		.getAttribute("href");
 	for (const path of ["/", "/docs/privacy/", "/reports/", report as string]) {
 		await page.goto(new URL(path, origin).href);

@@ -5,15 +5,23 @@ import {
 } from "../validate/quality/render.js";
 import type { PublicReport } from "./read.js";
 
-/** Only a verified release can show this text. It is for a release without an accuracy measurement. */
 export const accuracyNotMeasured =
-	"We did not measure how often the locations in this release are correct. The release passed the source, format, and integrity checks. These checks do not show that a location is correct.";
+	"We did not measure location accuracy for this release.";
+
+export const releaseDate = (timestamp: string) =>
+	`${new Date(timestamp).toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" })} UTC`;
+
 export const reportStyle = `:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--raised:light-dark(#fafafa,#0a0a0a);--ink:light-dark(#0a0a0a,#ededed);--line:light-dark(#e6e6e6,#242424);--strong:light-dark(#c4c4c4,#4a4a4a);--muted:light-dark(#5c5c5c,#a1a1a1);--accent:light-dark(#0062d6,#52a8ff);--sans:Geist,system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.6 var(--sans);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:64px;padding:0 max(16px,calc((100% - 1200px)/2));border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(14px)}
 header a{font-weight:600;letter-spacing:-.035em;text-decoration:none}
-nav{display:flex;gap:24px;margin-left:auto}nav a{font-size:.875rem;font-weight:400;letter-spacing:0;color:var(--muted)}nav a:hover{color:var(--ink)}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;margin-left:auto}nav a{font-size:.875rem;font-weight:400;letter-spacing:0;color:var(--muted)}nav a:hover{color:var(--ink)}
+details{border-top:1px solid var(--line);padding-block:16px}
+summary{cursor:pointer;font-weight:600}
+details section{margin-top:20px;padding-block:24px}
+summary:focus-visible{outline:2px solid var(--accent)}
+#accuracy{scroll-margin-top:110px;padding-top:32px}
 main{width:min(100% - 32px,1200px);margin:auto;padding:72px 0 0;border-inline:1px solid var(--line)}
 main>*{margin:0;padding-inline:32px}
 a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--strong)}a:hover{text-decoration-color:currentColor}
@@ -32,6 +40,7 @@ pre{margin:16px 0;padding:20px;border:1px solid var(--line);border-radius:12px;b
 .hash{max-width:30rem;display:block;font-size:.75rem;color:var(--muted)}
 footer{padding:32px max(16px,calc((100% - 1200px)/2));border-top:1px solid var(--line);font-size:.86rem;color:var(--muted)}
 .skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:8px;background:var(--bg);border:1px solid var(--strong);border-radius:8px;padding:10px 14px;z-index:3}
+@media(max-width:780px){header{position:static;flex-wrap:wrap;gap:8px;padding-block:12px}nav{order:1;width:100%;justify-content:space-between;gap:6px 12px}nav a{font-size:.8rem}}
 @media(max-width:640px){main{padding-top:40px}main>*{padding-inline:20px}th,td{padding:10px 10px 10px 0}.hash{max-width:13rem}}
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 @media print{:root{color-scheme:light;--bg:#fff;--raised:#fff;--ink:#000;--line:#777;--strong:#777;--muted:#333;--accent:#003e8a}header{position:static}header nav,.skip{display:none}section{break-inside:avoid}}
@@ -49,7 +58,8 @@ function page(
 	prefix: string,
 	theme?: PageTheme,
 ) {
-	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Versioned geolocation downloads, source attribution and validation evidence."><meta http-equiv="Content-Security-Policy" content="default-src 'none'; ${theme ? "script-src 'self' https://static.cloudflareinsights.com; connect-src 'self'; " : ""}style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'"><title>${escapeHtml(title)} · geo-db.org</title>${theme ? `<script src="${escapeHtml(theme.script)}"></script>` : ""}<link rel="stylesheet" href="${prefix}report.css"></head><body><a class="skip" href="#content">Skip to content</a><header><a href="${prefix}index.html">geo-db.org</a><nav aria-label="Related services"><a href="https://net.info">IP lookup</a></nav>${theme?.control ?? ""}</header><main id="content">${content.replaceAll("<section>", '<section tabindex="0">')}</main><footer><p>IP geolocation is an estimate. Results describe the reviewed sample, not every address or household.</p><p>Sponsored by <a href="https://hyphen.ai">Hyphen AI</a>. Source credits and license notices accompany each release.</p></footer></body></html>\n`;
+	const home = theme ? `${prefix}../` : "https://geo-db.org/";
+	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Download City, ASN and SQLite files. See the sources, checksums and accuracy status for each release."><meta http-equiv="Content-Security-Policy" content="default-src 'none'; ${theme ? "script-src 'self' https://static.cloudflareinsights.com; connect-src 'self'; " : ""}style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'"><title>${escapeHtml(title)} · geo-db.org</title>${theme ? `<script src="${escapeHtml(theme.script)}"></script>` : ""}<link rel="stylesheet" href="${prefix}report.css"></head><body><a class="skip" href="#content">Skip to content</a><header><a href="${home}">geo-db.org</a><nav aria-label="Main navigation"><a href="${home}#downloads">Downloads</a><a href="${home}docs/getting-started/">Guides</a><a href="${home}docs/methodology/">How we check the data</a><a href="https://net.info" aria-label="Look up an IP on net.info">Look up an IP <span aria-hidden="true">↗</span></a></nav>${theme?.control ?? ""}</header><main id="content">${content.replaceAll("<section>", '<section tabindex="0">')}</main><footer><p>An IP address can give you a location estimate. It cannot identify a home.</p><p>Sponsored by <a href="https://hyphen.ai">Hyphen AI</a>. Source credits and license notices accompany each release.</p></footer></body></html>\n`;
 }
 
 /** The fields that the archive shows. The public release list has the same fields. */
@@ -85,6 +95,13 @@ export const fileSize = (bytes: number) => {
 		maximumSignificantDigits: 3,
 	});
 };
+const datasets = {
+	locations4: "IPv4 locations",
+	locations6: "IPv6 locations",
+	asns4: "IPv4 networks",
+	asns6: "IPv6 networks",
+};
+
 export function renderReleasePage(
 	report: PublicReport,
 	origin: string,
@@ -113,7 +130,7 @@ export function renderReleasePage(
 	const statistics = Object.entries(details.statistics)
 		.map(
 			([name, totals]) =>
-				`<tr><th scope="row">${escapeHtml(name)}</th><td>${totals.rows.toLocaleString("en-US")}</td><td><code>${escapeHtml(totals.addresses)}</code></td></tr>`,
+				`<tr><th scope="row">${datasets[name as keyof typeof datasets]}</th><td>${totals.rows.toLocaleString("en-US")}</td><td><code>${escapeHtml(totals.addresses)}</code></td></tr>`,
 		)
 		.join("");
 	const quality = renderQualityContent(details.quality)
@@ -125,33 +142,72 @@ export function renderReleasePage(
 			"<h1>Accuracy not measured</h1>",
 			"<h2>Accuracy not measured</h2>",
 		);
-	const notice = isMeasured(report)
-		? ""
-		: `<p class="notice"><strong>Accuracy not measured.</strong> ${accuracyNotMeasured}</p>`;
+	const accuracy = isMeasured(report)
+		? '<a href="#accuracy">See the sample, exclusions and accuracy results</a>.'
+		: `<strong>${accuracyNotMeasured}</strong> We don’t know how often the locations are correct.`;
+	const comparison =
+		details.baselineReleaseId === null
+			? "We did not compare this release with an earlier release."
+			: `We compared coverage with release ${escapeHtml(details.baselineReleaseId)}.`;
+	const changes = {
+		current: details.statistics,
+		baselineReleaseId: details.baselineReleaseId,
+		baseline: details.baselineStatistics,
+		rangeChurn: details.churn,
+	};
 	return page(
 		`Release ${manifest.releaseId}`,
-		`<p class="eyebrow"><a href="../../index.html">Release archive</a> / Verified release metadata</p><h1>${escapeHtml(manifest.releaseId)}</h1><p class="lede">City and ASN databases for IPv4 and IPv6, built from the same canonical SQLite release.</p><p>Build requested ${escapeHtml(manifest.order.createdAt)} · assessed ${escapeHtml(report.report.createdAt)}.</p>${notice}<section><h2>Downloads</h2><p>Verify each downloaded file against its SHA-256 below. These pages verify release metadata; they do not re-download the database files.</p><table><caption>Immutable release artifacts</caption><thead><tr><th>Format</th><th>Size</th><th>SHA-256</th></tr></thead><tbody>${downloads}</tbody></table><p><a href="${url(`releases/${manifest.releaseId}/manifest.json`)}">Release manifest</a> · <a href="${url(manifest.notices.objectKey)}">License notices</a> · <a href="report.json">Aggregate report JSON</a></p><p>Decompress the SQLite download before opening it. City and ASN coverage is independent; an ASN registration country is not a physical location.</p></section><section><h2>Release verification</h2><table><thead><tr><th>Check</th><th>Result</th><th>Requirement</th></tr></thead><tbody>${checks}</tbody></table></section><section><h2>Database coverage</h2><p>Address counts are exact decimal integers. Coverage is distinct from benchmark accuracy; intentional gaps remain.</p><table><thead><tr><th>Table / family</th><th>Ranges</th><th>Addresses</th></tr></thead><tbody>${statistics}</tbody></table><h3>Unknown fields and changes</h3><pre>${escapeHtml(JSON.stringify({ current: details.statistics, baselineReleaseId: details.baselineReleaseId, baseline: details.baselineStatistics, rangeChurn: details.churn }, null, 2))}</pre></section>${quality}<section><h2>Sources and attribution</h2><table><thead><tr><th>Source</th><th>Edition</th><th>License and transformation</th></tr></thead><tbody>${sources}</tbody></table></section><section><h2>Reproducibility and resources</h2><dl><dt>Manifest SHA-256</dt><dd>${escapeHtml(report.pin.manifestSha256)}</dd><dt>Build commit</dt><dd>${escapeHtml(manifest.build.commit)}</dd><dt>Lockfile SHA-256</dt><dd>${escapeHtml(manifest.build.lockfileSha256)}</dd><dt>Configuration SHA-256</dt><dd>${escapeHtml(manifest.build.configSha256)}</dd><dt>Formats</dt><dd>SQLite ${escapeHtml(manifest.build.sqliteSchemaVersion)}; MMDB ${escapeHtml(manifest.build.mmdbSchemaVersion)}; exporter ${escapeHtml(manifest.build.exporterVersion)}</dd></dl><pre>${escapeHtml(JSON.stringify(buildMetrics, null, 2))}</pre></section>`,
+		`<p class="eyebrow"><a href="../../index.html">All releases</a></p>
+<h1>Release ${escapeHtml(manifest.releaseId)}</h1>
+<p class="lede"><strong>Checks passed.</strong> We checked the sources, file formats and file integrity.</p>
+<p class="notice">${accuracy} ${comparison}</p>
+<section><h2>Downloads</h2><p>Compare the SHA-256 checksum of each file with the value below.</p>
+<table><caption>Files in this release</caption><thead><tr><th>File</th><th>Size</th><th>SHA-256</th></tr></thead><tbody>${downloads}</tbody></table>
+<p><a href="${url(`releases/${manifest.releaseId}/manifest.json`)}">Release manifest</a> · <a href="${url(manifest.notices.objectKey)}">License notices</a> · <a href="report.json">Download report (JSON)</a></p>
+<p>Decompress the SQLite file before you open it. Use City for location estimates. The network’s registration country can differ from its location.</p></section>
+<section><h2>Coverage</h2><p>These counts show how many IP addresses have a record. They do not tell you how often the location is correct.</p>
+<table><thead><tr><th>Dataset</th><th>Ranges</th><th>Addresses</th></tr></thead><tbody>${statistics}</tbody></table>
+<details><summary>${details.baselineReleaseId === null ? "Missing values" : "Missing values and changes since the previous release"}</summary><pre>${escapeHtml(JSON.stringify(changes, null, 2))}</pre></details></section>
+<section><h2>Sources &amp; licenses</h2><table><thead><tr><th>Source</th><th>Edition</th><th>License and changes</th></tr></thead><tbody>${sources}</tbody></table></section>
+<section><h2>Technical details</h2>
+<details><summary>Release checks</summary><table><thead><tr><th>Check</th><th>Result</th><th>Requirement</th></tr></thead><tbody>${checks}</tbody></table></details>
+<details><summary>Build details</summary>
+<dl><dt>Build request</dt><dd>${escapeHtml(manifest.order.createdAt)}</dd><dt>Checked on</dt><dd>${escapeHtml(report.report.createdAt)}</dd>
+<dt>Manifest SHA-256</dt><dd>${escapeHtml(report.pin.manifestSha256)}</dd><dt>Build commit</dt><dd>${escapeHtml(manifest.build.commit)}</dd><dt>Lockfile SHA-256</dt><dd>${escapeHtml(manifest.build.lockfileSha256)}</dd><dt>Configuration SHA-256</dt><dd>${escapeHtml(manifest.build.configSha256)}</dd><dt>Formats</dt><dd>SQLite ${escapeHtml(manifest.build.sqliteSchemaVersion)} · MMDB ${escapeHtml(manifest.build.mmdbSchemaVersion)} · exporter ${escapeHtml(manifest.build.exporterVersion)}</dd></dl>
+<pre>${escapeHtml(JSON.stringify(buildMetrics, null, 2))}</pre></details></section>
+<div id="accuracy">${quality}</div>`,
 		"../../",
 		theme,
 	);
 }
 
-/** `archive` says which releases the archive lists and how they were chosen. */
+/** Only the live index identifies the current release. */
 export function renderReportIndex(
 	releases: ArchivedRelease[],
 	featuredReleaseId: string | null,
-	archive = "This is a curated snapshot of explicitly pinned releases, not a live latest-release feed.",
+	archive = "This page shows selected releases. New releases won’t appear here automatically.",
 	theme?: PageTheme,
+	label: "Current" | "Selected" = "Selected",
 ) {
 	const rows = releases
 		.map(
 			(release) =>
-				`<tr><th scope="row"><a href="${escapeHtml(reportPath(release))}index.html">${escapeHtml(release.releaseId)}</a>${release.releaseId === featuredReleaseId ? " · Featured" : ""}</th><td>${escapeHtml(release.order.createdAt)}</td><td>${escapeHtml(release.assessedAt)}</td><td>Passing release checks${release.accuracyStatus === "measured" ? "" : " · Accuracy not measured"}</td></tr>`,
+				`<tr><th scope="row"><a href="${escapeHtml(reportPath(release))}index.html">${escapeHtml(release.releaseId)}</a>${release.releaseId === featuredReleaseId ? ` · ${label}` : ""}</th><td>${releaseDate(release.assessedAt)}</td><td>Passed</td><td>${release.accuracyStatus === "measured" ? "Measured" : "Not measured"}</td></tr>`,
 		)
 		.join("");
+	const guide = theme
+		? "../docs/methodology/"
+		: "https://geo-db.org/docs/methodology/";
 	return page(
-		"Database releases",
-		`<p class="eyebrow">Open geolocation data</p><h1>Know the data<br>behind the location.</h1><p class="lede">Versioned City MMDB, ASN MMDB and SQLite downloads, with source attribution and validation evidence for each release.</p>${releases.length === 0 ? "<section><h2>No published releases configured</h2><p>Verified downloads will appear here when release manifests are available. No sample database is advertised as production data.</p></section>" : `<section><h2>Release archive</h2><p>${escapeHtml(archive)} Keep a release ID and checksum when reproducing a result.</p><table><thead><tr><th>Release</th><th>Requested</th><th>Assessed</th><th>Validation</th></tr></thead><tbody>${rows}</tbody></table></section>`}<section><h2>Read the evidence</h2><p>Each report says if a benchmark measured the accuracy. A measured report includes missing predictions in eligible denominators, IPv4 and IPv6 breakdowns, country and network segments, confidence intervals, and comparisons against the same baseline sample. A high score does not establish population-wide accuracy.</p><p>Weekly builds retrieve current source files; some upstream editions change less frequently. Public releases require all source, artifact, and quality gates to pass.</p></section><p><a href="index.json">Machine-readable release index</a></p>`,
+		"All releases",
+		`<h1>All releases</h1>${
+			releases.length === 0
+				? "<p>No releases yet.</p>"
+				: `<p class="lede">Choose a release to download its files, check its sources or see what we tested.</p>
+<p>${escapeHtml(archive)}</p>
+<section><table><caption>Database releases</caption><thead><tr><th>Release</th><th>Checked on</th><th>File checks</th><th>Location accuracy</th></tr></thead><tbody>${rows}</tbody></table></section>`
+		}
+<p><a href="${guide}">How we check the data</a> · <a href="index.json">Release reports (JSON)</a></p>`,
 		"",
 		theme,
 	);

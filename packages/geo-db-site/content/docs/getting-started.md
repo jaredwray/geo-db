@@ -1,21 +1,30 @@
 ---
-title: Getting started
+title: Getting started with IP lookups
+description: Download the City database, check the file and look up your first IP address with Node.js.
 order: 1
 ---
 
-Choose a release, verify the file, and keep its version with your results. Downloads appear only after a release passes the required source, export, integrity and quality checks.
+Start with one file. You’ll download the City database, check your copy and look up an IP address on your computer.
+
+Already use geo-db.org? See [formats and fields](../formats/) or [check for updates](../updates/).
 
 ## Choose a format
 
-- **City MMDB** serves location estimates in applications that use an MMDB reader.
-- **ASN MMDB** answers network ownership questions independently of location coverage.
-- **SQLite (gzip)** contains canonical location and ASN ranges, release metadata and source provenance. Decompress it before opening.
+- **City MMDB** gives you a location estimate.
+- **ASN MMDB** tells you which network announces the IP address.
+- **SQLite** lets you query both datasets with SQL.
 
-Each format includes its applicable IPv4 and IPv6 records. A missing location does not imply a missing ASN, or the reverse.
+All three files support IPv4 and IPv6. For the Node.js example, you only need City MMDB.
 
 ## Verify the download
 
-Copy the download URL and SHA-256 from the same release page. For example, on Linux:
+1. Go to [Downloads](../../#downloads).
+2. Copy the link for **Download City MMDB**.
+3. Expand **SHA-256 checksum** on the same card.
+4. Replace the two placeholders below with the link and the checksum.
+5. Run the commands in your project folder.
+
+On Linux, use these commands. On macOS, replace `sha256sum --check -` with `shasum -a 256 -c`.
 
 ```sh
 CITY_URL='COPY_CITY_DOWNLOAD_URL'
@@ -24,9 +33,35 @@ curl --fail --location "$CITY_URL" --output city.mmdb
 printf '%s  %s\n' "$CITY_SHA256" city.mmdb | sha256sum --check -
 ```
 
-On macOS, use `shasum -a 256 -c` for the final check. Stop if the checksum differs. Do not use a successful HTTP response as proof that you received the intended database.
+If the checksums differ, stop. Make sure the link and checksum came from the same release. Then download the file again.
 
-For SQLite, verify the compressed file's checksum first, then decompress it:
+## Run your first lookup
+
+Run `pnpm add maxmind` in your Node.js project. Save this example as `lookup.mjs` in the same folder as `city.mmdb`.
+
+```js
+import maxmind from 'maxmind';
+
+const city = await maxmind.open('./city.mmdb');
+console.log(city.get('8.8.8.8'));
+```
+
+Run `node lookup.mjs` from that folder. Look for `country.iso_code` and `city.names.en`. You may get a country without a city, or no match at all. Leave unknown values blank.
+
+## Find the network (optional)
+
+Download ASN MMDB. Check the file against its own checksum. Save it as `asn.mmdb` in the same folder. Add these lines to `lookup.mjs` and run the example again.
+
+```js
+const asn = await maxmind.open('./asn.mmdb');
+console.log(asn.get('8.8.8.8'));
+```
+
+Use a generic MMDB reader that supports `geo-db-City` and `geo-db-ASN` if you choose another language.
+
+## Use SQLite instead
+
+Save the SQLite download as `database.sqlite.gz`. Check the compressed file’s checksum before you decompress it. Then run these commands.
 
 ```sh
 gzip -dc database.sqlite.gz > database.sqlite
@@ -35,23 +70,8 @@ sqlite3 -readonly database.sqlite \
   "SELECT key, value FROM release_metadata WHERE key = 'releaseId';"
 ```
 
-The expected integrity result is `ok`. Check that the release ID matches the page you selected. The uncompressed candidate checksum is recorded separately in the release manifest.
+The integrity check should return `ok`. Check that the release ID matches the one you chose. The [SQLite example](../formats/#look-up-an-ip-address-in-sqlite) shows how to look up an address.
 
-## Make a first lookup
+## Update an app in production
 
-Use a generic MMDB reader for the branded `geo-db-City` and `geo-db-ASN` database types. With the `maxmind` Node.js reader in your own application:
-
-```js
-import maxmind from 'maxmind';
-
-const city = await maxmind.open('./city.mmdb');
-const asn = await maxmind.open('./asn.mmdb');
-console.log(city.get('8.8.8.8'));
-console.log(asn.get('8.8.8.8'));
-```
-
-This illustrates the reader interface, not a guaranteed result for that address. Preserve a missing lookup and omitted fields as unknown. See [formats and fields](../formats/) before mapping records into an existing application.
-
-## Keep your deployment reproducible
-
-Store the release ID, manifest SHA-256 and artifact SHA-256 with your application configuration. Verify and open a new database before switching readers. Keep the prior verified files for rollback. A website's latest release changing should not silently change the database used by an already deployed application.
+Save the release ID and the SHA-256 checksums for the manifest and each file you use. Check the new files and open them before you switch versions. Keep the old files in case you need to switch back.

@@ -1,37 +1,38 @@
 ---
-title: Privacy & use
+title: Privacy & data use
+description: Learn what stays on your computer, how the theme cookie works and what Cloudflare receives when you visit geo-db.org.
 order: 6
 ---
 
-These pages do not request access to your device's location and do not set tracking cookies. The theme control in the header sets one cookie, `theme`, only when you change it. It contains `light`, `dark` or `system`, and it expires after one year. Your browser sends it to this site with each request. We do not use it to identify you.
+We don’t ask for your device’s location or set tracking cookies. An IP lookup with a local database stays on your computer unless your app sends it elsewhere.
 
-Following a download or external link sends a request to that service. Hosting and download providers may receive normal request metadata, including an IP address.
+The **Look up an IP** link takes you to [net.info](https://net.info/). That service has its own privacy practices. Hosting and download providers may receive your IP address and other request details when you follow a link.
 
-## Web analytics
+## What does the site save in my browser?
 
-We use [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/) to count page views and to measure the speed of the pages. Cloudflare adds a small script to each page. For each page view, the script sends this data to Cloudflare:
+If you change the theme, we save your choice in a cookie called `theme` for one year. It contains only `light`, `dark` or `system`. Your browser sends it back to us with each request. We don’t use it to identify you.
+
+## What does Cloudflare receive?
+
+We use [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/) to count page views and measure page speed. Cloudflare receives your IP address as part of the request. Its script sends these details for each page view.
 
 - The address of the page and of the page before it, without the text after `?`.
 - The name and version of your browser.
 - The load times and the memory use of the page.
 - A random ID. Each page view has a new ID.
 
-Cloudflare also receives normal request metadata, such as your IP address. It gives us totals, for example the number of views for each page, country and browser.
+We see totals by page, country and browser. The script does not set cookies or save data in your browser. We do not use this data to identify you or show ads. The site works the same way if you block the script.
 
-The script does not set cookies and does not save data in your browser. We do not use this data to identify you or to show advertisements. If you block the script, the site operates in the same way.
+## What appears in public reports?
 
-## Quality reports
-
-Public quality reports contain aggregate statistics. Raw benchmark observations, evidence links and private coordinates are excluded from public report assets. Do not add personal observations to public issue reports.
+We publish totals. We leave out individual test records, private coordinates and links to private evidence. Keep personal information out of public bug reports.
 
 ## Use estimates with context
 
-IP geolocation describes network-level estimates. It does not reliably locate an individual or a household, and a VPN, mobile carrier, hosting network or shared connection can change the relationship between a network and a user.
+An IP address can give you a location estimate. It cannot reliably locate a person or a home. A VPN, mobile carrier or shared connection can affect the result. See [the VPN example](../../#evidence).
 
-Preserve unknown values. Keep ASN registration country separate from physical location. Read sample sizes, exclusions and uncertainty before relying on benchmark percentages.
+Leave unknown fields blank. Use City for an estimate of physical location. The registration country in ASN can differ.
 
 ## Data and software terms
 
-The release's source and license notices govern the data it includes. Keep attribution and transformation notices with any permitted redistribution. The repository's software license does not automatically apply to upstream datasets.
-
-See [sources and licenses](../sources/) and the notices linked from each release. This page describes the site's behavior and data-use guidance; it does not replace those notices or the terms of external services.
+The software license does not replace the licenses for the data. Keep the credits and the notices about changes when you share a database. See [Sources and licenses](../sources/) and the notices for your release. Other services have their own terms.

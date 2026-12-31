@@ -102,9 +102,9 @@ it("shows a new release on the home page as soon as the list changes", async () 
 	const response = await get("/");
 	const page = await response.text();
 	expect(page).toContain("<h1>Home</h1>");
-	expect(page).toContain("Latest verified release");
+	expect(page).toContain("Current release");
 	expect(page).toContain(`${folder(second)}index.html`);
-	expect(page).not.toContain("Downloads are not available yet");
+	expect(page).not.toContain("No releases yet");
 	for (const artifact of Object.values(data.current.manifest.artifacts)) {
 		expect(page).toContain(`href="${origin}${artifact.objectKey}"`);
 		expect(page).toContain(artifact.sha256);
@@ -119,13 +119,13 @@ it("lists each release and names the current one", async () => {
 	const first = await publish("prior");
 	const second = await publish("current");
 	const page = await (await get("/reports/")).text();
-	expect(page).toContain(`${second.releaseId}</a> · Featured`);
+	expect(page).toContain(`${second.releaseId}</a> · Current`);
 	expect(page).toContain(`${first.releaseId}</a></th>`);
 });
 it("verifies the release before it shows the report, and then uses its copy", async () => {
 	const path = folder(await publish("current"));
 	const page = await (await get(path)).text();
-	expect(page).toContain("Release verification");
+	expect(page).toContain("Technical details");
 	fetched = [];
 	expect(await (await get(path)).text()).toBe(page);
 	expect(fetched).toEqual(["index.json"]);
@@ -152,7 +152,9 @@ it("uses the last good list while a read fails, for seven days", async () => {
 	failure = 500;
 	expect(await (await get("/")).text()).toContain(releaseId);
 	vi.advanceTimersByTime(7 * 24 * 60 * 60 * 1000);
-	expect(await (await get("/")).text()).toContain("list is not available now");
+	expect(await (await get("/")).text()).toContain(
+		"We couldn’t load the downloads",
+	);
 });
 it.each(["failure", "redirect", "other server"])(
 	"says that the list is not available after a %s, if it has no good copy",
@@ -172,7 +174,7 @@ it.each(["failure", "redirect", "other server"])(
 		const home = await get("/");
 		expect(home.status).toBe(200);
 		const page = await home.text();
-		expect(page).toContain("The release list is not available now");
+		expect(page).toContain("We couldn’t load the downloads");
 		expect(page).not.toContain("other.example");
 		expect((await get("/reports/")).status).toBe(503);
 	},
