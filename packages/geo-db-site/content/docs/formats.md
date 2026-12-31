@@ -1,6 +1,7 @@
 ---
 title: Formats & fields
-description: See the fields in City, ASN and SQLite. Learn what a missing value means and how to query IP ranges.\norder: 2
+description: See the fields in City, ASN and SQLite. Learn what a missing value means and how to query IP ranges.
+order: 2
 ---
 
 City gives you a location estimate. ASN gives you network details. SQLite includes both. Each dataset covers different IP ranges, so one lookup can succeed when the other has no match.

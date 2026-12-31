@@ -54,10 +54,24 @@ it("builds real Docula guides offline with no releases and inventories only publ
 		expect(scripts(page)).toEqual([themeScript]);
 	for (const page of [html, guide, archive])
 		expect(page.match(/name="theme" value="\w+"/g)).toHaveLength(3);
-	// The menu of the guides shows the current guide only.
-	expect(guide.match(/href="[^"]+" aria-current="page"/g)).toEqual([
-		'href="/docs/getting-started/" aria-current="page"',
-	]);
+	// Invalid front matter can leave a guide with an empty title and no active link.
+	const descriptions = new Set<string>();
+	for (const name of readdirSync(join(result.path, "docs"))) {
+		const page = readFileSync(
+			join(result.path, "docs", name, "index.html"),
+			"utf8",
+		);
+		expect(page).toMatch(/<h1>[^<]+<\/h1>/);
+		expect(page.match(/href="[^"]+" aria-current="page"/g)).toEqual([
+			`href="/docs/${name}/" aria-current="page"`,
+		]);
+		const description = page.match(/name="description" content="([^"]+)"/);
+		expect(description).not.toBeNull();
+		const summary = (description as RegExpMatchArray)[1];
+		expect(html).not.toContain(summary);
+		expect(descriptions.has(summary)).toBe(false);
+		descriptions.add(summary);
+	}
 	expect(readFileSync(join(result.path, "sitemap.xml"), "utf8")).toContain(
 		"https://geo-db.org/docs/methodology/",
 	);
