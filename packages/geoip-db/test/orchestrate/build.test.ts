@@ -128,10 +128,10 @@ it("builds real SQLite/MMDB files in child processes, retains verified private e
 	expect(fetch).toHaveBeenCalledTimes(5);
 	expect(Object.keys(outcome.timingsMs)).toEqual([
 		"inputs",
-		"baseline",
 		"intake",
 		"sqlite",
 		"export",
+		"baseline",
 		"validate",
 		"evidence",
 		"handoff",

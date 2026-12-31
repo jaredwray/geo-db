@@ -100,9 +100,10 @@ The GitHub log shows the last 20 lines only after a failure. These lines can con
 
 ## Limits
 
-The settings request 6,144 MiB of memory and 13 GiB of disk. The script stops before the build if the runner has less.
+The settings request 6,144 MiB of memory and 20 GiB of disk. The script stops before the build if the runner has less.
 A new GitHub runner has approximately 11 GiB of free disk. Thus the `build` and `publish` jobs first remove large tools that the build does not use.
 The budgets use a maximum of 70% of these limits. The build stops when a stage uses more than its budget.
+The validation uses the most disk, approximately 10 GiB. It keeps two copies of the new and the previous SQLite file.
 The script stops a build or a publication after 5 hours. GitHub stops the job after 355 minutes.
 
 ## Operator commands

@@ -28,12 +28,12 @@
   "budgets": {
     "maxDurationMs": 14400000,
     "maxRssBytes": 4294967296,
-    "maxScratchBytes": 9663676416
+    "maxScratchBytes": 13958643712
   },
   "maxAssessmentAgeMs": 21600000,
   "resources": {
     "memoryMiB": 6144,
-    "scratchGiB": 13,
+    "scratchGiB": 20,
     "timeoutSeconds": 18000
   }
 }

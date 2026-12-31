@@ -296,20 +296,6 @@ export async function runReleaseBuild(
 			for (const [name, pin] of Object.entries(pins))
 				await save(`${name}.json`, pin.path);
 		});
-		const baseline = await stage("baseline", async () => {
-			if (options.baseline === null) return null;
-			const bundle = await fetchRelease(reader, {
-				pin: options.baseline,
-				outputDirectory: join(directory, "baseline"),
-				limits: options.limits,
-			});
-			return {
-				manifest: await pinFile(join(bundle.path, "manifest.json")),
-				report: await pinFile(join(bundle.path, "validation.json")),
-				details: await pinFile(join(bundle.path, "validation-details.json")),
-				candidate: await pinFile(join(bundle.path, "canonical.sqlite")),
-			};
-		});
 		const sourceDirectory = join(directory, "sources");
 		const archive = await stage("intake", async () => {
 			if (replay !== null) {
@@ -392,6 +378,22 @@ export async function runReleaseBuild(
 		});
 		const metricsPath = join(directory, "build-metrics.json");
 		writeFileSync(metricsPath, encode(metrics), { flag: "wx" });
+		// Only the validation uses the previous release. Do not keep its large files on
+		// the disk during the build, and do not include them in the measurements above.
+		const baseline = await stage("baseline", async () => {
+			if (options.baseline === null) return null;
+			const bundle = await fetchRelease(reader, {
+				pin: options.baseline,
+				outputDirectory: join(directory, "baseline"),
+				limits: options.limits,
+			});
+			return {
+				manifest: await pinFile(join(bundle.path, "manifest.json")),
+				report: await pinFile(join(bundle.path, "validation.json")),
+				details: await pinFile(join(bundle.path, "validation-details.json")),
+				candidate: await pinFile(join(bundle.path, "canonical.sqlite")),
+			};
+		});
 		const assessment = join(directory, "assessment");
 		const archivePin = await pinFile(archivePath);
 		const metricsPin = await pinFile(metricsPath);
