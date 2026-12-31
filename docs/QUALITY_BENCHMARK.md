@@ -33,6 +33,8 @@ An observation with anycast, VPN, or unknown network type is reported as exclude
 
 ## Import RIPE Atlas records
 
+The weekly build can [import a benchmark](./RELEASE_EXECUTION.md#weekly-benchmark-import) without these commands. Use them for an analysis or a calibration.
+
 Three commands make a benchmark from RIPE Atlas. The [location accuracy plan](./ACCURACY_VALIDATION_PLAN.md#filters) gives the filters and the reasons.
 The output files contain IP addresses and locations. Keep them private. Do not put them in the repository or in the public bucket.
 

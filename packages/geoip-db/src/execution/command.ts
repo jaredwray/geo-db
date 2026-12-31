@@ -104,6 +104,7 @@ export async function runExecutionCommand(
 					stores,
 					{ settings, invocation, runtime },
 					directory,
+					diagnostic,
 				),
 			};
 		}

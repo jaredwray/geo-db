@@ -22,6 +22,7 @@ import type { ObjectStore } from "../release/objects.js";
 import { sqliteSchemaVersion } from "../release/schema.js";
 import { releaseSourcesFor, sourceArchiveSchema } from "../sources/archive.js";
 import { digestJson } from "../validate/release/sources.js";
+import { prepareBenchmark } from "./benchmark.js";
 import { weeklySlot } from "./monitor.js";
 import {
 	type Execution,
@@ -55,6 +56,7 @@ export async function admitExecution(
 	stores: { control: ObjectStore; api: ObjectStore },
 	input: { settings: unknown; invocation: unknown; runtime: unknown },
 	directory: string,
+	diagnostic: (message: string) => void,
 ): Promise<ExecutionTicket> {
 	const settings = settingsSchema.parse(input.settings);
 	new HttpReleaseReader(settings.storage.origin);
@@ -115,10 +117,12 @@ export async function admitExecution(
 		return ticketFor(frozen, existing.text);
 	}
 	let measured = true;
-	const retain = async (name: "policy" | "benchmark") => {
-		const pin = settings[name];
-		const path = join(directory, `${name}.json`);
-		await copyConfiguration(stores.control, pin, path);
+	const pathOf = (name: string) => join(directory, `${name}.json`);
+	const retain = async (
+		name: "policy" | "benchmark",
+		pin: { sha256: string; bytes: number },
+	) => {
+		const path = pathOf(name);
 		if (name === "policy") {
 			const policy = releaseValidationPolicySchema.parse(
 				JSON.parse(readFileSync(path, "utf8")),
@@ -150,8 +154,26 @@ export async function admitExecution(
 		);
 		return { key: objectKey, sha256: pin.sha256, bytes: pin.bytes };
 	};
-	const policy = await retain("policy");
-	const benchmark = await retain("benchmark");
+	await copyConfiguration(stores.control, settings.policy, pathOf("policy"));
+	const policy = await retain("policy", settings.policy);
+	let benchmark: Execution["benchmark"];
+	if ("source" in settings.benchmark) {
+		const prepared = await prepareBenchmark(
+			stores.control,
+			settings.benchmark,
+			{ releaseId, directory, path: pathOf("benchmark") },
+			diagnostic,
+		);
+		benchmark = await retain("benchmark", prepared.pin);
+		await prepared.save?.(benchmark);
+	} else {
+		await copyConfiguration(
+			stores.control,
+			settings.benchmark,
+			pathOf("benchmark"),
+		);
+		benchmark = await retain("benchmark", settings.benchmark);
+	}
 	let replayArchive: Execution["replayArchive"] = null;
 	let sourceDefinitionSha256 = digestJson(
 		releaseSourcesFor(invocation.order.createdAt),

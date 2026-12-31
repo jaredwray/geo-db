@@ -72,8 +72,8 @@ type NetworkType = z.infer<typeof networkTypeSchema>;
 const day = 86_400_000;
 /** RIPE Atlas moves a location by 1 km or less. A host can also make a small error. */
 const uncertaintyKm = 5;
-const maximumAnswerAgeMs = day;
-const validForMs = 45 * day;
+export const maximumAnswerAgeMs = day;
+export const validForMs = 45 * day;
 const sameLocationKm = 10;
 const starlinkAsn = 14593;
 

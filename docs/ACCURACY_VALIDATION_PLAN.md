@@ -105,7 +105,7 @@ The owner approved these proposals on December 31, 2026. The owner approves the 
 | `minSamples` and `minNetworks` | 500 and 200 | The smallest required group has three times this size. |
 | Minimum rates | `lookup`, `country`, `within50km`, `within100km` | These are the claims in this plan. |
 | `maxSamplesPerNetwork` | 5 | One large network cannot control the result. |
-| `maxObservationAgeDays` | 45 | The data changes monthly. This value gives two weeks to correct a problem. |
+| `maxObservationAgeDays` | 45 | An address can move to a different user. Each build imports new data, thus this limit applies only if the import fails. |
 | `requireBaseline` | `false` for the first measured release, then `true` | The first run establishes the comparison. |
 
 Calculate each minimum from the current public release, before the candidate exists:
@@ -132,7 +132,7 @@ These values are in `release-validation-policy-v3.json`. The policy is `pending`
 A minimum finds a release that is worse than usual. It does not state that the database is good.
 
 **A failed check stops the publication.** This is also true for a benchmark that is too old.
-Thus the monthly refresh needs an alert at 35 days.
+Thus each build imports new data. It shows a warning when it uses earlier data.
 
 ## Privacy
 
@@ -172,6 +172,7 @@ Exit: the RIPE NCC gives permission in writing, and the benchmark location is pr
 
 The importer writes each record as `pending` and `restricted`. The evaluator does not score such a record.
 The command `quality:approve-benchmark` records the approval of the owner for the full file. It needs the saved permission of the RIPE NCC.
+The weekly build does not use this command. The owner approves the import rules one time. See step 6.
 See the [benchmark guide](./QUALITY_BENCHMARK.md#import-ripe-atlas-records) for the commands.
 The current contracts and the evaluator need no change.
 
@@ -181,8 +182,8 @@ Exit: `quality:report` gives a result for the current public release with a real
 
 - [x] **[code]** Run a trial calibration and the independence test. The results are private.
 - [x] **[code]** Add `release-validation-policy-v3.json` with the new limits and the status `pending`.
-- [ ] **[code]** Write the calibration file from the approved benchmark. Put its hash in the policy.
-- [ ] **[owner]** Approve the benchmark and the policy.
+- [ ] **[code]** Write the calibration file from a new import. Put its hash in the policy.
+- [ ] **[owner]** Approve the import rules and the policy.
 
 Exit: an approved policy has the status `measured`.
 
@@ -223,7 +224,7 @@ Use the credit text that the RIPE NCC prefers. Examine this text again if the RI
 ### Step 5. First measured release
 
 - [ ] **[code]** Add the text for the method page and the sources page from step 4.
-- [ ] **[code]** Upload the benchmark. Change the two pins in `weekly-build.json`.
+- [ ] **[code]** Put the import rules and the pin of the new policy in `weekly-build.json`.
 - [ ] Run the workflow in `build` mode. Read the report.
 - [ ] Run the workflow in `publish` mode.
 - [ ] Make sure that the home page does not show the old text.
@@ -234,9 +235,9 @@ Exit: `https://geo-db.org` shows a measured release.
 
 ### Step 6. Operation
 
-- [ ] **[code]** Add a monthly workflow. It imports new data and opens a pull request with the new pins and the summary.
-- [ ] **[owner]** Approve each new benchmark.
-- [ ] **[code]** Send an alert when the benchmark is more than 35 days old.
+- [x] **[code]** Import new data in each weekly build. See the [weekly build guide](./RELEASE_EXECUTION.md#weekly-benchmark-import). It is off until step 5.
+- [x] **[code]** Compare each import with the rules. Use the last good import if there is a problem, and show a warning.
+- [x] **[code]** If the build and the previous release are below the same minimum, tell the reader to examine the benchmark first.
 - [ ] **[code]** Set `requireBaseline` to `true` after the first measured release.
 - [ ] **[owner]** Decide if net.info asks users to share a location for this test. Approve the retention policy first.
 
@@ -255,8 +256,9 @@ A `measured` policy needs sufficient samples in each required segment. Servers a
 | --- | --- |
 | DB-IP copies RIPE Atlas locations. | Do the independence test. Add net.info observations later. |
 | The sample has too many probes from Europe and from technical users. | State this limit beside the result. Show the result for each country. |
-| A host moves a probe and does not change its location. | Use filters 3 and 4. Import new data each month. |
-| The benchmark becomes old and stops the weekly release. | Use a limit of 45 days and an alert at 35 days. |
+| A host moves a probe and does not change its location. | Use filters 3 and 4. Import new data in each build. |
+| The import fails and stops the weekly release. | Use the last good import for 43 days. Show a warning in the workflow. |
+| No person examines each import. | Compare the counts with the approved rules. Save each benchmark in the private part of the bucket. |
 | A person uses the result as a promise for one address. | Keep the text about estimates on the site. |
 
 ## Sources for this plan

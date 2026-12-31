@@ -12,6 +12,7 @@ import { redactUrl } from "./sources/url.js";
 export interface DownloadOptions {
 	retries?: number;
 	force?: boolean;
+	signal?: AbortSignal;
 }
 
 /** Beside every cached download, the URL (without credentials) its bytes came from. */
@@ -28,7 +29,7 @@ export async function downloadToFile(
 	destPath: string,
 	options?: DownloadOptions,
 ): Promise<string> {
-	const { retries = 3, force = false } = options ?? {};
+	const { retries = 3, force = false, signal } = options ?? {};
 	const origin = redactUrl(url);
 	const originPath = cacheOriginPath(destPath);
 
@@ -53,7 +54,7 @@ export async function downloadToFile(
 	for (let attempt = 1; attempt <= retries; attempt++) {
 		try {
 			console.log(`Downloading ${origin} (attempt ${attempt}/${retries})...`);
-			const response = await fetch(url);
+			const response = await fetch(url, ...(signal ? [{ signal }] : []));
 			if (!response.ok) {
 				throw new Error(`HTTP ${response.status}`);
 			}
@@ -74,6 +75,7 @@ export async function downloadToFile(
 			return destPath;
 		} catch (error) {
 			lastError = error;
+			if (signal?.aborted) break;
 			if (attempt < retries) {
 				const delay = 1000 * 2 ** (attempt - 1);
 				console.log(

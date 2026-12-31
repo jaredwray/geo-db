@@ -312,6 +312,21 @@ describe("independent benchmark scoring", () => {
 		};
 		expect(evaluateQuality(options).verdict).toBe("incomplete");
 	});
+	it("points to the benchmark only if the previous release fails the same minimum", () => {
+		const reason = (previousFails: boolean) => {
+			const options = evaluation();
+			const good = options.lookup;
+			options.lookup = () => missing;
+			options.baselineLookup = previousFails ? () => missing : good;
+			const check = evaluateQuality(options).checks.find(
+				(check) => check.id === "all-all-country",
+			);
+			expect(check?.status).toBe("fail");
+			return check?.reason;
+		};
+		expect(reason(true)).toContain("Examine the benchmark first.");
+		expect(reason(false)).not.toContain("Examine the benchmark first.");
+	});
 	it("fails regressions even when the absolute floor passes", () => {
 		const options = evaluation();
 		for (const rule of options.policy.segments) rule.minimumRates.country = 0.5;

@@ -40,6 +40,7 @@ const admit = () =>
 			runtime: env.runtime,
 		},
 		root,
+		() => {},
 	);
 it("freezes verified private inputs, request, baseline and runtime before returning a ticket; duplicate delivery is exact", async () => {
 	const ticket = await admit();
