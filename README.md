@@ -36,7 +36,7 @@ pnpm test
 | --- | --- | --- |
 | `tests` | A pull request, a push to `main`, or by hand | Runs the tests and sends the coverage to Codecov |
 | `e2e`, `check-workflows` | A pull request | Checks the change |
-| `geo-db-weekly-build` | By hand | Builds the databases and saves them in the `geo-db` bucket |
+| `geo-db-weekly-build` | Each Tuesday at 14:17 UTC, or by hand | Builds the databases and saves them in the `geo-db` bucket. A scheduled run also publishes them |
 | `deploy-geodb-development` | A push to `main`, or by hand | Deploys https://dev.geo-db.org |
 | `deploy-geodb` | A published GitHub release, or by hand with a release tag | Deploys https://geo-db.org |
 

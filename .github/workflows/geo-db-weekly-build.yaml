@@ -1,9 +1,12 @@
 name: geo-db-weekly-build
 
 # This workflow builds the City and ASN databases and saves each file in the geo-db bucket.
-# A person starts it by hand. It has no schedule now.
-# To start it each week, add a schedule for Tuesday at 14:17 UTC: "17 14 * * 2".
+# It starts each Tuesday at 14:17 UTC and publishes a release. A person can also start it by hand.
+# If you change this time, change weeklySlot in packages/geoip-db/src/execution/monitor.ts also.
+# net.info imports the release 48 hours after this time. Change the import schedule in that repository also.
 on:
+  schedule:
+    - cron: "17 14 * * 2"
   workflow_dispatch:
     inputs:
       mode:
