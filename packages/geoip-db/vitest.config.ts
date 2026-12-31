@@ -9,6 +9,7 @@ export default defineConfig({
 				"scripts/export-public.ts",
 				"scripts/profile-export.ts",
 				"scripts/report-quality.ts",
+				"scripts/atlas-benchmark.ts",
 				"scripts/validate-release.ts",
 				"scripts/fetch-release.ts",
 				"scripts/publish-release.ts",

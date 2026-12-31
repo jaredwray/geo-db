@@ -1,6 +1,7 @@
 import type { IndexedRelease, ReleaseIndex } from "@geo-db/contracts";
 import {
 	type ArchivedRelease,
+	accuracyMeasured,
 	accuracyNotMeasured,
 	archivedRelease,
 	escapeHtml,
@@ -161,9 +162,10 @@ function renderRelease(
 			</article>`;
 		})
 		.join("");
+	const report = `${base}/reports/${text(reportPath(release))}index.html`;
 	const accuracy =
 		release.accuracyStatus === "measured"
-			? ""
+			? `<p class="notice"><strong>${accuracyMeasured}</strong> <a href="${report}#accuracy">See the results and their limits</a>.</p>`
 			: `<p class="notice"><strong>${accuracyNotMeasured}</strong> We checked the sources, file formats and file integrity.</p>`;
 	const published =
 		release.publishedAt === null
@@ -171,7 +173,7 @@ function renderRelease(
 			: ` · Published ${releaseDate(release.publishedAt)}`;
 	return `<div class="release-summary">
 		<div><p class="eyebrow"><span>${status}</span>${published}</p><h3>${text(release.releaseId)}</h3></div>
-		<a class="text-link" href="${base}/reports/${text(reportPath(release))}index.html">View release report <span aria-hidden="true">→</span></a>
+		<a class="text-link" href="${report}">View release report <span aria-hidden="true">→</span></a>
 	</div>${notice}${accuracy}<div class="cells">${cards}</div>
 	<p class="fine-print">Compare the SHA-256 checksum of your file with the one above. <a href="${base}/docs/getting-started/#verify-the-download">See how to check a file</a>.</p>`;
 }

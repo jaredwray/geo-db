@@ -1,4 +1,10 @@
-import type { Metric, PublicQualityResult, Statistics } from "./types.js";
+import type { QualityMetric, QualitySegment } from "@geo-db/contracts";
+import type {
+	Metric,
+	PublicQualityResult,
+	SegmentResult,
+	Statistics,
+} from "./types.js";
 
 export const escapeHtml = (value: string) =>
 	value
@@ -7,14 +13,71 @@ export const escapeHtml = (value: string) =>
 		.replaceAll(">", "&gt;")
 		.replaceAll('"', "&quot;")
 		.replaceAll("'", "&#39;");
-const percent = (value: number | null) =>
-	value === null ? "—" : `${(value * 100).toFixed(2)}%`;
+const percent = (value: number, digits = 2) =>
+	`${(value * 100).toFixed(digits)}%`;
+const metricLabels: Record<QualityMetric, string> = {
+	lookup: "Has a record",
+	country: "Correct country",
+	region: "Correct region name",
+	city: "Correct city name",
+	asn: "Correct network (ASN)",
+	within25km: "Within 25 km",
+	within50km: "Within 50 km",
+	within100km: "Within 100 km",
+};
+const networkLabels: Partial<Record<string, string>> = {
+	residential: "Home networks",
+	mobile: "Mobile networks",
+	institutional: "Offices and universities",
+	hosting: "Data centers",
+};
+/** Home networks are first, because most readers have a question about them. */
+const summaryOrder = [...Object.keys(networkLabels), "4", "6", "all"];
+/** A scope that is not in the list comes last. */
+const rank = (value: string) =>
+	(summaryOrder.indexOf(value) + summaryOrder.length + 1) %
+	(summaryOrder.length + 1);
+
+function segmentLabel(scope: QualitySegment): string {
+	switch (scope.kind) {
+		case "all":
+			return "All tested addresses";
+		case "family":
+			return `IPv${scope.value}`;
+		case "network":
+			return networkLabels[scope.value] ?? `Network type: ${scope.value}`;
+		case "country":
+			return `Country: ${scope.value}`;
+	}
+}
+
+/** One address can change the rate of a small group by many points. */
+const smallestGroup = 30;
+const shortRate = (value: Metric) =>
+	value.eligible === 0
+		? "Not tested"
+		: value.eligible < smallestGroup
+			? "Too few to show"
+			: percent(value.rate as number, 1);
+
+function summaryTable(caption: string, segments: SegmentResult[]): string {
+	const columns = ["country", "within50km", "within100km"] as const;
+	const rows = segments
+		.map(
+			({ scope, current }) =>
+				`<tr><th scope="row">${escapeHtml(segmentLabel(scope))}</th><td>${current.samples.toLocaleString("en-US")}</td><td>${current.networks.toLocaleString("en-US")}</td>${columns.map((key) => `<td>${shortRate(current.metrics[key])}</td>`).join("")}</tr>`,
+		)
+		.join("");
+	return `<table><caption>${caption}</caption><thead><tr><th>Group</th><th>Addresses</th><th>Networks</th>${columns.map((key) => `<th>${metricLabels[key]}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+
 function metric(value: Metric): string {
+	if (value.eligible === 0) return "Not tested";
 	const interval =
 		value.interval95 === null
 			? "Insufficient networks for interval"
 			: `95% interval ${percent(value.interval95.lower)}–${percent(value.interval95.upper)}`;
-	return `<strong>${percent(value.rate)}</strong><br>${value.correct} / ${value.eligible} correct · ${value.found} with a prediction<br><small>${interval}</small>`;
+	return `<strong>${percent(value.rate as number)}</strong><br>${value.correct} / ${value.eligible} correct · ${value.found} with a prediction<br><small>${interval}</small>`;
 }
 function distance(value: Statistics["distanceKm"]): string {
 	return value === null
@@ -28,18 +91,25 @@ export function renderQualityContent(report: PublicQualityResult): string {
 	if (report.kind === "benchmark-quality-error") {
 		content = `<h1>Quality evaluation failed</h1><p>${escapeHtml(report.reason)}</p>`;
 	} else {
-		const segments = report.segments
+		// A group without addresses has no result. A required group must always appear.
+		const shown = report.segments
+			.filter((segment) => segment.required || segment.current.samples > 0)
+			.sort((a, b) => rank(a.scope.value) - rank(b.scope.value));
+		const groups = shown.filter(({ scope }) => scope.kind !== "country");
+		const countries = shown.filter(({ scope }) => scope.kind === "country");
+		const segments = [...groups, ...countries.filter((row) => row.required)]
 			.map((segment) => {
 				const current = segment.current;
 				const rows = Object.entries(current.metrics)
 					.map(
 						([key, value]) =>
-							`<tr><th scope="row">${escapeHtml(key)}</th><td>${metric(value)}</td><td>${segment.baseline === null ? "No baseline" : metric(segment.baseline.metrics[key as keyof typeof current.metrics])}</td></tr>`,
+							`<tr><th scope="row">${metricLabels[key as QualityMetric]}</th><td>${metric(value)}</td><td>${segment.baseline === null ? "No baseline" : metric(segment.baseline.metrics[key as QualityMetric])}</td></tr>`,
 					)
 					.join("");
-				return `<section><h2>${escapeHtml(segment.scope.kind)}: ${escapeHtml(segment.scope.value)}</h2><p>${segment.required ? `Required segment: ${escapeHtml(segment.status)}` : "Descriptive segment; no quality floor has been approved for this segment."} · ${current.samples} observations across ${current.networks} ASNs</p><table><thead><tr><th>Metric</th><th>Candidate</th><th>Baseline on the same sample</th></tr></thead><tbody>${rows}</tbody></table><p>${distance(current.distanceKm)}</p></section>`;
+				return `<section><h2>${escapeHtml(segmentLabel(segment.scope))}</h2><p>${segment.required ? `Required segment: ${escapeHtml(segment.status)}` : "Descriptive segment; no quality floor has been approved for this segment."} · ${current.samples} observations across ${current.networks} ASNs</p><table><thead><tr><th>Metric</th><th>This release</th><th>Earlier release, same addresses</th></tr></thead><tbody>${rows}</tbody></table><p>${distance(current.distanceKm)}</p></section>`;
 			})
 			.join("");
+		const summary = `<section><h2>Results by group</h2><p>We compared this release with addresses that have a known location. A missing result counts as wrong. These groups do not represent all internet users.</p>${summaryTable("How often the database is right", groups)}<details><summary>Results by country</summary>${summaryTable(`We do not show a rate for fewer than ${smallestGroup} addresses`, countries)}</details></section>`;
 		const checks = report.checks
 			.map(
 				(check) =>
@@ -64,7 +134,7 @@ export function renderQualityContent(report: PublicQualityResult): string {
 		const limits = report.methodology.limitations
 			.map((value) => `<li>${escapeHtml(value)}</li>`)
 			.join("");
-		content = `<p class="eyebrow">geo-db.org · Quality report</p><h1>Benchmark quality: ${escapeHtml(report.verdict)}</h1><p>Release <strong>${escapeHtml(report.releaseId)}</strong> · assessed ${escapeHtml(report.assessedAt)}</p><p>${report.selection.selected} of ${report.selection.supplied} observations selected. Benchmark ${escapeHtml(report.benchmarkVersion)} · policy ${escapeHtml(report.policyVersion)}.</p><p class="notice">This evaluates a canonical database against a reviewed benchmark. It is one part of release validation. A passing benchmark does not establish artifact integrity or authorize publication.</p><section><h2>Selection and limitations</h2><p>${escapeHtml(report.methodology.selection)}</p><ul>${limits}</ul><p>Results describe this sample. They do not establish population-wide accuracy. Small or underrepresented groups remain unvalidated. ASNs are the clustering unit; correlated observations and selection bias can remain across ASNs.</p><p>${escapeHtml(report.methodology.confidence)} (${report.methodology.replicates} replicates). ${escapeHtml(report.methodology.distance)}. A missing result counts as a miss. We calculate distances only when both coordinates are available.</p><h3>Excluded observations</h3>${excluded ? `<ul>${excluded}</ul>` : "<p>None.</p>"}</section>${checksTable}${segments}${digests}`;
+		content = `<p class="eyebrow">geo-db.org · Quality report</p><h1>Benchmark quality: ${escapeHtml(report.verdict)}</h1><p>Release <strong>${escapeHtml(report.releaseId)}</strong> · assessed ${escapeHtml(report.assessedAt)}</p><p>${report.selection.selected} of ${report.selection.supplied} observations selected. Benchmark ${escapeHtml(report.benchmarkVersion)} · policy ${escapeHtml(report.policyVersion)}.</p><p class="notice">This evaluates a canonical database against a reviewed benchmark. It is one part of release validation. A passing benchmark does not establish artifact integrity or authorize publication.</p>${summary}<section><h2>Selection and limitations</h2><p>${escapeHtml(report.methodology.selection)}</p><ul>${limits}</ul><p>Results describe this sample. They do not establish population-wide accuracy. Small or underrepresented groups remain unvalidated. ASNs are the clustering unit; correlated observations and selection bias can remain across ASNs.</p><p>${escapeHtml(report.methodology.confidence)} (${report.methodology.replicates} replicates). ${escapeHtml(report.methodology.distance)}. A missing result counts as a miss. We calculate distances only when both coordinates are available.</p><h3>Excluded observations</h3>${excluded ? `<ul>${excluded}</ul>` : "<p>None.</p>"}</section>${segments}${checksTable}${digests}`;
 	}
 	return content;
 }

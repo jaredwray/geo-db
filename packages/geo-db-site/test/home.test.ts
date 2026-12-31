@@ -53,11 +53,11 @@ it.each(["latest", "pinned", "fallback"] as const)(
 	},
 );
 it.each([
-	["measured", false],
-	["not-measured", true],
+	["measured", "We tested this release against known locations."],
+	["not-measured", "We did not measure location accuracy for this release."],
 ] as const)(
 	"states next to the downloads if the accuracy is %s",
-	async (accuracyStatus, labelled) => {
+	async (accuracyStatus, statement) => {
 		const selection = await selectReleases(
 			data.config,
 			data.current.store,
@@ -65,13 +65,20 @@ it.each([
 			checkedAt,
 			async () => pointer(data.current),
 		);
-		if (selection.current)
-			selection.current.report.accuracyStatus = accuracyStatus;
+		const report = selection.current as PublicReport;
+		report.report.accuracyStatus = accuracyStatus;
+		const html = renderHome(data.config, selection);
 		expect(
-			renderHome(data.config, selection).includes(
-				"We did not measure location accuracy for this release.",
+			[...html.matchAll(/<p class="notice"><strong>(.*?)<\/strong>/g)].map(
+				([, text]) => text,
 			),
-		).toBe(labelled);
+		).toEqual([statement]);
+		// The link must open the accuracy section of the report for this release.
+		expect(
+			html.includes(
+				`/reports/releases/${report.pin.releaseId}.${report.pin.manifestSha256}/index.html#accuracy"`,
+			),
+		).toBe(accuracyStatus === "measured");
 	},
 );
 it("shows the size of each download in MB, or in GB from one gigabyte", async () => {

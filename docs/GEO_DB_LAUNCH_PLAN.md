@@ -279,6 +279,7 @@ This review compared the December 29 database with the public locations of conne
 
 The owner selected option A for the first release on December 30, 2026. The policy field `accuracyStatus` controls the label.
 Option B stays the goal. Do it when RIPE NCC answers.
+The [location accuracy plan](./ACCURACY_VALIDATION_PLAN.md) gives the steps for option B.
 
 **The recommendation before this decision: do B. Use A only if RIPE NCC refuses.**
 
@@ -332,7 +333,7 @@ Exit: a merge to `main` has no failed workflow.
 - [x] **[owner]** Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository secrets. The two environments use them.
 - [ ] **[owner]** Set "Always Use HTTPS" for the `geo-db.org` zone.
 - [x] **[owner]** Make one R2 bucket, `geo-db`, without a jurisdiction.
-- [ ] **[owner]** Ask RIPE NCC for permission to publish aggregate accuracy results (D6).
+- [x] **[owner]** Ask RIPE NCC for permission to publish aggregate accuracy results (D6).
 - [x] **[code]** Credit and thank each source on the site. Link the site to the source code (D7).
 - [x] **[owner]** Confirm CC BY 4.0 for the combined database (D7).
 - [ ] **[owner]** Make the repository public before launch, or remove the links to it (D7).
@@ -370,7 +371,7 @@ Exit: the bucket has all three files and the reports of one full build.
 - [ ] **[owner]** Add the cache rule in D3.
 - [x] **[code]** Permit a first release with the label "accuracy not measured" (D6 option A).
 - [x] **[code]** Set a short download name for each release file. The key contains the hash.
-- [ ] **[code]** Add the anchor importer for D6 option B.
+- [x] **[code]** Add the importer for D6 option B.
 - [x] **[code]** Set the limits in the policy from the Phase 2 measurements. Set `publicationEnabled` to `true` in `weekly-build.json`.
 - [x] **[owner]** Examine and approve the policy.
 - [x] **[owner]** Make sure that Cloudflare does not send a challenge or a redirect on `download.geo-db.org`. The publisher downloads each file through this domain.
@@ -477,3 +478,4 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-31 | Added the time zone and the postal code to the public release. The SQLite schema is 3. The SQLite gzip file grows by 16.2%. |
 | 2026-12-31 | The owner approved the policy `release-validation-v2`. The limit for the growth of a file changed from 15% to 20%. |
 | 2026-12-31 | The first build with a previous release stopped. The validation used 9.4 GiB of disk, and the budget was 9 GiB. The build now downloads the previous release after the export. The disk budget is 13 GiB. |
+| 2026-12-31 | Added the RIPE Atlas importer. The owner asked the RIPE NCC for permission. The label stays until a release has a result. |

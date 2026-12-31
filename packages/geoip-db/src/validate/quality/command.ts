@@ -17,7 +17,7 @@ import { evaluateQuality } from "./evaluate.js";
 import { renderQualityReport } from "./render.js";
 import type { PublicQualityResult } from "./types.js";
 
-const pinSchema = z.strictObject({
+export const pinSchema = z.strictObject({
 	path: z.string().min(1),
 	sha256,
 	bytes: count.positive(),
