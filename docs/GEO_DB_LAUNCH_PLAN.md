@@ -100,8 +100,8 @@ A GitHub runner is a new virtual machine for each job.
 
 **The weekly build has its own workflow.** The `geo-db-weekly-build` workflow replaces `build-upload-geoip-db`. See the [weekly build guide](./RELEASE_EXECUTION.md).
 It does only the data work. It does not deploy a site.
-A person starts it by hand now. The owner made this decision on December 30, 2026.
-The planned weekly time is Tuesday at 14:17 UTC.
+It starts each Tuesday at 14:17 UTC. The owner made this decision on December 31, 2026.
+A person can also start it by hand.
 Phase 4 makes it start `deploy-geodb` after a successful publication.
 
 ### D2. Get the sources with code, not with an agent
@@ -136,7 +136,7 @@ This review found three defects in the intake:
   The freshness check uses the time of our request, not the `Last-Modified` time.
   On the review date, the IPtoASN files were six days old.
 
-The planned schedule is Tuesday at 14:17 UTC. This time prevents the first defect.
+The schedule is Tuesday at 14:17 UTC. This time prevents the first defect.
 The fallback needs a new field in the execution schema and in the build options. Do it after launch.
 
 ### D3. Use one bucket and `download.geo-db.org`
@@ -384,7 +384,7 @@ Exit: `dev.geo-db.org` shows two releases, and the rollback has a recorded resul
 ### Phase 4. Launch
 
 - [ ] **[owner]** Publish the GitHub release `v0.2.0`. Check `https://geo-db.org` and each download.
-- [ ] **[code]** Add the Tuesday schedule to `geo-db-weekly-build`. Then the scheduled runs publish.
+- [x] **[code]** Add the Tuesday schedule to `geo-db-weekly-build`. Then the scheduled runs publish.
 - [ ] **[code]** Send an alert when `geo-db-weekly-build` fails.
 
 Exit: two consecutive weekly releases publish and appear on the site with no manual step.
@@ -472,3 +472,4 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-31 | Published the first database, `2026-12-30.52866232350.1`. The three public files agree with their hashes. The development site showed the release without a deployment. |
 | 2026-12-31 | The owner selected Cloudflare Web Analytics. The content policy permits its script, and the privacy page describes it. |
 | 2026-12-31 | Prepared the release `v0.2.0`. The GitHub release deploys the new site to `https://geo-db.org`. |
+| 2026-12-31 | The owner decided to start `geo-db-weekly-build` each Tuesday at 14:17 UTC. Added the schedule. |

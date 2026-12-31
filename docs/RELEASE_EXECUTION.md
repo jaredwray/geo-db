@@ -8,8 +8,8 @@ The [geo-db launch plan](./GEO_DB_LAUNCH_PLAN.md) tracks the remaining work.
 
 ## Schedule and modes
 
-A person starts the workflow by hand from the default branch. It has no schedule now.
-The planned weekly time is Tuesday at 14:17 UTC. To use it, add the schedule to the workflow file.
+The workflow starts each Tuesday at 14:17 UTC. A person can also start it by hand from the default branch.
+The net.info API imports the latest release each Thursday at 14:17 UTC, 48 hours later.
 
 | Mode | Result |
 | --- | --- |
@@ -18,7 +18,7 @@ The planned weekly time is Tuesday at 14:17 UTC. To use it, add the schedule to 
 | `replay` | Builds again from the saved source files of an earlier release. It publishes nothing. |
 
 A manual run uses `build` if you do not select a different mode.
-When a schedule exists, a scheduled run uses `publish` when `publicationEnabled` is `true` in the settings file. If not, it uses `build`.
+A scheduled run uses `publish` when `publicationEnabled` is `true` in the settings file. If not, it uses `build`.
 The code rejects a publication when `publicationEnabled` is `false`.
 
 ## Jobs
