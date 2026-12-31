@@ -1,7 +1,7 @@
 import { landRows } from "./land.js";
 
 /**
- * A globe that turns with CSS only. The site has no script.
+ * A globe that turns with CSS only. `client.ts` lets a visitor turn it by hand.
  *
  * The globe is a set of flat facets in a CSS 3D scene. A browser paints each facet one time.
  * Then the compositor turns the scene, thus the animation does no layout and no paint.
@@ -9,7 +9,7 @@ import { landRows } from "./land.js";
  *
  * The lengths in the markup and the styles are a part of `--r`, the radius of the globe.
  */
-const turnSeconds = 140;
+const turnSeconds = 80;
 /** The longitude at the center of the globe before the first turn. */
 const startLongitude = -38;
 const firstLatitude = 81;
@@ -151,7 +151,7 @@ export function globeStyle() {
 	const length = (value: number) => `calc(var(--r)*${short(value, 4)})`;
 	const rules = [
 		`.globe-scene,.globe-turn{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}`,
-		`.globe-scene{transform:rotateZ(12deg) rotateX(-16deg)}`,
+		`.globe-scene{transform:rotateZ(12deg) rotateX(calc(-16deg + var(--tilt,0deg)))}`,
 		`.globe-turn{transform:rotateY(${-startLongitude}deg);animation:globe-turn ${turnSeconds}s linear infinite}`,
 		`@keyframes globe-turn{to{transform:rotateY(${360 - startLongitude}deg)}}`,
 		`.globe-turn>*{position:absolute;backface-visibility:hidden}`,

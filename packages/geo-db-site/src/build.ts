@@ -7,6 +7,7 @@ import {
 	symlinkSync,
 	writeFileSync,
 } from "node:fs";
+import { stripTypeScriptTypes } from "node:module";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -101,6 +102,10 @@ export async function buildSite(
 			);
 			await (dependencies.render ?? runDocula)(content, output);
 			writeFileSync(join(output, "globe.css"), globeStyle());
+			writeFileSync(
+				join(output, "site.js"),
+				`${stripTypeScriptTypes(readFileSync(join(packageRoot, "src/client.ts"), "utf8"))}\nstartMotion(window);\n`,
+			);
 			const reports = join(output, "reports");
 			mkdirSync(reports);
 			for (const report of selection.reports) {

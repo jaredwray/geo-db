@@ -16,6 +16,7 @@ import {
 	type Environment,
 	headersDocument,
 	site,
+	siteScript,
 } from "./sites.js";
 
 export function repositoryRoot(): string {
@@ -135,9 +136,11 @@ function rejectScripts(directory: string): void {
 		if (entry.isDirectory()) rejectScripts(full);
 		else if (
 			entry.name.endsWith(".html") &&
-			/<script\b/i.test(readFileSync(full, "utf8"))
+			/<script\b/i.test(readFileSync(full, "utf8").replaceAll(siteScript, ""))
 		)
-			throw new Error("The site cannot contain a script.");
+			throw new Error(
+				"The site cannot contain a script in a page or an unknown script.",
+			);
 	}
 }
 

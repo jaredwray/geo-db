@@ -16,7 +16,7 @@ import {
 	prepareSite,
 	sourceDirectory,
 } from "../src/prepare.js";
-import { assetIgnore, headersDocument } from "../src/sites.js";
+import { assetIgnore, headersDocument, siteScript } from "../src/sites.js";
 
 const directories: string[] = [];
 
@@ -112,18 +112,25 @@ it("copies a site, drops hidden files, and writes the environment headers", () =
 	expect(readFileSync(join(destination, "index.html"), "utf8")).toBe("home");
 
 	const replacement = join(repo, "replacement");
-	page(replacement, "next");
+	page(replacement, `${siteScript}next`);
 	prepareSite({
 		repoRoot: repo,
 		environment: "production",
 		source: replacement,
 	});
-	expect(readFileSync(join(destination, "index.html"), "utf8")).toBe("next");
+	expect(readFileSync(join(destination, "index.html"), "utf8")).toBe(
+		`${siteScript}next`,
+	);
 });
 
 it.each([
 	["index.html", "<script>run()</script>"],
 	["docs/index.html", '<p>text</p><SCRIPT src="/app.js"></SCRIPT>'],
+	["index.html", `${siteScript}<script>run()</script>`],
+	[
+		"index.html",
+		'<script type="module" src="https://other.example/site.js"></script>',
+	],
 ])("rejects a script in %s", (path, body) => {
 	const repo = root();
 	const source = join(repo, "source");
@@ -132,7 +139,7 @@ it.each([
 	writeFileSync(join(source, path), body);
 	expect(() =>
 		prepareSite({ repoRoot: repo, environment: "production", source }),
-	).toThrow("The site cannot contain a script.");
+	).toThrow("The site cannot contain a script in a page or an unknown script.");
 });
 
 it("copies the directory named by a build receipt", () => {

@@ -175,7 +175,7 @@ test("works with JavaScript disabled and returns real 404s", async ({
 		expect((await request.get(`/latest/${path}`)).status()).toBe(404);
 	await context.close();
 });
-test("the motion turns the globe, and a visitor can stop it", async ({
+test("the globe turns, and a visitor can turn it by hand or stop it", async ({
 	page,
 }) => {
 	const turn = () =>
@@ -187,6 +187,23 @@ test("the motion turns the globe, and a visitor can stop it", async ({
 	const first = await turn();
 	await expect.poll(turn).not.toBe(first);
 	expect(await movingParts(page)).toBeGreaterThan(0);
+	const angle = () =>
+		page.locator(".globe-land").evaluate((globe) => {
+			const matrix = new DOMMatrix(getComputedStyle(globe).transform);
+			return (Math.atan2(-matrix.m13, matrix.m11) * 180) / Math.PI;
+		});
+	const box = await page.locator(".stage").boundingBox();
+	if (!box) throw new Error("The globe has no box");
+	const [x, y] = [box.x + box.width / 2, box.y + box.height * 0.6];
+	await page.mouse.move(x, y);
+	await page.mouse.down();
+	const before = await angle();
+	await page.mouse.move(x + box.width / 6, y, { steps: 8 });
+	const turned = () =>
+		angle().then((now) => (((now - before) % 360) + 360) % 360);
+	await expect.poll(turned).toBeGreaterThan(15);
+	expect(await turned()).toBeLessThan(90);
+	await page.mouse.up();
 	await page.getByLabel("Pause motion").check();
 	await expect.poll(() => movingParts(page)).toBe(0);
 	// A visitor who asks the system for less motion gets a globe that does not move.
@@ -208,7 +225,7 @@ test("the pages use the fonts of the site", async ({ page }) => {
 		expect(new Set(loaded)).toEqual(new Set(["Geist", "Geist Mono"]));
 	}
 });
-test("the production Worker shows the published release without a script", async ({
+test("the production Worker shows the published release under the content policy", async ({
 	page,
 	request,
 }) => {
@@ -217,7 +234,7 @@ test("the production Worker shows the published release without a script", async
 	page.on("console", (message) => {
 		if (message.type() === "error") errors.push(message.text());
 	});
-	const audit = async () => {
+	const audit = async (scripts: number) => {
 		await settle(page);
 		expect(
 			(
@@ -226,7 +243,7 @@ test("the production Worker shows the published release without a script", async
 					.analyze()
 			).violations,
 		).toEqual([]);
-		expect(await page.locator("script").count()).toBe(0);
+		expect(await page.locator("script").count()).toBe(scripts);
 	};
 	const home = await page.goto(`${origin}/`);
 	expect(home?.headers()).toMatchObject({
@@ -238,18 +255,18 @@ test("the production Worker shows the published release without a script", async
 		page.getByText("Latest verified release", { exact: true }),
 	).toBeVisible();
 	await expect(page.getByRole("link", { name: /^Download / })).toHaveCount(3);
-	await audit();
+	await audit(1);
 	// The Worker verifies the release metadata in the Cloudflare runtime.
 	await page.getByRole("link", { name: /Read this release/ }).click();
 	await expect(
 		page.getByRole("heading", { name: "Release verification" }),
 	).toBeVisible();
-	await audit();
+	await audit(0);
 	await page.getByRole("link", { name: "Release archive" }).click();
 	await expect(
 		page.getByRole("heading", { name: "Release archive" }),
 	).toBeVisible();
-	await audit();
+	await audit(0);
 	expect((await request.get(`${origin}/docs/formats/`)).status()).toBe(200);
 	// A later build reads these two files with `publishedSite`. They must agree.
 	const snapshot = await (await request.get(`${origin}/snapshot.json`)).json();

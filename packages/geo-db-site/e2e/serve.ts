@@ -95,6 +95,7 @@ await unstable_startWorker({
 const types: Record<string, string> = {
 	".html": "text/html; charset=utf-8",
 	".css": "text/css",
+	".js": "text/javascript",
 	".svg": "image/svg+xml",
 	".png": "image/png",
 	".json": "application/json",

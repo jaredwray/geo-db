@@ -1,8 +1,10 @@
 import { readdirSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
 import { join } from "node:path";
+import { Script } from "node:vm";
 import { reportPath } from "@geo-db/geoip-db/reporting";
 import { afterEach, expect, it, vi } from "vitest";
 import { commit } from "../../geoip-db/test/publish/fixture.js";
+import { siteScript } from "../../site-host/src/sites.js";
 import { buildSite } from "../src/build.js";
 import { encode, inventory, sha256 } from "../src/files.js";
 import { publishedPages } from "../src/pages.js";
@@ -19,7 +21,11 @@ it("builds real Docula guides offline with no releases and inventories only publ
 	expect(result).toMatchObject({ state: "empty", current: null, checkedAt });
 	const html = readFileSync(join(result.path, "index.html"), "utf8");
 	expect(html).toContain("Downloads are not available yet");
-	expect(html).not.toContain("<script");
+	expect(html.match(/<script.*?<\/script>/g)).toEqual([siteScript]);
+	// A browser cannot read types, and the script must start itself.
+	const script = readFileSync(join(result.path, "site.js"), "utf8");
+	expect(() => new Script(script.replace("export ", ""))).not.toThrow();
+	expect(script.trimEnd()).toMatch(/\nstartMotion\(window\);$/);
 	expect(html).not.toContain("Download City MMDB");
 	expect(html).toContain('rel="canonical" href="https://geo-db.org/"');
 	const guide = readFileSync(

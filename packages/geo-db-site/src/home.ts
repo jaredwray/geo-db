@@ -78,7 +78,7 @@ function renderThanks(base: string) {
 				`<article class="cell source ${tone(index)}"><p class="eyebrow">${source.role}</p><h3>${source.name}</h3><p>${source.thanks}</p><a class="text-link" href="${source.url}">${source.credit} <span aria-hidden="true">↗</span></a><p class="file-size">License: <a href="${source.licenseUrl}">${source.license}</a></p></article>`,
 		)
 		.join("");
-	return `<section class="section" id="thanks"><div class="section-heading reveal"><div><p class="eyebrow">With gratitude</p><h2>Thank you to the people behind the data.</h2></div><a class="text-link" href="${base}/docs/sources/">Sources and licenses <span aria-hidden="true">→</span></a></div><div class="cells rise">${cards}</div><p class="fine-print">geo-db.org exists because these projects share their work. Please keep their credits when you use a release, and support them if you can.</p></section>`;
+	return `<section class="section" id="thanks"><div class="section-heading"><div><p class="eyebrow">With gratitude</p><h2>Thank you to the people behind the data.</h2></div><a class="text-link" href="${base}/docs/sources/">Sources and licenses <span aria-hidden="true">→</span></a></div><div class="cells">${cards}</div><p class="fine-print">geo-db.org exists because these projects share their work. Please keep their credits when you use a release, and support them if you can.</p></section>`;
 }
 
 function renderHero(base: string) {
@@ -154,7 +154,7 @@ function renderEvidence(base: string) {
 				`<li class="cell">${art}<h3>${title}</h3><p>${detail}</p></li>`,
 		)
 		.join("");
-	return `<section class="section" id="evidence"><div class="section-heading reveal"><div><p class="eyebrow">Understand the result</p><h2>Useful data.<br>Honest limitations.</h2></div><div class="section-detail"><p>IP addresses describe networks, not individual homes. Coverage and accuracy are different questions. Every release report shows the coverage and says if we measured the accuracy.</p><a class="text-link" href="${base}/docs/methodology/">Explore the methodology <span aria-hidden="true">→</span></a></div></div>${renderPipeline(base)}<ul class="cells evidence rise">${cells}</ul></section>`;
+	return `<section class="section" id="evidence"><div class="section-heading"><div><p class="eyebrow">Understand the result</p><h2>Useful data.<br>Honest limitations.</h2></div><div class="section-detail"><p>IP addresses describe networks, not individual homes. Coverage and accuracy are different questions. Every release report shows the coverage and says if we measured the accuracy.</p><a class="text-link" href="${base}/docs/methodology/">Explore the methodology <span aria-hidden="true">→</span></a></div></div>${renderPipeline(base)}<ul class="cells evidence">${cells}</ul></section>`;
 }
 
 /** The example is the same as the example in the guide for the first lookup. */
@@ -167,7 +167,7 @@ console.log(city.get(<q>'8.8.8.8'</q>));
 console.log(asn.get(<q>'8.8.8.8'</q>));</code>`;
 
 const renderStart = (base: string) =>
-	`<section class="section start"><div><p class="eyebrow">From download to first lookup</p><h2>Make the database your own.</h2><p>Choose a format, verify a checksum, and keep the release ID with your results.</p><a class="button" href="${base}/docs/getting-started/">Read the quick start <span aria-hidden="true">→</span></a></div><figure class="terminal reveal"><figcaption>lookup.js</figcaption><pre>${example}</pre></figure></section>`;
+	`<section class="section start"><div><p class="eyebrow">From download to first lookup</p><h2>Make the database your own.</h2><p>Choose a format, verify a checksum, and keep the release ID with your results.</p><a class="button" href="${base}/docs/getting-started/">Read the quick start <span aria-hidden="true">→</span></a></div><figure class="terminal"><figcaption>lookup.js</figcaption><pre>${example}</pre></figure></section>`;
 
 /** The release data that the build and the live release list both have. */
 type ShownRelease = ArchivedRelease & {
@@ -271,5 +271,5 @@ export function renderHome(config: SiteConfig, selection: Selection) {
 					status,
 					notice,
 				);
-	return `${renderHero(base)}${renderPrinciples()}<section class="section" id="downloads"><div class="section-heading reveal"><div><p class="eyebrow">Take the data with you</p><h2>One release. Three formats.</h2></div><a class="text-link" href="${base}/reports/index.html">Version archive <span aria-hidden="true">→</span></a></div>${liveStart}${downloads}${finePrint(`Metadata checked ${text(selection.checkedAt)}. This page is a snapshot from that build. Verify downloaded bytes against their SHA-256; database files are not downloaded by the website builder.`)}${liveEnd}</section>${renderEvidence(base)}${renderThanks(base)}${renderStart(base)}`;
+	return `${renderHero(base)}${renderPrinciples()}<section class="section" id="downloads"><div class="section-heading"><div><p class="eyebrow">Take the data with you</p><h2>One release. Three formats.</h2></div><a class="text-link" href="${base}/reports/index.html">Version archive <span aria-hidden="true">→</span></a></div>${liveStart}${downloads}${finePrint(`Metadata checked ${text(selection.checkedAt)}. This page is a snapshot from that build. Verify downloaded bytes against their SHA-256; database files are not downloaded by the website builder.`)}${liveEnd}</section>${renderEvidence(base)}${renderThanks(base)}${renderStart(base)}`;
 }
