@@ -50,7 +50,7 @@ for (const theme of ["light", "dark"] as const) {
 				await page.goto(`/${state}/`);
 				await expect(page).toHaveTitle("geo-db.org");
 				await expect(page.locator("h1")).toContainText(
-					"A location is an estimate",
+					"IP geolocation. Open by design.",
 				);
 				if (state === "empty") {
 					await expect(
