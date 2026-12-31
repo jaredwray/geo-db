@@ -471,3 +471,4 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-30 | The owner selected `index.json` for the site. A Worker shows each new release without a deployment. |
 | 2026-12-31 | Published the first database, `2026-12-30.52866232350.1`. The three public files agree with their hashes. The development site showed the release without a deployment. |
 | 2026-12-31 | The owner selected Cloudflare Web Analytics. The content policy permits its script, and the privacy page describes it. |
+| 2026-12-31 | Prepared the release `v0.2.0`. The GitHub release deploys the new site to `https://geo-db.org`. |
