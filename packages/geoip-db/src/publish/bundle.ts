@@ -13,6 +13,7 @@ import {
 import { z } from "zod";
 import { writeHashedStream } from "../hashed-stream.js";
 import type { ObjectStore } from "../release/objects.js";
+import { isReadableSchema } from "../release/schema.js";
 
 export type ReleaseReader = Pick<ObjectStore, "get">;
 export const releasePinSchema = z.strictObject({
@@ -113,13 +114,14 @@ export async function readReleaseBundle(
 		),
 	);
 	assertEqual(manifest.releaseId, pin.releaseId, "pinned release ID");
+	// A release with an earlier schema stays available as a baseline and a download.
 	assertEqual(
 		[
-			manifest.build.sqliteSchemaVersion,
+			isReadableSchema(manifest.build.sqliteSchemaVersion),
 			manifest.build.mmdbSchemaVersion,
 			manifest.build.exporterVersion,
 		],
-		["2", "1", "1"],
+		[true, "1", "1"],
 		"supported formats",
 	);
 	const { report } = r2ReleaseBundleSchema.parse({

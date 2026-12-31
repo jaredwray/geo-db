@@ -11,7 +11,7 @@ import {
 	rangeChurn,
 } from "../../../src/validate/release/changes.js";
 import type { DatabaseStatistics } from "../../../src/validate/release/database.js";
-import { fixture } from "../../export/fixture.js";
+import { fixture, toSchema2 } from "../../export/fixture.js";
 import { policy } from "./fixtures.js";
 
 let directory: string, current: Database.Database, previous: Database.Database;
@@ -59,12 +59,35 @@ describe("streamed baseline comparisons", () => {
 			expect(result.asns6[reverse ? "added" : "removed"]).toBeGreaterThan(0);
 		},
 	);
+	it("counts a changed postal code or time zone between two schema 3 releases", async () => {
+		current.exec(
+			"UPDATE locations SET postalCode='90001' WHERE family=4 AND postalCode IS NOT NULL; UPDATE locations SET timezone='Europe/Dublin' WHERE family=6 AND timezone IS NOT NULL",
+		);
+		const result = await rangeChurn(current, previous);
+		expect(result.locations4.changed).toBe(1);
+		expect(result.locations6.changed).toBe(2);
+	});
+	it("compares only the shared fields with a schema 2 baseline", async () => {
+		previous.close();
+		await toSchema2(join(directory, "baseline.sqlite"));
+		previous = new Database(join(directory, "baseline.sqlite"));
+		expect((await rangeChurn(current, previous)).locations4).toEqual({
+			added: 0,
+			removed: 0,
+			changed: 0,
+			unchanged: 4,
+		});
+		current.exec(
+			"UPDATE locations SET city='Different' WHERE countryCode='GH'",
+		);
+		expect((await rangeChurn(current, previous)).locations4.changed).toBe(1);
+	});
 	it("closes streaming iterators when an invalid export record fails", async () => {
 		current.exec(
-			"PRAGMA ignore_check_constraints=ON; UPDATE locations SET postalCode='blocked'",
+			"PRAGMA ignore_check_constraints=ON; UPDATE locations SET lng=NULL",
 		);
 		await expect(rangeChurn(current, previous)).rejects.toThrow(
-			"Uncleared postal",
+			"Incomplete coordinates",
 		);
 		expect(() => current.exec("DROP TABLE locations")).not.toThrow();
 	});

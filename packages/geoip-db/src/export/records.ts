@@ -9,8 +9,6 @@ export interface ExportRecord extends Interval {
 }
 
 export function cityRecord(row: PublicLocation): RecordData {
-	if (row.postalCode !== null || row.timezone !== null)
-		throw new Error("Uncleared postal or timezone field in public SQLite");
 	const data: RecordData = {};
 	const country: RecordData = {};
 	if (row.countryCode !== null) country.iso_code = row.countryCode;
@@ -23,8 +21,14 @@ export function cityRecord(row: PublicLocation): RecordData {
 	if (Object.keys(city).length) data.city = city;
 	if ((row.lat === null) !== (row.lng === null))
 		throw new Error("Incomplete coordinates");
-	if (row.lat !== null)
-		data.location = { latitude: row.lat, longitude: row.lng };
+	const location: RecordData = {};
+	if (row.lat !== null) {
+		location.latitude = row.lat;
+		location.longitude = row.lng;
+	}
+	if (row.timezone !== null) location.time_zone = row.timezone;
+	if (Object.keys(location).length) data.location = location;
+	if (row.postalCode !== null) data.postal = { code: row.postalCode };
 	return data;
 }
 
@@ -37,10 +41,14 @@ export function asnRecord(row: PublicAsn): RecordData {
 	return data;
 }
 
-/** SQLite keeps the sort on disk; only one record is materialized at a time. */
+/**
+ * SQLite keeps the sort on disk; only one record is materialized at a time.
+ * Schema 2 has no postal code and no time zone. Use `schema2Fields` to compare with it.
+ */
 export function* records(
 	db: Database.Database,
 	kind: Kind,
+	schema2Fields = false,
 ): Generator<ExportRecord> {
 	const table = kind === "city" ? "locations" : "asns";
 	for (const row of db
@@ -50,7 +58,15 @@ export function* records(
 			...interval(row),
 			data:
 				kind === "city"
-					? cityRecord(row as PublicLocation)
+					? cityRecord(
+							schema2Fields
+								? {
+										...(row as PublicLocation),
+										postalCode: null,
+										timezone: null,
+									}
+								: (row as PublicLocation),
+						)
 					: asnRecord(row as PublicAsn),
 		};
 	}

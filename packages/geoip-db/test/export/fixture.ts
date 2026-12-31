@@ -23,6 +23,9 @@ export async function fixture(directory: string) {
 		geonames: readFileSync(
 			resolve(import.meta.dirname, "../fixtures/geonames-sample.zip"),
 		),
+		geonames_postal: readFileSync(
+			resolve(import.meta.dirname, "../fixtures/postal-release-sample.zip"),
+		),
 		dbip: gzipSync(
 			[
 				"1.0.0.1,1.0.0.6,NA,US,California,Los Angeles,34.05223,-118.24368",
@@ -88,6 +91,31 @@ export async function fixture(directory: string) {
 		),
 		outputPath: join(directory, "input.sqlite"),
 	});
+}
+
+/** Change a sealed database to the schema of the releases before the postal code and time zone. */
+export async function toSchema2(path: string) {
+	const db = new Database(path);
+	db.exec(`CREATE TEMP TABLE saved AS SELECT * FROM locations;
+		DROP TABLE locations;
+		CREATE TABLE locations (
+			country TEXT, countryCode TEXT, region TEXT, city TEXT,
+			lat REAL CHECK(lat BETWEEN -90 AND 90), lng REAL CHECK(lng BETWEEN -180 AND 180),
+			postalCode TEXT CHECK(postalCode IS NULL), timezone TEXT CHECK(timezone IS NULL),
+			geonameId INTEGER CHECK(geonameId BETWEEN 1 AND 4294967295), provenance TEXT NOT NULL,
+			family INTEGER NOT NULL CHECK(family IN (4, 6)),
+			start BLOB NOT NULL, end BLOB NOT NULL,
+			CHECK(length(start) = CASE family WHEN 4 THEN 4 ELSE 16 END),
+			CHECK(length(end) = length(start)), CHECK(start <= end), PRIMARY KEY(family, start),
+			CHECK((lat IS NULL) = (lng IS NULL))
+		) STRICT, WITHOUT ROWID;
+		INSERT INTO locations SELECT country, countryCode, region, city, lat, lng, NULL, NULL, geonameId,
+			json_remove(provenance, '$.postalCode', '$.timezone'), family, start, end FROM saved;
+		UPDATE release_metadata SET value='2' WHERE key='sqliteSchemaVersion';
+		PRAGMA user_version=2;
+		VACUUM;`);
+	db.close();
+	return { path, ...(await snapshotFile(path)) };
 }
 
 export async function mutate(path: string, sql: string, updateCounts = false) {

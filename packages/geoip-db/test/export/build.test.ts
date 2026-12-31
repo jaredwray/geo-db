@@ -97,7 +97,12 @@ describe("SQLite to MMDB export", () => {
 		expect(city.get("1.0.0.1")).toMatchObject({
 			city: { names: { en: "Los Angeles" } },
 			country: { iso_code: "US" },
-			location: { latitude: 34.05223, longitude: -118.24368 },
+			location: {
+				latitude: 34.05223,
+				longitude: -118.24368,
+				time_zone: "America/Los_Angeles",
+			},
+			postal: { code: "90012" },
 		});
 		expect(city.get("1.0.0.10")).toEqual(city.get("1.0.0.1"));
 		expect(city.get("1.0.0.11")).toBeNull();
@@ -107,7 +112,10 @@ describe("SQLite to MMDB export", () => {
 			autonomous_system_number: 456,
 		});
 		expect(city.get("2.0.0.0")).toEqual({});
-		expect(city.get("9.0.0.1")).toMatchObject({
+		// The record omits an unknown time zone and an unknown postal code.
+		expect(city.get("9.0.0.1")).toEqual({
+			country: { iso_code: "GH", names: { en: "Ghana" } },
+			city: { names: { en: "Zero Place" } },
 			location: { latitude: 0, longitude: 0 },
 		});
 		expect(asn.get("9.0.0.1")).toEqual({
@@ -134,7 +142,10 @@ describe("SQLite to MMDB export", () => {
 		const typed = await GeoIPReader.open(
 			join(options.outputDirectory, "city.mmdb"),
 		);
-		expect(typed.city("1.0.0.1").city?.names?.en).toBe("Los Angeles");
+		const location = typed.city("1.0.0.1");
+		expect(location.city?.names?.en).toBe("Los Angeles");
+		expect(location.location?.timeZone).toBe("America/Los_Angeles");
+		expect(location.postal?.code).toBe("90012");
 		const typedAsn = await GeoIPReader.open(
 			join(options.outputDirectory, "asn.mmdb"),
 		);
@@ -184,8 +195,8 @@ describe("SQLite to MMDB export", () => {
 		},
 	);
 	it.each([
-		["PRAGMA user_version=3", false, "schema 2"],
-		["CREATE TABLE raw_private (secret TEXT)", false, "schema 2"],
+		["PRAGMA user_version=2", false, "schema 3"],
+		["CREATE TABLE raw_private (secret TEXT)", false, "schema 3"],
 		[
 			"UPDATE release_metadata SET value='other' WHERE key='releaseId'",
 			false,
@@ -260,18 +271,12 @@ describe("SQLite to MMDB export", () => {
 		writeFileSync(join(directory, "bad.gz"), "not gzip");
 		await expect(gzip.verifyGzip(join(directory, "bad.gz"))).rejects.toThrow();
 	});
-	it("omits unknown fields and refuses uncleared fields or half coordinates", () => {
+	it("omits unknown fields and refuses half coordinates", () => {
 		const db = new Database(options.sqlite.path);
 		const row = db
 			.prepare("SELECT * FROM locations WHERE family=4 LIMIT 1")
 			.get() as Parameters<typeof cityRecord>[0];
 		db.close();
-		expect(() =>
-			cityRecord({ ...row, postalCode: "12345" } as unknown as typeof row),
-		).toThrow("Uncleared");
-		expect(() =>
-			cityRecord({ ...row, timezone: "UTC" } as unknown as typeof row),
-		).toThrow("Uncleared");
 		expect(() => cityRecord({ ...row, lat: null, lng: 1 })).toThrow(
 			"Incomplete",
 		);
@@ -288,6 +293,8 @@ describe("SQLite to MMDB export", () => {
 				geonameId: 42,
 				lat: null,
 				lng: null,
+				postalCode: null,
+				timezone: null,
 			}),
 		).toEqual({ city: { geoname_id: 42 } });
 		expect(

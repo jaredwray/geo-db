@@ -17,15 +17,19 @@ import { promoteCandidate } from "../build/candidate.js";
 import { close, open } from "../db.js";
 import { parseDbipRow } from "../dbip/ingest.js";
 import { createGeonameIdResolver } from "../derive/geonameId.js";
+import { createPostalCodeResolver } from "../derive/postalCode.js";
 import { errorMessage } from "../errors.js";
 import { parseCoordinates } from "../geo/coordinates.js";
 import { publicCountryCode, publicCountryName } from "../geo/country.js";
 import { ingestGeoNames } from "../geonames/ingest.js";
+import { ingestPostalCodes } from "../geonames/postal.js";
 import { writeHashedStream } from "../hashed-stream.js";
 import { globalSegmentsV4, globalSegmentsV6 } from "../ip/scope.js";
 import { parseIptoasnLine } from "../iptoasn/ingest.js";
 import { type SourceArchive, sourceArchiveSchema } from "../sources/archive.js";
 import { snapshotFile } from "../sources/snapshot.js";
+import type { IngestRun } from "../types.js";
+import { sqliteSchemaVersion } from "./schema.js";
 
 export interface PublicRange {
 	family: 4 | 6;
@@ -39,8 +43,10 @@ export interface PublicLocation extends PublicRange {
 	city: string | null;
 	lat: number | null;
 	lng: number | null;
-	postalCode: null;
-	timezone: null;
+	/** An estimate: the nearest postal code in the same country. */
+	postalCode: string | null;
+	/** The IANA time zone of the matched GeoNames place. */
+	timezone: string | null;
 	geonameId: number | null;
 	provenance: string;
 }
@@ -85,7 +91,8 @@ function createPublicTables(db: Database.Database): void {
 	db.exec(`CREATE TABLE locations (
 		country TEXT, countryCode TEXT, region TEXT, city TEXT,
 		lat REAL CHECK(lat BETWEEN -90 AND 90), lng REAL CHECK(lng BETWEEN -180 AND 180),
-		postalCode TEXT CHECK(postalCode IS NULL), timezone TEXT CHECK(timezone IS NULL),
+		postalCode TEXT CHECK(postalCode IS NULL OR lat IS NOT NULL),
+		timezone TEXT CHECK(timezone IS NULL OR geonameId IS NOT NULL),
 		geonameId INTEGER CHECK(geonameId BETWEEN 1 AND 4294967295), provenance TEXT NOT NULL,
 		${rangeColumns}, CHECK((lat IS NULL) = (lng IS NULL))
 	) STRICT, WITHOUT ROWID;
@@ -108,6 +115,7 @@ export async function buildPublicSQLite(options: {
 	const expected: Record<string, string> = {
 		dbip: "dbip-gzip",
 		geonames: "geonames-zip",
+		geonames_postal: "geonames-zip",
 		iptoasn_v4: "asn-gzip",
 		iptoasn_v6: "asn-gzip",
 	};
@@ -121,7 +129,7 @@ export async function buildPublicSQLite(options: {
 		)
 	)
 		throw new Error(
-			"Public build requires exactly DB-IP, GeoNames, and both ASN sources",
+			"Public build requires exactly DB-IP, GeoNames, GeoNames postal codes, and both ASN sources",
 		);
 	if (archive.sources.some((entry) => entry.source.publication !== "allowed"))
 		throw new Error("Public build contains an uncleared source");
@@ -145,7 +153,7 @@ export async function buildPublicSQLite(options: {
 		for (const entry of archive.sources) {
 			const file =
 				entry.format === "geonames-zip"
-					? join(geonamesDirectory, "geonames.zip")
+					? join(geonamesDirectory, `${entry.source.id}.zip`)
 					: join(staging, `${entry.source.id}.gz`);
 			const snapshot = await writeHashedStream(
 				createReadStream(options.files[entry.source.id]),
@@ -160,14 +168,18 @@ export async function buildPublicSQLite(options: {
 		}
 		const db = open(path);
 		activeDatabase = db;
-		const run = await ingestGeoNames(db, {
-			filePath: files.geonames,
-			force: true,
-		});
-		if (run.status !== "completed" || run.errors.length > 0)
-			throw new Error(`GeoNames ingest failed: ${run.errors.join("; ")}`);
+		assertCompleted(
+			"GeoNames",
+			await ingestGeoNames(db, { filePath: files.geonames, force: true }),
+		);
 		if (!db.prepare("SELECT 1 FROM geonames_places LIMIT 1").get())
 			throw new Error("GeoNames contains no places");
+		assertCompleted(
+			"GeoNames postal code",
+			await ingestPostalCodes(db, { filePath: files.geonames_postal }),
+		);
+		if (!db.prepare("SELECT 1 FROM geonames_postal_codes LIMIT 1").get())
+			throw new Error("GeoNames contains no postal codes");
 		// The extracted text is larger than the archive. The later steps read only the database.
 		rmSync(geonamesDirectory, { recursive: true });
 		createPublicTables(db);
@@ -188,7 +200,7 @@ export async function buildPublicSQLite(options: {
 		);
 		for (const [key, value] of Object.entries({
 			releaseId: options.releaseId,
-			sqliteSchemaVersion: "2",
+			sqliteSchemaVersion,
 			sourceArchiveCreatedAt: archive.createdAt,
 			sourceSetSha256,
 			sources: JSON.stringify(archive.sources.map((entry) => entry.source)),
@@ -205,7 +217,7 @@ export async function buildPublicSQLite(options: {
 			if (!["locations", "asns", "release_metadata"].includes(name))
 				db.exec(`DROP TABLE "${name.replaceAll('"', '""')}"`);
 		}
-		db.pragma("user_version = 2");
+		db.pragma(`user_version = ${sqliteSchemaVersion}`);
 		// A VACUUM in place also writes a temporary copy and a rollback journal.
 		const compacted = join(staging, "compacted.sqlite");
 		db.prepare("VACUUM INTO ?").run(compacted);
@@ -241,11 +253,27 @@ export async function buildPublicSQLite(options: {
 	}
 }
 
+function assertCompleted(name: string, run: IngestRun): void {
+	if (run.status !== "completed" || run.errors.length > 0)
+		throw new Error(`${name} ingest failed: ${run.errors.join("; ")}`);
+}
+
+/** The sources that support each field. A field that is not in this list comes only from DB-IP. */
+const derivedProvenance: Record<string, string[]> = {
+	geonameId: ["dbip", "geonames"],
+	timezone: ["dbip", "geonames"],
+	postalCode: ["dbip", "geonames_postal"],
+};
+
 async function buildLocations(
 	db: Database.Database,
 	file: string,
 ): Promise<void> {
 	const resolver = createGeonameIdResolver(db, undefined, true);
+	const postalCodes = createPostalCodeResolver(db);
+	const timezones = db
+		.prepare("SELECT timezone FROM geonames_places WHERE geonameId = ?")
+		.pluck();
 	const csv = parse({
 		columns: false,
 		skip_empty_lines: true,
@@ -285,18 +313,21 @@ async function buildLocations(
 				city,
 				lat,
 				lng,
-				postalCode: null,
-				timezone: null,
+				postalCode:
+					countryCode !== null && lat !== null && lng !== null
+						? postalCodes.resolve(countryCode, lat, lng) || null
+						: null,
+				timezone:
+					geonameId === null
+						? null
+						: (timezones.get(geonameId) as string) || null,
 				geonameId,
 			};
 			const provenance = JSON.stringify(
 				Object.fromEntries(
 					Object.entries(location)
 						.filter(([, value]) => value !== null)
-						.map(([field]) => [
-							field,
-							field === "geonameId" ? ["dbip", "geonames"] : ["dbip"],
-						]),
+						.map(([field]) => [field, derivedProvenance[field] ?? ["dbip"]]),
 				),
 			);
 			const ranges =

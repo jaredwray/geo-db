@@ -58,6 +58,20 @@ describe("open and close", () => {
 		}
 	});
 
+	it("adds timezone to a geonames_places table created before the column existed", () => {
+		const dbPath = path.join(TEST_DATA_DIR, "legacy-places.db");
+		const legacy = open(dbPath);
+		legacy.exec(
+			"ALTER TABLE geonames_places DROP COLUMN timezone; INSERT INTO geonames_places VALUES (1, 'US', 'CA', 'Old', 1, 2, 3, 'old', 'old')",
+		);
+		close(legacy);
+		const db = open(dbPath);
+		expect(db.prepare("SELECT timezone FROM geonames_places").all()).toEqual([
+			{ timezone: "" },
+		]);
+		close(db);
+	});
+
 	it("should create parent directories for file-based db", () => {
 		const dbPath = path.join(TEST_DATA_DIR, "nested", "deep", "test.db");
 		const db = open(dbPath);
@@ -118,6 +132,7 @@ describe("open and close", () => {
 			"population",
 			"nameKey",
 			"asciiNameKey",
+			"timezone",
 		]);
 		const admin1Cols = db
 			.prepare("PRAGMA table_info(geonames_admin1)")

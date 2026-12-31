@@ -12,6 +12,7 @@ import Database from "better-sqlite3";
 import { z } from "zod";
 import { errorMessage } from "../errors.js";
 import { writeHashedStream } from "../hashed-stream.js";
+import { sqliteSchemaVersion } from "../release/schema.js";
 import {
 	assertSQLiteIntegrity,
 	publicRangeCounts,
@@ -82,9 +83,12 @@ export async function exportPublicDatabase(input: ExportOptions) {
 		).map(({ name }) => name);
 		if (
 			!isDeepStrictEqual(tables, ["asns", "locations", "release_metadata"]) ||
-			db.pragma("user_version", { simple: true }) !== 2
+			db.pragma("user_version", { simple: true }) !==
+				Number(sqliteSchemaVersion)
 		)
-			throw new Error("Expected standalone public SQLite schema 2");
+			throw new Error(
+				`Expected standalone public SQLite schema ${sqliteSchemaVersion}`,
+			);
 		assertSQLiteIntegrity(db);
 		validatePublicRanges(db);
 		const metadata = Object.fromEntries(
@@ -98,7 +102,7 @@ export async function exportPublicDatabase(input: ExportOptions) {
 		const counts = publicRangeCounts(db);
 		if (
 			metadata.releaseId !== options.releaseId ||
-			metadata.sqliteSchemaVersion !== "2" ||
+			metadata.sqliteSchemaVersion !== sqliteSchemaVersion ||
 			!isDeepStrictEqual(JSON.parse(metadata.counts), counts) ||
 			Object.values(counts).some((count) => count === 0)
 		)
@@ -160,7 +164,7 @@ export async function exportPublicDatabase(input: ExportOptions) {
 			schemaVersion: "1",
 			releaseId: options.releaseId,
 			buildEpoch: options.buildEpoch,
-			sqliteSchemaVersion: "2",
+			sqliteSchemaVersion,
 			mmdbSchemaVersion: "1",
 			exporterVersion: "1",
 			toolchain: {

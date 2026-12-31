@@ -15,8 +15,12 @@ The database type is `geo-db-City`. Records use these standard MMDB paths when v
 | `subdivisions[0].names.en` | Region name; a subdivision code is not fabricated |
 | `city.names.en`, `city.geoname_id` | City name and matched GeoNames place ID |
 | `location.latitude`, `location.longitude` | Estimated coordinates in decimal degrees |
+| `location.time_zone` | IANA time zone of the matched GeoNames place |
+| `postal.code` | Estimated postal code: the nearest one in the same country |
 
-Unknown fields and empty parent objects are omitted. A real zero coordinate stays zero. An all-unknown location may be an empty record; a lookup gap is a missing record. Postal codes, timezones and accuracy-radius claims are not populated under the current public field policy.
+Unknown fields and empty parent objects are omitted. A real zero coordinate stays zero. An all-unknown location may be an empty record; a lookup gap is a missing record. Accuracy-radius claims are not populated.
+
+The time zone and the postal code are in releases with SQLite schema 3 or later. Do not use the postal code as an address. The coordinates usually identify a city, and a large city has many postal codes.
 
 ## ASN MMDB
 
@@ -30,9 +34,11 @@ The database type is `geo-db-ASN`.
 
 Registration country is **not physical location**. Query the City database separately. ASN and location boundaries may differ, and either database may have a gap where the other has a record.
 
-## SQLite schema 2
+## SQLite schema 3
 
-`PRAGMA user_version` is `2`. The `locations` and `asns` tables have independent ranges. Both use `family` (4 or 6) and inclusive `start` / `end` BLOB endpoints: four big-endian bytes for IPv4 and sixteen for IPv6. Do not convert IPv6 endpoints to JavaScript numbers.
+`PRAGMA user_version` is `3`. Earlier releases have schema `2`, with the same columns. In those releases, `postalCode` and `timezone` are always `NULL`.
+
+The `locations` and `asns` tables have independent ranges. Both use `family` (4 or 6) and inclusive `start` / `end` BLOB endpoints: four big-endian bytes for IPv4 and sixteen for IPv6. Do not convert IPv6 endpoints to JavaScript numbers.
 
 Find the greatest start at or below the address within its family, then check the end bound. This example checks the IPv4 address `8.8.8.8`:
 

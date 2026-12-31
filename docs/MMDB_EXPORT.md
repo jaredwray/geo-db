@@ -1,6 +1,6 @@
 # SQLite and MMDB exports
 
-The offline exporter consumes one sealed [public SQLite schema 2](./PUBLIC_SQLITE.md) candidate and writes `city.mmdb`, `asn.mmdb`, and `database.sqlite.gz`. It creates a private output directory exclusively and writes `export.json` only after both MMDBs pass parity checks and the gzip decompresses to the original SQLite digest and byte count. An existing destination is an error. A failed directory stays private for investigation and has no successful completion result; use a new directory for retries.
+The offline exporter consumes one sealed [public SQLite schema 3](./PUBLIC_SQLITE.md) candidate and writes `city.mmdb`, `asn.mmdb`, and `database.sqlite.gz`. It creates a private output directory exclusively and writes `export.json` only after both MMDBs pass parity checks and the gzip decompresses to the original SQLite digest and byte count. An existing destination is an error. A failed directory stays private for investigation and has no successful completion result; use a new directory for retries.
 
 This is increment D of the database build plan. Its parity evidence is not an independent geolocation accuracy benchmark or a publication approval. Benchmark/quality reports, R2 publication, scheduling, and API rollout remain later increments.
 
@@ -58,11 +58,13 @@ The export, profiling, and exporter-toolchain entry points are included in lint,
 | Region | `subdivisions[0].names.en` | UTF-8 string |
 | City/place ID | `city.names.en`, `city.geoname_id` | UTF-8 string, uint32 |
 | Latitude/longitude | `location.latitude`, `location.longitude` | float64 pair; real zero remains zero |
+| Time zone | `location.time_zone` | UTF-8 string, IANA name of the matched place |
+| Postal code | `postal.code` | UTF-8 string, estimate |
 | ASN | `autonomous_system_number` | uint32, including 4,294,967,295 |
 | ASN organization | `autonomous_system_organization` | UTF-8 string |
 | ASN registration country | `registered_country.iso_code` | UTF-8 string; not physical location |
 
-Unknown fields are omitted, including empty parent objects. An all-unknown location retains an empty record so its interval is distinguishable from a lookup gap. Postal/timezone values are prohibited under the current public policy. Confidence, estimated accuracy, continent IDs, and subdivision codes are not fabricated. Detailed field provenance and source notices stay in SQLite/release metadata; MMDB contains the documented lookup fields only.
+Unknown fields are omitted, including empty parent objects. An all-unknown location retains an empty record so its interval is distinguishable from a lookup gap. The time zone and postal code fields were added to schema 1 with SQLite schema 3. They are optional, thus the schema number did not change. Confidence, estimated accuracy, continent IDs, and subdivision codes are not fabricated. Detailed field provenance and source notices stay in SQLite/release metadata; MMDB contains the documented lookup fields only.
 
 Canonical GeoNames IDs are restricted to 1–4,294,967,295, matching the MMDB uint32 field. A larger upstream ID fails the SQLite build instead of producing a candidate that cannot be exported.
 

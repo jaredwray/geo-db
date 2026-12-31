@@ -99,6 +99,11 @@ it("downloads a complete pinned release, reopens real databases, and atomically 
 	db.close();
 });
 
+it("downloads a release that has the schema before the postal code and time zone", async () => {
+	fixture.manifest.build.sqliteSchemaVersion = "2";
+	expect((await fetch()).manifest.build.sqliteSchemaVersion).toBe("2");
+});
+
 it("never discovers releases by listing or by following descriptor URLs", async () => {
 	fixture.manifest.artifacts.cityMmdb.url =
 		"https://untrusted.example/different";
@@ -283,7 +288,7 @@ it.each([
 	[
 		"unsupported format",
 		(f: Fixture) => {
-			f.manifest.build.sqliteSchemaVersion = "3";
+			f.manifest.build.sqliteSchemaVersion = "4";
 		},
 		"supported formats",
 	],

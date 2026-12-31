@@ -27,6 +27,7 @@ import {
 import { encode, hash, writeExact } from "../publish/records.js";
 import { readState, registerState, requestStateKey } from "../publish/state.js";
 import { type ObjectStore, restoreObject } from "../release/objects.js";
+import { sqliteSchemaVersion } from "../release/schema.js";
 import {
 	acquireSourceArchive,
 	defaultReleaseSources,
@@ -169,7 +170,7 @@ export async function runReleaseBuild(
 			request.build.mmdbSchemaVersion,
 			request.build.exporterVersion,
 		],
-		["2", "1", "1"],
+		[sqliteSchemaVersion, "1", "1"],
 		"build formats",
 	);
 	const attemptId = randomUUID();

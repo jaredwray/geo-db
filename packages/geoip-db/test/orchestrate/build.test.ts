@@ -125,7 +125,7 @@ it("builds real SQLite/MMDB files in child processes, retains verified private e
 	expect(diagnostics).toEqual([]);
 	expect(outcome.status).toBe("ready");
 	expect(outcome.verdict).toBe("pass");
-	expect(fetch).toHaveBeenCalledTimes(4);
+	expect(fetch).toHaveBeenCalledTimes(5);
 	expect(Object.keys(outcome.timingsMs)).toEqual([
 		"inputs",
 		"baseline",
@@ -228,7 +228,7 @@ it("reuses the sealed private source archive on a new attempt without fetching d
 	input.outputDirectory = join(directory, "retry");
 	fetch.mockRejectedValue(new Error("upstream changed"));
 	expect((await run()).status).toBe("ready");
-	expect(fetch).toHaveBeenCalledTimes(4);
+	expect(fetch).toHaveBeenCalledTimes(5);
 	expect(
 		[...store.objects.keys()].filter((key) => key.endsWith("/outcome.json")),
 	).toHaveLength(2);
@@ -239,7 +239,7 @@ it("refuses a changed frozen plan on retry", async () => {
 	input.intake.timeoutMs++;
 	expect((await run()).status).toBe("failed");
 	expect(diagnostics.join(" ")).toContain("conflict");
-	expect(fetch).toHaveBeenCalledTimes(4);
+	expect(fetch).toHaveBeenCalledTimes(5);
 });
 it("downloads an explicitly pinned baseline for E2 comparison", async () => {
 	const previousDirectory = join(directory, "prior");

@@ -80,7 +80,7 @@ export function fixture() {
 				commit: runtime.commit,
 				lockfileSha256: runtime.lockfileSha256,
 				configSha256: hash(encode(configuration)),
-				sqliteSchemaVersion: "2",
+				sqliteSchemaVersion: "3",
 				mmdbSchemaVersion: "1",
 				exporterVersion: "1",
 			},

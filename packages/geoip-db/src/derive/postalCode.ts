@@ -101,6 +101,9 @@ export function createPostalCodeResolver(
 					}
 
 					for (const entry of bucket) {
+						// The latitude alone can show that an entry is too far. Some buckets have
+						// more than 100,000 entries, thus do not calculate each full distance.
+						if (Math.abs(entry.lat - lat) * KM_PER_DEGREE >= bestDist) continue;
 						const dist = haversineDistance(lat, lng, entry.lat, entry.lng);
 						if (dist < bestDist) {
 							bestDist = dist;

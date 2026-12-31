@@ -19,6 +19,7 @@ import {
 } from "../publish/records.js";
 import { registerState, requestStateKey } from "../publish/state.js";
 import type { ObjectStore } from "../release/objects.js";
+import { sqliteSchemaVersion } from "../release/schema.js";
 import { releaseSourcesFor, sourceArchiveSchema } from "../sources/archive.js";
 import { digestJson } from "../validate/release/sources.js";
 import { weeklySlot } from "./monitor.js";
@@ -187,7 +188,7 @@ export async function admitExecution(
 			commit: runtime.commit,
 			lockfileSha256: runtime.lockfileSha256,
 			configSha256: hash(encode(configuration)),
-			sqliteSchemaVersion: "2",
+			sqliteSchemaVersion,
 			mmdbSchemaVersion: "1",
 			exporterVersion: "1",
 		},

@@ -21,6 +21,7 @@ import { downloadToFile } from "../download.js";
 import { parseCoordinates } from "../geo/coordinates.js";
 import { parseCountryCode } from "../geo/country.js";
 import { normalizePlaceName } from "../geo/name.js";
+import { isTimezoneName } from "../geo/timezone.js";
 import { type FileSnapshot, snapshotFile } from "../sources/snapshot.js";
 import { urlFileName } from "../sources/url.js";
 import type {
@@ -410,7 +411,7 @@ export function processChunk(
 	const lines = content.split("\n");
 
 	const insertStmt = db.prepare(
-		"INSERT OR REPLACE INTO geonames_places (geonameId, countryCode, admin1Code, name, lat, lng, population, nameKey, asciiNameKey) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+		"INSERT OR REPLACE INTO geonames_places (geonameId, countryCode, admin1Code, name, lat, lng, population, nameKey, asciiNameKey, timezone) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 	);
 	const insertAdmin1Stmt = db.prepare(
 		"INSERT OR IGNORE INTO geonames_admin1 (countryCode, nameKey, admin1Code, geonameId, preferred) VALUES (?, ?, ?, ?, ?)",
@@ -433,6 +434,7 @@ export function processChunk(
 				place.population,
 				place.nameKey,
 				place.asciiNameKey,
+				place.timezone,
 			);
 		}
 	});
@@ -561,6 +563,13 @@ export function parseGeoNameLine(fields: string[]): GeoNamePlace {
 			`Invalid coordinates for GeoNames record ${fields[0]}: "${fields[4]}", "${fields[5]}"`,
 		);
 	}
+	// An empty value means that GeoNames does not give a time zone.
+	const timezone = (fields[17] ?? "").trim();
+	if (timezone && !isTimezoneName(timezone)) {
+		throw new Error(
+			`Invalid time zone for GeoNames record ${fields[0]}: "${timezone}"`,
+		);
+	}
 
 	return {
 		geonameId: Number.parseInt(fields[0], 10) || 0,
@@ -572,6 +581,7 @@ export function parseGeoNameLine(fields: string[]): GeoNamePlace {
 		population: Number.parseInt(fields[14], 10) || 0,
 		nameKey: normalizePlaceName(name),
 		asciiNameKey: normalizePlaceName(asciiName),
+		timezone,
 	};
 }
 
