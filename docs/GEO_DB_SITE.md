@@ -2,7 +2,7 @@
 
 `packages/geo-db-site` builds a static Docula 3.0.0 website around H1's [verified release reports](./PUBLIC_RELEASE_REPORTS.md). The home page contains downloads, sizes and hashes from the selected manifest. The version archive keeps every release the site has published: once published, a page stays published (see [Published pages](#published-pages)). Six guides cover first lookups, field mappings, benchmark methodology, source credits, updates/corrections and privacy/use. Cross-product navigation links net.info and Hyphen AI.
 
-The site has two small scripts. One is for motion on the home page, and one is for the [theme](#theme). It has no analytics or geolocation requests. The theme choice is its only cookie. A Cloudflare Worker adds the [current release](#current-release) to the static pages. The build can also read public metadata. The database artifacts themselves are not downloaded by the website builder; readers must verify downloaded bytes, and database publication still requires F2's complete artifact read-back. HTTPS origin configuration and manifest pins provide the trust boundary; a digest discovered from the same origin is an integrity binding, not an independent signature.
+The site has two small scripts. One is for motion on the home page, and one is for the [theme](#theme). It has no geolocation requests. The theme choice is its only cookie. Cloudflare adds [Web Analytics](#web-analytics) to each page. A Cloudflare Worker adds the [current release](#current-release) to the static pages. The build can also read public metadata. The database artifacts themselves are not downloaded by the website builder; readers must verify downloaded bytes, and database publication still requires F2's complete artifact read-back. HTTPS origin configuration and manifest pins provide the trust boundary; a digest discovered from the same origin is an integrity binding, not an independent signature.
 
 ## Build and configuration
 
@@ -81,6 +81,16 @@ The Worker has these rules:
 `config/development.json` and `config/production.json` have no release settings, because the Worker reads the releases.
 A deployment thus does not need a published release. The e2e tests run the Worker in the Cloudflare runtime.
 
+## Web analytics
+
+The owner selected Cloudflare Web Analytics on December 31, 2026. The automatic setup in the Cloudflare dashboard adds the script to each page of the two sites. The build does not add it.
+
+- The script comes from `https://static.cloudflareinsights.com`. It sends its data to `/cdn-cgi/rum` on the site.
+- The policy thus has this server in `script-src`, and has `connect-src 'self'`.
+- The policy is in three files: `packages/site-host/src/sites.ts`, `head.hbs`, and `packages/geoip-db/src/reporting/render.ts`. Change the three together. A browser test finds a page that blocks the script.
+- Do not add `no-transform` to `Cache-Control`. Cloudflare then does not add the script.
+- `content/docs/privacy.md` tells visitors which data the script sends. Change it if the setup changes.
+
 ## Design and motion
 
 CSS does the continuous motion. `src/client.ts` does the motion that needs a script:
@@ -89,7 +99,7 @@ CSS does the continuous motion. `src/client.ts` does the motion that needs a scr
 - Each section comes into view when the visitor scrolls to it.
 - A light goes with the pointer across the cells.
 
-Only the home page has this script, and it is complete without the script. The build removes the types from `src/client.ts` and writes `site.js`. The policy has `script-src 'self'`, thus a browser refuses a script in a page and a script from a different server. The script makes no request.
+Only the home page has this script, and it is complete without the script. The build removes the types from `src/client.ts` and writes `site.js`. The policy permits script files from the site and from Cloudflare Web Analytics only. Thus a browser refuses a script in a page and a script from a different server. `site.js` makes no request.
 
 - `content/public/site.css` has the design of the home page and the guides. `content/public/theme.css` has the theme control of all pages. `reportStyle` in `packages/geoip-db/src/reporting/render.ts` has the design of the report pages. Change the two together.
 - `src/globe.ts` makes the globe. The globe turns without the script. Its facets are flat images in a CSS 3D scene. The browser paints each facet one time and then turns the scene.

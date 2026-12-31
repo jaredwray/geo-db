@@ -29,12 +29,17 @@ export const motionScript = '<script type="module" src="/site.js"></script>';
 /** The theme choice of the visitor, for all pages. */
 export const themeScript = '<script src="/theme.js"></script>';
 
-/** The scripts of the site. A page must not have a different script. */
+/** The scripts of the site. The build must not add a different script to a page. */
 export const siteScripts = [motionScript, themeScript];
 
-/** A browser runs only the script files of the site. It does not run a script in a page. */
+/**
+ * A browser runs only the script files of the site and of Cloudflare Web Analytics.
+ * Cloudflare adds its script to each page. That script sends its data to `/cdn-cgi/rum`
+ * on the site. The two `<meta>` policies must also permit this:
+ * `head.hbs` in geo-db-site, and `reporting/render.ts` in geoip-db.
+ */
 export const contentSecurityPolicy =
-	"default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+	"default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 export function environmentName(value: string): Environment {
 	if ((environments as readonly string[]).includes(value))

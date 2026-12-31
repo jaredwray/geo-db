@@ -280,7 +280,9 @@ it("has a script only if the site gives a theme", async () => {
 		renderReportIndex([], null, undefined, theme),
 	]) {
 		expect(html).toContain('<script src="/theme.js"></script>');
-		expect(html).toContain("script-src 'self'; ");
+		expect(html).toContain(
+			"script-src 'self' https://static.cloudflareinsights.com; connect-src 'self'; ",
+		);
 		expect(html).toContain("<i>control</i></header>");
 	}
 });

@@ -373,9 +373,9 @@ Exit: the bucket has all three files and the reports of one full build.
 - [x] **[code]** Set the limits in the policy from the Phase 2 measurements. Set `publicationEnabled` to `true` in `weekly-build.json`.
 - [x] **[owner]** Examine and approve the policy.
 - [x] **[owner]** Make sure that Cloudflare does not send a challenge or a redirect on `download.geo-db.org`. The publisher downloads each file through this domain.
-- [ ] Run one manual `publish`. Download each file and check the hashes.
+- [x] Run one manual `publish`. Download each file and check the hashes.
 - [x] **[code]** Write `index.json` at each publication. Read it in a Worker on the two sites.
-- [ ] Make sure that `dev.geo-db.org` shows the first release without a deployment.
+- [x] Make sure that `dev.geo-db.org` shows the first release without a deployment.
 - [ ] Publish a second release. It tests the baseline comparison and the disk use.
 - [ ] Do a rollback.
 
@@ -469,3 +469,5 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-30 | A build on the first UTC day of a month now uses the previous DB-IP edition. |
 | 2026-12-30 | The owner approved the policy `release-validation-v1`. The build can now publish a release. |
 | 2026-12-30 | The owner selected `index.json` for the site. A Worker shows each new release without a deployment. |
+| 2026-12-31 | Published the first database, `2026-12-30.52866232350.1`. The three public files agree with their hashes. The development site showed the release without a deployment. |
+| 2026-12-31 | The owner selected Cloudflare Web Analytics. The content policy permits its script, and the privacy page describes it. |
