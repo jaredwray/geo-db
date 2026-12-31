@@ -137,7 +137,8 @@ An **[owner]** task needs account access or a decision. A **[code]** task needs 
 
 ### Step 1. Permission and privacy
 
-- [ ] **[owner]** Send the message below to `atlas@ripe.net`.
+- [x] **[owner]** Send the message below to `atlas@ripe.net`. The owner sent it on December 31, 2026.
+- [ ] **[owner]** Save the answer of the RIPE NCC as a file. The approval command needs it.
 - [ ] **[owner]** Add the WAF rule. Then make sure that a file in `runs/` returns 403 and a release file returns 200.
 - [ ] **[owner]** Approve the claims and the policy proposals in this plan.
 
