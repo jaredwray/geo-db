@@ -127,7 +127,36 @@ function renderPipeline(base: string) {
 	)}<ul class="nodes" aria-label="Database formats">${outputs}</ul></div>`;
 }
 
-const evidence = [
+type Illustrated = { title: string; detail: string; art: string };
+const renderIllustrated = (items: Illustrated[]) =>
+	`<ul class="cells illustrated">${items.map(({ title, detail, art }) => `<li class="cell">${art}<h3>${title}</h3><p>${detail}</p></li>`).join("")}</ul>`;
+
+/** The numbers come from the ranges for examples (RFC 5737). They are not release data. */
+const simple: Illustrated[] = [
+	{
+		title: "Each computer uses a number",
+		detail:
+			"A letter needs an address to find a house. A web page needs a number to find your computer. We call this number an IP address.",
+		art: `<div class="art art-letter" aria-hidden="true"><span>To: 192.0.2.7</span></div>`,
+	},
+	{
+		title: "We make a big book of numbers",
+		detail:
+			"The book puts the numbers in groups. For each group, it can show a city, a country, and the company that runs the network.",
+		art: `<div class="art art-book" aria-hidden="true">${["192.0.2", "198.51.100", "203.0.113"].map((group) => `<span>${group}.*</span>`).join("")}</div>`,
+	},
+	{
+		title: "The book makes a careful guess",
+		detail:
+			"It can guess the city, but not the house. It does not know your name. Sometimes the guess is wrong, and sometimes the book has no answer.",
+		art: `<div class="art art-guess" aria-hidden="true"><span>Near here?</span></div>`,
+	},
+];
+
+const renderSimple = () =>
+	`<section class="section" id="simple"><div class="section-heading"><div><p class="eyebrow">The simple version</p><h2>Explain it like I am 5.</h2></div><div class="section-detail"><p>geo-db.org is a big, free book about the internet. It helps a website guess where in the world a computer is.</p></div></div>${renderIllustrated(simple)}<p class="notice"><strong>Why is this useful?</strong> A website can use the book to show the weather near you, or to select your language. Everyone can see who helped us make the book, and how we check it.</p></section>`;
+
+const evidence: Illustrated[] = [
 	{
 		title: "Start with the sources",
 		detail:
@@ -149,13 +178,7 @@ const evidence = [
 ];
 
 function renderEvidence(base: string) {
-	const cells = evidence
-		.map(
-			({ title, detail, art }) =>
-				`<li class="cell">${art}<h3>${title}</h3><p>${detail}</p></li>`,
-		)
-		.join("");
-	return `<section class="section" id="evidence"><div class="section-heading"><div><p class="eyebrow">Understand the result</p><h2>Useful data.<br>Honest limitations.</h2></div><div class="section-detail"><p>IP addresses describe networks, not individual homes. Coverage and accuracy are different questions. Every release report shows the coverage and says if we measured the accuracy.</p><a class="text-link" href="${base}/docs/methodology/">Explore the methodology <span aria-hidden="true">→</span></a></div></div>${renderPipeline(base)}<ul class="cells evidence">${cells}</ul></section>`;
+	return `<section class="section" id="evidence"><div class="section-heading"><div><p class="eyebrow">Understand the result</p><h2>Useful data.<br>Honest limitations.</h2></div><div class="section-detail"><p>IP addresses describe networks, not individual homes. Coverage and accuracy are different questions. Every release report shows the coverage and says if we measured the accuracy.</p><a class="text-link" href="${base}/docs/methodology/">Explore the methodology <span aria-hidden="true">→</span></a></div></div>${renderPipeline(base)}${renderIllustrated(evidence)}</section>`;
 }
 
 /** The example is the same as the example in the guide for the first lookup. */
@@ -272,5 +295,5 @@ export function renderHome(config: SiteConfig, selection: Selection) {
 					status,
 					notice,
 				);
-	return `${renderHero(base)}${renderPrinciples()}<section class="section" id="downloads"><div class="section-heading"><div><p class="eyebrow">Take the data with you</p><h2>One release. Three formats.</h2></div><a class="text-link" href="${base}/reports/index.html">Version archive <span aria-hidden="true">→</span></a></div>${liveStart}${downloads}${finePrint(`Metadata checked ${text(selection.checkedAt)}. This page is a snapshot from that build. Verify downloaded bytes against their SHA-256; database files are not downloaded by the website builder.`)}${liveEnd}</section>${renderEvidence(base)}${renderThanks(base)}${renderStart(base)}`;
+	return `${renderHero(base)}${renderPrinciples()}${renderSimple()}<section class="section" id="downloads"><div class="section-heading"><div><p class="eyebrow">Take the data with you</p><h2>One release. Three formats.</h2></div><a class="text-link" href="${base}/reports/index.html">Version archive <span aria-hidden="true">→</span></a></div>${liveStart}${downloads}${finePrint(`Metadata checked ${text(selection.checkedAt)}. This page is a snapshot from that build. Verify downloaded bytes against their SHA-256; database files are not downloaded by the website builder.`)}${liveEnd}</section>${renderEvidence(base)}${renderThanks(base)}${renderStart(base)}`;
 }
