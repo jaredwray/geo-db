@@ -23,8 +23,14 @@ export const compatibilityDate = "2026-10-24";
 
 export const assetIgnore = "**/.DS_Store\n**/.git\n**/node_modules\n";
 
-/** The one script of the site. A page must not have a different script. */
-export const siteScript = '<script type="module" src="/site.js"></script>';
+/** The motion of the home page. */
+export const motionScript = '<script type="module" src="/site.js"></script>';
+
+/** The theme choice of the visitor, for all pages. */
+export const themeScript = '<script src="/theme.js"></script>';
+
+/** The scripts of the site. A page must not have a different script. */
+export const siteScripts = [motionScript, themeScript];
 
 /** A browser runs only the script files of the site. It does not run a script in a page. */
 export const contentSecurityPolicy =

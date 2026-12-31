@@ -33,8 +33,13 @@ import { fetchLatest } from "./latest.js";
 import { publishedPages } from "./pages.js";
 import { type PublishedSite, readPublishedSite } from "./published.js";
 import { selectReleases } from "./releases.js";
+import { reportTheme, themeControl } from "./theme.js";
 
 const packageRoot = fileURLToPath(new URL("../", import.meta.url));
+/** A browser cannot read types. */
+const browserCode = (path: string) =>
+	stripTypeScriptTypes(readFileSync(join(packageRoot, path), "utf8"));
+
 export async function buildSite(
 	input: unknown,
 	outputParent: string,
@@ -80,7 +85,9 @@ export async function buildSite(
 				join(templates, "includes", "release.hbs"),
 				renderHome(config, selection),
 			);
+			writeFileSync(join(templates, "includes", "theme.hbs"), themeControl);
 			const siteUrl = new URL(config.siteUrl);
+			const theme = reportTheme(siteUrl.pathname);
 			writeFileSync(
 				join(content, "docula.config.json"),
 				encode({
@@ -104,7 +111,12 @@ export async function buildSite(
 			writeFileSync(join(output, "globe.css"), globeStyle());
 			writeFileSync(
 				join(output, "site.js"),
-				`${stripTypeScriptTypes(readFileSync(join(packageRoot, "src/client.ts"), "utf8"))}\nstartMotion(window);\n`,
+				`${browserCode("src/client.ts")}\nstartMotion(window);\n`,
+			);
+			// A module starts after the first paint. This script is thus not a module.
+			writeFileSync(
+				join(output, "theme.js"),
+				`${browserCode("src/theme-client.ts").replace("export ", "")}\nstartTheme(window);\n`,
 			);
 			const reports = join(output, "reports");
 			mkdirSync(reports);
@@ -113,7 +125,7 @@ export async function buildSite(
 				mkdirSync(path, { recursive: true });
 				writeFileSync(
 					join(path, "index.html"),
-					renderReleasePage(report, config.origin as string),
+					renderReleasePage(report, config.origin as string, theme),
 				);
 				writeFileSync(
 					join(path, "report.json"),
@@ -123,7 +135,7 @@ export async function buildSite(
 			writeFileSync(
 				join(reports, "report.css"),
 				// The reports are in a different directory, thus the font paths change.
-				`${readFileSync(join(packageRoot, "content/public/fonts/fonts.css"), "utf8").replaceAll('url("', 'url("../fonts/')}${reportStyle}`,
+				`${readFileSync(join(packageRoot, "content/public/fonts/fonts.css"), "utf8").replaceAll('url("', 'url("../fonts/')}${reportStyle}${readFileSync(join(packageRoot, "content/public/theme.css"), "utf8")}`,
 			);
 			writeFileSync(
 				join(reports, "index.html"),
@@ -133,6 +145,7 @@ export async function buildSite(
 					config.publishedSite === null
 						? undefined
 						: "Every release this site has published stays listed, verified again against its exact manifest pin by each site build. The list is a snapshot from that build, not a live latest-release feed.",
+					theme,
 				),
 			);
 			const index = {

@@ -4,7 +4,7 @@ import { Script } from "node:vm";
 import { reportPath } from "@geo-db/geoip-db/reporting";
 import { afterEach, expect, it, vi } from "vitest";
 import { commit } from "../../geoip-db/test/publish/fixture.js";
-import { siteScript } from "../../site-host/src/sites.js";
+import { siteScripts, themeScript } from "../../site-host/src/sites.js";
 import { buildSite } from "../src/build.js";
 import { encode, inventory, sha256 } from "../src/files.js";
 import { publishedPages } from "../src/pages.js";
@@ -21,11 +21,15 @@ it("builds real Docula guides offline with no releases and inventories only publ
 	expect(result).toMatchObject({ state: "empty", current: null, checkedAt });
 	const html = readFileSync(join(result.path, "index.html"), "utf8");
 	expect(html).toContain("Downloads are not available yet");
-	expect(html.match(/<script.*?<\/script>/g)).toEqual([siteScript]);
+	const scripts = (page: string) => page.match(/<script.*?<\/script>/g);
+	expect(new Set(scripts(html))).toEqual(new Set(siteScripts));
 	// A browser cannot read types, and the script must start itself.
 	const script = readFileSync(join(result.path, "site.js"), "utf8");
 	expect(() => new Script(script.replace("export ", ""))).not.toThrow();
 	expect(script.trimEnd()).toMatch(/\nstartMotion\(window\);$/);
+	const theme = readFileSync(join(result.path, "theme.js"), "utf8");
+	expect(() => new Script(theme)).not.toThrow();
+	expect(theme.trimEnd()).toMatch(/\nstartTheme\(window\);$/);
 	expect(html).not.toContain("Download City MMDB");
 	expect(html).toContain('rel="canonical" href="https://geo-db.org/"');
 	const guide = readFileSync(
@@ -33,6 +37,11 @@ it("builds real Docula guides offline with no releases and inventories only publ
 		"utf8",
 	);
 	expect(guide).toContain("sha256sum");
+	const archive = readFileSync(join(result.path, "reports/index.html"), "utf8");
+	for (const page of [guide, archive])
+		expect(scripts(page)).toEqual([themeScript]);
+	for (const page of [html, guide, archive])
+		expect(page.match(/name="theme" value="\w+"/g)).toHaveLength(3);
 	// The menu of the guides shows the current guide only.
 	expect(guide.match(/href="[^"]+" aria-current="page"/g)).toEqual([
 		'href="/docs/getting-started/" aria-current="page"',
@@ -95,6 +104,9 @@ it("integrates verified report assets, latest discovery and a site URL prefix", 
 		expect(
 			readFileSync(join(result.path, entry.path, "index.html"), "utf8"),
 		).toContain("Independent benchmark results");
+		expect(
+			readFileSync(join(result.path, entry.path, "index.html"), "utf8"),
+		).toContain('<script src="/database/theme.js"></script>');
 	}
 	expect(readFileSync(join(result.path, "sitemap.xml"), "utf8")).toContain(
 		`https://geo-db.org/database/${index.releases[0].path}`,

@@ -1,5 +1,5 @@
 /**
- * The motion of the home page that CSS cannot do. This is the only script of the site.
+ * The motion of the home page that CSS cannot do.
  * The page is complete without it. The build removes the types and starts `startMotion`.
  * This file has no import, because a browser reads it as one file.
  */
