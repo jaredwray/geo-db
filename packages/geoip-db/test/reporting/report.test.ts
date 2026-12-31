@@ -77,7 +77,9 @@ it("creates a deterministic report snapshot with checksum-bound downloads, aggre
 	const html = readFileSync(join(pagePath, "index.html"), "utf8");
 	expect(html).toContain("City MMDB");
 	expect(html).toContain("Independent benchmark results");
-	expect(html).toContain('href="#accuracy"');
+	expect(html).toContain(
+		'<strong>We tested this release against known locations.</strong> <a href="#accuracy">',
+	);
 	expect(html).toContain('id="accuracy"');
 	expect(html).toContain("IPv4 locations");
 	expect(html).toContain(fixture.manifest.artifacts.cityMmdb.sha256);

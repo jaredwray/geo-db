@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { evaluateQuality } from "../../../src/validate/quality/evaluate.js";
 import { renderQualityReport } from "../../../src/validate/quality/render.js";
+import type { Statistics } from "../../../src/validate/quality/types.js";
 import { evaluation, unmeasured } from "./fixtures.js";
 
 describe("public quality reports", () => {
@@ -10,7 +11,6 @@ describe("public quality reports", () => {
 		for (const fragment of [
 			"Benchmark quality: pass",
 			"95% interval",
-			"No paired coordinates",
 			"median 0.0 km",
 			"Required segment: pass",
 			"Descriptive segment",
@@ -32,7 +32,85 @@ describe("public quality reports", () => {
 		])
 			expect(html).not.toContain(secret);
 		expect(html).toContain("100.00%");
+	});
+	it("shows home networks first and does not show an unreliable or untested rate", () => {
+		const report = evaluateQuality(evaluation());
+		const metrics = (eligible: number, correct: number) => ({
+			eligible,
+			correct,
+			found: eligible,
+			networks: 2,
+			rate: eligible === 0 ? null : correct / eligible,
+			interval95: null,
+		});
+		const current = (samples: number): Statistics => ({
+			samples,
+			networks: 2,
+			distanceKm: null,
+			metrics: {
+				...report.segments[0].current.metrics,
+				country: metrics(samples, samples - 1),
+				city: metrics(0, 0),
+				within50km: metrics(0, 0),
+			},
+		});
+		const segment = (
+			scope: (typeof report.segments)[number]["scope"],
+			samples: number,
+			required = false,
+		) => ({
+			scope,
+			required,
+			status: "pass" as const,
+			current: current(samples),
+			baseline: null,
+		});
+		report.segments = [
+			segment({ kind: "all", value: "all" }, 2000, true),
+			segment({ kind: "family", value: "4" }, 1000, true),
+			segment({ kind: "country", value: "DE" }, 30),
+			segment({ kind: "country", value: "FR" }, 29),
+			segment({ kind: "country", value: "US" }, 40, true),
+			segment({ kind: "network", value: "residential" }, 500, true),
+			segment({ kind: "network", value: "hosting" }, 400),
+			segment({ kind: "network", value: "unknown" }, 0),
+			segment({ kind: "network", value: "vpn" }, 60),
+		];
+		const html = renderQualityReport(report);
+		const row = (label: string) =>
+			html
+				.match(
+					new RegExp(`<tr><th scope="row">${label}</th><td>(.*?)</td></tr>`),
+				)?.[1]
+				.split("</td><td>");
+		expect(row("Home networks")).toEqual([
+			"500",
+			"2",
+			"99.8%",
+			"Not tested",
+			expect.any(String),
+		]);
+		expect(row("All tested addresses")?.[0]).toBe("2,000");
+		expect(row("Country: DE")?.[2]).toBe("96.7%");
+		expect(row("Country: FR")?.[2]).toBe("Too few to show");
+		// Each country has a row. Only a required country has a full table.
+		const headings = [...html.matchAll(/<section><h2>(.*?)<\/h2>/g)].map(
+			([, heading]) => heading,
+		);
 		expect(html).toContain("No paired coordinates");
+		expect(headings).toEqual([
+			"Results by group",
+			"Selection and limitations",
+			"Home networks",
+			"Data centers",
+			"IPv4",
+			"All tested addresses",
+			"Network type: vpn",
+			"Country: US",
+		]);
+		expect(html).toContain(
+			'<th scope="row">Correct city name</th><td>Not tested</td>',
+		);
 	});
 	it("shows missing baselines, exclusions and incomplete required segments", () => {
 		const options = evaluation();

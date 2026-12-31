@@ -7,6 +7,8 @@ import type { PublicReport } from "./read.js";
 
 export const accuracyNotMeasured =
 	"We did not measure location accuracy for this release.";
+export const accuracyMeasured =
+	"We tested this release against known locations.";
 
 export const releaseDate = (timestamp: string) =>
 	`${new Date(timestamp).toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" })} UTC`;
@@ -143,7 +145,7 @@ export function renderReleasePage(
 			"<h2>Accuracy not measured</h2>",
 		);
 	const accuracy = isMeasured(report)
-		? '<a href="#accuracy">See the sample, exclusions and accuracy results</a>.'
+		? `<strong>${accuracyMeasured}</strong> <a href="#accuracy">See the results and their limits</a>.`
 		: `<strong>${accuracyNotMeasured}</strong> We don’t know how often the locations are correct.`;
 	const comparison =
 		details.baselineReleaseId === null

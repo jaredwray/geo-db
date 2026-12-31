@@ -176,15 +176,39 @@ Exit: an approved policy has the status `measured`.
 
 Deploy the site before the first measured release.
 
-- [ ] **[code]** Home page: replace the notice with one line that links to the result. The page shows no text for a measured release now.
-- [ ] **[code]** Method page: replace the "Not measured" paragraph. State the source, the filters, and the limits of the sample.
-- [ ] **[code]** Sources page: credit RIPE Atlas as test data. State that the database does not contain it.
-- [ ] **[code]** Release report: show home networks first. Show the metrics without data as "Not tested".
+- [x] **[code]** Home page: show one line and a link to the results for a measured release.
+- [x] **[code]** Release report: show home networks first. Show "Not tested" for a metric without data. Put the countries in one table.
+- [ ] **[code]** Method page and sources page: add the text below in the pull request for step 5.
 
-Proposed home page text: "We tested this release against known locations. See the results and their limits."
+The home page and the report use the status of the release. Thus the first two changes do not show before a measured release.
+The method page and the sources page are the same for each release. Their new text is not true before the RIPE NCC gives permission and a release has a result.
+
+**Method page.** Add this text before "How we select test cases":
+
+> ## Where the known locations come from
+>
+> We compare the database with [RIPE Atlas](https://atlas.ripe.net/) probes. These are small devices that volunteers and companies host. Each host tells RIPE Atlas where the device is.
+>
+> We remove a probe if:
+>
+> - its location came from an IP location database
+> - its location is disputed
+> - it answers too quickly to be where its host says it is
+> - we could not confirm its address in the last 24 hours
+>
+> The test has limits. Europe has more probes than other regions, and few probes use mobile networks. RIPE Atlas does not give us city names, so we test the country and the distance instead. We test only the network types that hosts tell us.
+
+**Sources page.** Add this text after "IPtoASN":
+
+> ### RIPE Atlas
+>
+> We use RIPE Atlas probe locations to test accuracy. The database does not contain them, and we do not use them to improve it.
+
+Use the credit text that the RIPE NCC prefers. Examine this text again if the RIPE NCC sets conditions.
 
 ### Step 5. First measured release
 
+- [ ] **[code]** Add the text for the method page and the sources page from step 4.
 - [ ] **[code]** Upload the benchmark. Change the two pins in `weekly-build.json`.
 - [ ] Run the workflow in `build` mode. Read the report.
 - [ ] Run the workflow in `publish` mode.

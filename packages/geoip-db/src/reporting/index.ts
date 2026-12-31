@@ -5,6 +5,7 @@ export { escapeHtml } from "../validate/quality/render.js";
 export { type PublicReport, readPublicReport } from "./read.js";
 export {
 	type ArchivedRelease,
+	accuracyMeasured,
 	accuracyNotMeasured,
 	archivedRelease,
 	fileSize,
