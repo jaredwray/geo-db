@@ -270,14 +270,20 @@ export function evaluateQuality(options: {
 				const sufficient =
 					value.eligible >= rule.minSamples &&
 					value.networks >= rule.minNetworks;
+				const status = !sufficient
+					? "incomplete"
+					: (value.rate as number) >= minimum
+						? "pass"
+						: "fail";
+				// Both releases use the same sample. If both fail, the sample is a possible cause.
+				const bothFail =
+					status === "fail" &&
+					baselineStats !== null &&
+					(baselineStats.metrics[key].rate as number) < minimum;
 				add(
 					`${id}-${key}`,
-					!sufficient
-						? "incomplete"
-						: (value.rate as number) >= minimum
-							? "pass"
-							: "fail",
-					`Requires rate >= ${minimum} across at least ${rule.minSamples} eligible labels and ${rule.minNetworks} ASNs; missing predictions count as unsuccessful.`,
+					status,
+					`Requires rate >= ${minimum} across at least ${rule.minSamples} eligible labels and ${rule.minNetworks} ASNs; missing predictions count as unsuccessful.${bothFail ? " The previous release is also below this minimum. Examine the benchmark first." : ""}`,
 				);
 				const allowedDrop = rule.maximumDrops[key];
 				if (

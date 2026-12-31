@@ -67,6 +67,8 @@ if [[ -f $result ]]; then
       ticket=$(jq -ce '.result | {releaseId, requestSha256, executionSha256}' "$result")
       printf 'ticket=%s\nmode=%s\n' "$ticket" "$mode" >> "${GITHUB_OUTPUT:-/dev/null}"
       summary "Release $(jq -r .releaseId <<< "$ticket"), mode $mode."
+      # These two lines have only counts and dates. Do not show the full log, because it is private.
+      sed -n 's/^\(Benchmark import: .*\)$/\1/p; s/^Benchmark warning: /::warning::/p' "$log"
       ;;
     build)
       summary "$(jq -r '.result.result

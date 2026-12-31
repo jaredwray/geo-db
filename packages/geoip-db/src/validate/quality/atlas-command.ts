@@ -59,12 +59,16 @@ const writePrivate = (path: string, value: unknown) =>
 		mode: 0o600,
 	});
 
-async function downloadProbes(directory: string): Promise<Probe[]> {
+async function downloadProbes(
+	directory: string,
+	signal?: AbortSignal,
+): Promise<Probe[]> {
 	const page = async (number: number) => {
 		const path = join(directory, `probes-${number}.json`);
 		await downloadToFile(
 			`${api}/probes/?status=1&is_public=true&sort=id&page_size=${pageSize}&page=${number}`,
 			path,
+			{ signal },
 		);
 		return pageSchema.parse(readJson(path));
 	};
@@ -82,11 +86,13 @@ async function downloadProbes(directory: string): Promise<Probe[]> {
 	return probes;
 }
 
-async function downloadAnswers(directory: string) {
+async function downloadAnswers(directory: string, signal?: AbortSignal) {
 	const files = await Promise.all(
 		measurements.map(async (id) => {
 			const path = join(directory, `answers-${id}.json`);
-			await downloadToFile(`${api}/measurements/${id}/latest/`, path);
+			await downloadToFile(`${api}/measurements/${id}/latest/`, path, {
+				signal,
+			});
 			return z.array(answerSchema).parse(readJson(path));
 		}),
 	);
@@ -96,15 +102,18 @@ async function downloadAnswers(directory: string) {
 /** Download the RIPE Atlas records and write a private, pending benchmark. */
 export async function runAtlasImport(
 	input: unknown,
-	now: () => Date = () => new Date(),
+	{
+		now = () => new Date(),
+		signal,
+	}: { now?: () => Date; signal?: AbortSignal } = {},
 ): Promise<ImportSummary & { benchmark: z.infer<typeof pinSchema> }> {
 	const options = importSchema.parse(input);
 	mkdirSync(options.outputDirectory, { mode: 0o700 });
 	const sources = join(options.outputDirectory, "sources");
 	mkdirSync(sources);
 	const [probes, answers] = await Promise.all([
-		downloadProbes(sources),
-		downloadAnswers(sources),
+		downloadProbes(sources, signal),
+		downloadAnswers(sources, signal),
 	]);
 	const result = importAtlas({
 		version: options.version,

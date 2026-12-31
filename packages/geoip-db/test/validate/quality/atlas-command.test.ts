@@ -85,7 +85,9 @@ const importOptions = () => ({
 
 it("downloads each page and measurement, and saves private files", async () => {
 	const requests = serve(6);
-	const summary = await runAtlasImport(importOptions(), () => now);
+	const summary = await runAtlasImport(importOptions(), {
+		now: () => now,
+	});
 	expect(summary.addresses.kept).toBe(6);
 	expect(requests.filter((url) => url.includes("/probes/")).sort()).toEqual(
 		[1, 2, 3, 4, 5, 6].map(
@@ -120,7 +122,9 @@ it("uses the clock of the computer and does not replace an earlier import", asyn
 
 it("approves the exact file if the permission is on record", async () => {
 	serve(1);
-	const { benchmark } = await runAtlasImport(importOptions(), () => now);
+	const { benchmark } = await runAtlasImport(importOptions(), {
+		now: () => now,
+	});
 	const permission = await save("permission.txt", "Synthetic permission");
 	const options = {
 		benchmark,

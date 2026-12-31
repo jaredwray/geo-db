@@ -48,6 +48,7 @@ fi
 printf '%s' "$GEO_DB_SETTINGS_JSON" > "$TRACE/settings"
 printf '%s' "\${GEO_DB_INVOCATION_JSON:-}" > "$TRACE/invocation"
 echo "worker diagnostic"
+[[ -z \${DIAGNOSTIC:-} ]] || printf '%s\\n' "$DIAGNOSTIC"
 [[ -z \${RESULT:-} ]] || printf '%s' "$RESULT" > "$GEO_DB_RESULT_PATH"
 exit "\${WORKER_STATUS:-0}"`,
 	);
@@ -110,6 +111,16 @@ it("admits a scheduled private build with the committed settings and returns the
 		`ticket=${JSON.stringify(ticket)}\nmode=${settings.publicationEnabled ? "publish" : "build"}\n`,
 	);
 	expect(read("actions")).toBe("admit\nlog\n");
+});
+it("shows only the benchmark lines of the private admission log", () => {
+	env.DIAGNOSTIC =
+		"Benchmark import: 9 addresses in 4 networks.\nBenchmark warning: This build uses an earlier benchmark.\n::error::private detail";
+	expect(run("admit").stdout.split("\n")).toEqual([
+		`Release ${ticket.releaseId}, mode publish.`,
+		"Benchmark import: 9 addresses in 4 networks.",
+		"::warning::This build uses an earlier benchmark.",
+		"",
+	]);
 });
 it("admits a manual replay of a named release", () => {
 	Object.assign(env, {

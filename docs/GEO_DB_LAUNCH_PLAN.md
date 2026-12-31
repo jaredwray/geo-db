@@ -481,3 +481,4 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-31 | Added the RIPE Atlas importer. The owner asked the RIPE NCC for permission. The label stays until a release has a result. |
 | 2026-12-31 | The owner added the WAF rule. Only `releases/`, `latest.json`, and `index.json` are public. |
 | 2026-12-31 | The owner approved the accuracy claims and selected looser limits than the calculated minimum. Added the draft policy `release-validation-v3`. |
+| 2026-12-31 | The owner decided to import new accuracy data in each weekly build. The owner approves the rules, and not each file. The import is off until the first measured release. |

@@ -43,7 +43,8 @@ The file `packages/geoip-db/config/weekly-build.json` contains the settings. A c
 | Setting | Meaning |
 | --- | --- |
 | `storage` | The bucket and the public download address |
-| `policy`, `benchmark` | The key, the SHA-256, and the size of each file |
+| `policy` | The key, the SHA-256, and the size of the file |
+| `benchmark` | The key, the SHA-256, and the size of the file, or the rules for a weekly import |
 | `publicationEnabled` | Permits a publication |
 | `limits`, `intake`, `budgets`, `resources` | The size, time, memory, and disk limits |
 
@@ -52,6 +53,39 @@ Then a person does not upload these files. If no such file exists, admission rea
 The WAF rule in the [launch plan](./GEO_DB_LAUNCH_PLAN.md) (D3) keeps the benchmark in the bucket private. Do not put a private benchmark in `config`.
 
 When you change the policy or the benchmark, change its SHA-256 and its size in the settings file. A test compares them.
+
+### Weekly benchmark import
+
+The settings now use an empty benchmark file. Thus the import is off.
+To start the import, replace the `benchmark` value with these rules and use a policy with the status `measured`:
+
+```json
+{
+  "source": "ripe-atlas",
+  "approval": {
+    "reviewerId": "<reviewer>",
+    "reviewedAt": "<time>",
+    "permissionSha256": "<SHA-256 of the saved permission>"
+  },
+  "minimumAddresses": { "all": 10000, "ipv4": 6500, "ipv6": 3500, "residential": 2200, "hosting": 1800 },
+  "minimumKeptPercent": 60,
+  "minimumRemovedProbes": { "geoipLocation": 1000, "impossibleLocation": 20 }
+}
+```
+
+The `admit` job then does these steps in each run:
+
+1. It imports the RIPE Atlas records and applies the [filters](./ACCURACY_VALIDATION_PLAN.md#filters). The time limit is 5 minutes.
+2. It compares the counts with the rules. A filter that finds too few false locations is possibly broken, thus this is also a problem.
+3. It saves the benchmark and a summary in `runs/<release-id>/inputs/`. The build and the previous release use this same benchmark.
+4. It writes the key of the benchmark to `benchmarks/latest.json`.
+
+If the import fails or does not obey a rule, the job uses the benchmark from `benchmarks/latest.json` and shows a warning.
+If that benchmark is 44 days old or no such benchmark exists, the job stops. Then no release occurs.
+
+The owner approves the rules, and not each file. Each record shows the reviewer `atlas-import-rules`.
+The workflow log shows only the number of addresses and networks. The full log is private.
+The code cannot examine the permission. The hash only records which file the owner has.
 
 ## Secrets
 
@@ -78,6 +112,7 @@ One bucket, `geo-db`, contains all data. The WAF rule in the [launch plan](./GEO
 | `runs/` | Requests, saved builds, and reports | No |
 | `schedules/`, `dispatches/`, `rollbacks/` | Run records and logs | No |
 | `configuration/` | Policy or benchmark | No |
+| `benchmarks/latest.json` | The key of the last good benchmark import | No |
 
 The domain `download.geo-db.org` does not exist yet. A private build does not need it.
 A publication needs it, because the publisher reads each file through the public address.
