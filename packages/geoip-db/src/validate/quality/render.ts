@@ -13,8 +13,8 @@ export const escapeHtml = (value: string) =>
 		.replaceAll(">", "&gt;")
 		.replaceAll('"', "&quot;")
 		.replaceAll("'", "&#39;");
-const percent = (value: number | null) =>
-	value === null ? "—" : `${(value * 100).toFixed(2)}%`;
+const percent = (value: number, digits = 2) =>
+	`${(value * 100).toFixed(digits)}%`;
 const metricLabels: Record<QualityMetric, string> = {
 	lookup: "Has a record",
 	country: "Correct country",
@@ -58,7 +58,7 @@ const shortRate = (value: Metric) =>
 		? "Not tested"
 		: value.eligible < smallestGroup
 			? "Too few to show"
-			: `${((value.rate as number) * 100).toFixed(1)}%`;
+			: percent(value.rate as number, 1);
 
 function summaryTable(caption: string, segments: SegmentResult[]): string {
 	const columns = ["country", "within50km", "within100km"] as const;
@@ -77,7 +77,7 @@ function metric(value: Metric): string {
 		value.interval95 === null
 			? "Insufficient networks for interval"
 			: `95% interval ${percent(value.interval95.lower)}–${percent(value.interval95.upper)}`;
-	return `<strong>${percent(value.rate)}</strong><br>${value.correct} / ${value.eligible} correct · ${value.found} with a prediction<br><small>${interval}</small>`;
+	return `<strong>${percent(value.rate as number)}</strong><br>${value.correct} / ${value.eligible} correct · ${value.found} with a prediction<br><small>${interval}</small>`;
 }
 function distance(value: Statistics["distanceKm"]): string {
 	return value === null
