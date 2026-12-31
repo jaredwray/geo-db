@@ -49,6 +49,10 @@ With SQLite schema 3, we use the time zone of the matched place. We estimate the
 
 We build network ranges separately from location ranges. A network’s registration country can differ from the country where a device connects.
 
+### RIPE Atlas
+
+We use [RIPE Atlas](https://atlas.ripe.net/) probe locations to test accuracy. The database does not contain them, and we do not use them to improve it.
+
 ## Credits and sponsorship
 
 Each release report lists the source editions, dates, checksums, credits and changes. Use the notices for your version when you share the data.

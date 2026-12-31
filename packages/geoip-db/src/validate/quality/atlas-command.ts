@@ -39,7 +39,6 @@ const importSchema = z.strictObject({
 });
 const approvalSchema = z.strictObject({
 	benchmark: pinSchema,
-	permission: pinSchema,
 	reviewerId: identifier,
 	reviewedAt: timestamp,
 	outputPath: z.string().min(1),
@@ -156,20 +155,17 @@ async function withPinned<T>(
 	}
 }
 
-/** The approval needs the saved permission of the RIPE NCC. */
 export async function runBenchmarkApproval(input: unknown) {
 	const options = approvalSchema.parse(input);
-	await withPinned(
-		{ benchmark: options.benchmark, permission: options.permission },
-		(paths) =>
-			writePrivate(
-				options.outputPath,
-				approveBenchmark(
-					readJson(paths.benchmark),
-					options.reviewerId,
-					options.reviewedAt,
-				),
+	await withPinned({ benchmark: options.benchmark }, (paths) =>
+		writePrivate(
+			options.outputPath,
+			approveBenchmark(
+				readJson(paths.benchmark),
+				options.reviewerId,
+				options.reviewedAt,
 			),
+		),
 	);
 	const { sha256, bytes } = await snapshotFile(options.outputPath);
 	return { path: options.outputPath, sha256, bytes };

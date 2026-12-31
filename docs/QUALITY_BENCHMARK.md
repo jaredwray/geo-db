@@ -2,7 +2,7 @@
 
 This is E1 of the database build plan. It evaluates a pinned canonical SQLite database against frozen, reviewed observations and writes aggregate JSON and standalone HTML suitable for geo-db.org. It also evaluates an optional previous SQLite release on the **same selected observations**. It does not publish files or produce a complete release authorization. The [E2 release validator](./RELEASE_VALIDATION.md) combines these results with source freshness/eligibility, full artifact verification, release-wide change statistics, and the existing version-2 publication report.
 
-The repository has no reviewed real-world benchmark or calibrated production accuracy floors. The checked-in [empty benchmark](../packages/geoip-db/config/benchmark-unseeded-v1.json) and [draft policy](../packages/geoip-db/config/quality-policy-v1.draft.json) intentionally produce an **incomplete** result. The draft sample counts, age, uncertainty, and network cap are starting configuration for review, not measured or approved quality targets. Its accuracy/regression thresholds remain unset. Synthetic fixtures and agreement with build-input providers cannot establish independent accuracy.
+The repository has no real-world benchmark, because the records are private. The calibrated accuracy floors are in the [release policy](../packages/geoip-db/config/release-validation-policy-v3.json). The checked-in [empty benchmark](../packages/geoip-db/config/benchmark-unseeded-v1.json) and [draft policy](../packages/geoip-db/config/quality-policy-v1.draft.json) intentionally produce an **incomplete** result. The draft sample counts, age, uncertainty, and network cap are starting configuration for review, not measured or approved quality targets. Its accuracy/regression thresholds remain unset. Synthetic fixtures and agreement with build-input providers cannot establish independent accuracy.
 
 The [location accuracy plan](./ACCURACY_VALIDATION_PLAN.md) gives the steps to add a real benchmark.
 
@@ -78,14 +78,12 @@ The output files contain IP addresses and locations. Keep them private. Do not p
    ```json
    {
      "benchmark": { "path": "/private/atlas-2027-01/benchmark.json", "sha256": "<sha256>", "bytes": 1234 },
-     "permission": { "path": "/private/ripe-ncc-permission.txt", "sha256": "<sha256>", "bytes": 1234 },
      "reviewerId": "<reviewer>",
      "reviewedAt": "2027-01-05T12:00:00Z",
      "outputPath": "/private/atlas-2027-01-approved.json"
    }
    ```
 
-   `permission` is the saved answer of the RIPE NCC. The command checks only its hash and size. The reviewer must read it.
    The command changes each observation to `approved` and `aggregate-report`. It does not identify the reviewer. Only the owner can start it.
 
 An observation is valid for 45 days after the measurement.

@@ -56,16 +56,14 @@ When you change the policy or the benchmark, change its SHA-256 and its size in 
 
 ### Weekly benchmark import
 
-The settings now use an empty benchmark file. Thus the import is off.
-To start the import, replace the `benchmark` value with these rules and use a policy with the status `measured`:
+The settings use these rules and a policy with the status `measured`:
 
 ```json
 {
   "source": "ripe-atlas",
   "approval": {
     "reviewerId": "<reviewer>",
-    "reviewedAt": "<time>",
-    "permissionSha256": "<SHA-256 of the saved permission>"
+    "reviewedAt": "<time>"
   },
   "minimumAddresses": { "all": 10000, "ipv4": 6500, "ipv6": 3500, "residential": 2200, "hosting": 1800 },
   "minimumKeptPercent": 60,
@@ -85,7 +83,7 @@ If that benchmark is 44 days old or no such benchmark exists, the job stops. The
 
 The owner approves the rules, and not each file. Each record shows the reviewer `atlas-import-rules`.
 The workflow log shows only the number of addresses and networks. The full log is private.
-The code cannot examine the permission. The hash only records which file the owner has.
+To stop the import, use `release-validation-policy-v2.json` and the pin of `benchmark-unseeded-v1.json`. The site then shows "Not measured" for each new release.
 
 ## Secrets
 

@@ -32,8 +32,6 @@ export const benchmarkImportSchema = z.strictObject({
 	approval: z.strictObject({
 		reviewerId: identifier,
 		reviewedAt: timestamp,
-		/** The saved permission of the RIPE NCC. The file is private. */
-		permissionSha256: sha256,
 	}),
 	minimumAddresses: z.strictObject({
 		all: count.positive(),

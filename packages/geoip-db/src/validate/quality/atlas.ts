@@ -153,7 +153,7 @@ const countBy = (values: string[]) => {
 
 /**
  * Make a pending benchmark from RIPE Atlas records.
- * Each observation is restricted until a person approves the file and supplies the permission.
+ * Each observation is restricted until a person approves the file or the import rules.
  */
 export function importAtlas(options: {
 	version: string;
