@@ -3,7 +3,22 @@ title: Privacy & use
 order: 6
 ---
 
-These static pages do not request access to your device's location and include no analytics scripts, tracking cookies or browser-side release API calls. Following a download or external link sends a request to that service. Hosting and download providers may receive normal request metadata, including an IP address.
+These pages do not request access to your device's location and do not set cookies. Following a download or external link sends a request to that service. Hosting and download providers may receive normal request metadata, including an IP address.
+
+## Web analytics
+
+We use [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/) to count page views and to measure the speed of the pages. Cloudflare adds a small script to each page. For each page view, the script sends this data to Cloudflare:
+
+- The address of the page and of the page before it, without the text after `?`.
+- The name and version of your browser.
+- The load times and the memory use of the page.
+- A random ID. Each page view has a new ID.
+
+Cloudflare also receives normal request metadata, such as your IP address. It gives us totals, for example the number of views for each page, country and browser.
+
+The script does not set cookies and does not save data in your browser. We do not use this data to identify you or to show advertisements. If you block the script, the site operates in the same way.
+
+## Quality reports
 
 Public quality reports contain aggregate statistics. Raw benchmark observations, evidence links and private coordinates are excluded from public report assets. Do not add personal observations to public issue reports.
 

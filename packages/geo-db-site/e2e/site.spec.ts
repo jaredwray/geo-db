@@ -285,3 +285,30 @@ test("the production Worker shows the published release under the content policy
 	);
 	expect(errors).toEqual([]);
 });
+test("each type of page lets Cloudflare Web Analytics run and send its data", async ({
+	page,
+}) => {
+	const origin = "http://127.0.0.1:4188";
+	const script = "https://static.cloudflareinsights.com/beacon.min.js/test";
+	await page.route(script, (route) =>
+		route.fulfill({
+			contentType: "text/javascript",
+			headers: { "access-control-allow-origin": "*" },
+			body: 'fetch("/cdn-cgi/rum", { method: "POST" });',
+		}),
+	);
+	await page.route(`${origin}/cdn-cgi/rum`, (route) =>
+		route.fulfill({ status: 204 }),
+	);
+	await page.goto(`${origin}/`);
+	const report = await page
+		.getByRole("link", { name: /Read this release/ })
+		.getAttribute("href");
+	for (const path of ["/", "/docs/privacy/", "/reports/", report as string]) {
+		await page.goto(new URL(path, origin).href);
+		// Cloudflare adds this element to the hosted pages.
+		const data = page.waitForResponse(`${origin}/cdn-cgi/rum`);
+		await page.addScriptTag({ url: script, type: "module" });
+		expect((await data).status()).toBe(204);
+	}
+});
