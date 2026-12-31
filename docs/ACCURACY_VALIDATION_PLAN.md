@@ -41,18 +41,18 @@ Show the result for home networks before the total. Data centers are the largest
 
 ### Sample size
 
-We counted the public, connected RIPE Atlas probes on December 31, 2026.
-The API returned 15,046 probes. The count uses the filters below and a maximum of five addresses for each network.
+We ran the importer on December 31, 2026. The API returned 15,040 probes.
+The table uses the filters below and a maximum of five addresses for each network.
 
 | Group | Addresses | Networks | Sufficient? |
 | --- | --- | --- | --- |
-| All | 4,745 | 2,069 | Yes |
-| IPv4 | 2,918 | 1,972 | Yes |
-| IPv6 | 1,827 | 1,359 | Yes |
-| Home | 1,683 | 754 | Yes |
-| Data center | 2,558 | 1,192 | Yes |
-| Office and academic | 374 | 262 | Yes, for a report |
-| Mobile | 130 | 77 | No, not for a minimum |
+| All | 4,426 | 1,966 | Yes |
+| IPv4 | 2,760 | 1,877 | Yes |
+| IPv6 | 1,666 | 1,256 | Yes |
+| Home | 1,541 | 684 | Yes |
+| Data center | 2,448 | 1,175 | Yes |
+| Office and academic | 331 | 237 | Yes, for a report |
+| Mobile | 106 | 60 | No, not for a minimum |
 
 ### Filters
 
@@ -64,16 +64,20 @@ The importer applies these filters before the review. The evaluator cannot find 
    - On the count date, 2,218 probes had the city tag and 433 probes had the country tag.
 3. Remove each probe with the tag `system-geoloc-disputed`. On the count date, 109 probes had it.
 4. Remove each probe that cannot be at its stated location.
-   - Compare the round-trip time with the speed of light in fiber.
+   - Each probe asks the DNS servers E-root and F-root for their name. The name contains the airport code of the site.
+   - Compare the round-trip time with the speed of light in fiber. Permit 100 km for the distance from the site to the airport.
+   - Remove a probe that has no such answer from the last 24 hours. We cannot check its location.
    - [A 2024 study](https://arxiv.org/html/2409.19109v2) found that 1.5% of the probes fail this test. Half of them were more than 1,000 miles from the stated location.
 5. Set the network type from the tags of the host.
    - `home` becomes `residential`.
    - `datacentre`, and each anchor, becomes `hosting`.
    - `office` and `academic` become `institutional`.
    - `mobile`, `lte`, `4g`, and `5g` become `mobile`.
-   - A VPN tag becomes `vpn`. No tag, or tags that disagree, becomes `unknown`. The evaluator excludes these two types.
+   - A VPN tag becomes `vpn`. The tag `ipv6-tunnel` does the same for the IPv6 address only. No tag, or tags that disagree, becomes `unknown`. The evaluator excludes these two types.
 6. Set the uncertainty to 5 km. RIPE Atlas moves each location by a maximum of 1 km. The host can also make a small error.
 7. Set the region and the city to `null`.
+8. Keep an address only if a measurement came from it in the last 24 hours. The list of probes can contain an old address.
+9. Keep one probe for a shared address. If the locations are more than 10 km apart, remove all of them.
 
 ### Independence test
 
@@ -83,6 +87,9 @@ Do this test before the approval of the first policy:
 1. Take the probes that filter 4 removes. Their stated locations are false.
 2. Look up their addresses in the database.
 3. Count how many results are within 50 km of the false location.
+
+The command `quality:test-independence` does these steps. It also gives the count for large errors of 500 km or more.
+Use the count for large errors first. A small error can agree with the database by chance.
 
 If many results agree with a false location, DB-IP possibly copies this data. Do not publish a result from this source.
 If few results agree, record the count in the calibration file. The test decreases the risk but does not prove independence.
@@ -144,13 +151,14 @@ Exit: the RIPE NCC gives permission in writing, and the benchmark location is pr
 
 ### Step 2. Importer
 
-- [ ] **[code]** Add `quality:import-atlas`. It downloads the probes, saves the source file and its hash, applies the filters, and writes a benchmark file.
-- [ ] **[code]** Write a private summary. It gives the count for each filter, network type, and country.
-- [ ] **[code]** Add the independence test.
-- [ ] **[code]** Use synthetic probes in the tests. Do not put real probe data in the repository.
+- [x] **[code]** Add `quality:import-atlas`. It downloads the probes, saves the source files, applies the filters, and writes a benchmark file.
+- [x] **[code]** Write a private summary. It gives the count for each filter, network type, and country.
+- [x] **[code]** Add the independence test.
+- [x] **[code]** Use synthetic probes in the tests. Do not put real probe data in the repository.
 
-The importer writes each record with the review state `pending`.
-A separate command records the approval of the owner for the full file.
+The importer writes each record as `pending` and `restricted`. The evaluator does not score such a record.
+The command `quality:approve-benchmark` records the approval of the owner for the full file. It needs the saved permission of the RIPE NCC.
+See the [benchmark guide](./QUALITY_BENCHMARK.md#import-ripe-atlas-records) for the commands.
 The current contracts and the evaluator need no change.
 
 Exit: `quality:report` gives a result for the current public release with a real benchmark.

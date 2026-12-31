@@ -21,7 +21,7 @@ const normalized = (value: string) =>
 	value.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
 
 /** Clamp floating-point error at antipodes; both coordinate pairs are validated before scoring. */
-function distance(
+export function distance(
 	a: { lat: number; lng: number },
 	b: { lat: number; lng: number },
 ): number {

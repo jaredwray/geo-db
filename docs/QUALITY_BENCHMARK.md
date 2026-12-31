@@ -31,6 +31,64 @@ The schemas are exported from `@geo-db/contracts`: `benchmarkObservationSchema`,
 
 An observation with anycast, VPN, or unknown network type is reported as excluded because this evaluator does not establish a unique endpoint interpretation for those cases. Non-global addresses are also excluded. Residential, mobile, hosting, and institutional results remain separate. Representativeness and endpoint-versus-egress interpretation still need review; none of these categories is a guarantee of accurate labels.
 
+## Import RIPE Atlas records
+
+Three commands make a benchmark from RIPE Atlas. The [location accuracy plan](./ACCURACY_VALIDATION_PLAN.md#filters) gives the filters and the reasons.
+The output files contain IP addresses and locations. Keep them private. Do not put them in the repository or in the public bucket.
+
+1. Import the records. The output directory must not exist.
+
+   ```sh
+   pnpm --filter @geo-db/geoip-db quality:import-atlas /private/import.json
+   ```
+
+   ```json
+   { "version": "atlas-2027-01", "outputDirectory": "/private/atlas-2027-01" }
+   ```
+
+   | File | Content |
+   | --- | --- |
+   | `benchmark.json` | The observations. Each one is `pending` and `restricted`, thus the evaluator does not score it. |
+   | `summary.json` | The number of records for each filter, network type, and country. It also has the pin of `benchmark.json`. |
+   | `misplaced.json` | The addresses and false locations of the probes that cannot be at their stated location. |
+   | `sources/` | The files from RIPE Atlas. Each file has a `.url` file with its address. |
+
+2. Test the independence of a release. The result has only counts.
+
+   ```sh
+   pnpm --filter @geo-db/geoip-db quality:test-independence /private/independence.json
+   ```
+
+   ```json
+   {
+     "database": { "path": "/private/current.sqlite", "sha256": "<sha256>", "bytes": 123456 },
+     "misplaced": { "path": "/private/atlas-2027-01/misplaced.json", "sha256": "<sha256>", "bytes": 1234 },
+     "outputPath": "/private/independence-result.json"
+   }
+   ```
+
+3. Read the summary. Then the owner approves the exact file.
+
+   ```sh
+   pnpm --filter @geo-db/geoip-db quality:approve-benchmark /private/approval.json
+   ```
+
+   ```json
+   {
+     "benchmark": { "path": "/private/atlas-2027-01/benchmark.json", "sha256": "<sha256>", "bytes": 1234 },
+     "permission": { "path": "/private/ripe-ncc-permission.txt", "sha256": "<sha256>", "bytes": 1234 },
+     "reviewerId": "<reviewer>",
+     "reviewedAt": "2027-01-05T12:00:00Z",
+     "outputPath": "/private/atlas-2027-01-approved.json"
+   }
+   ```
+
+   `permission` is the saved answer of the RIPE NCC. The command checks only its hash and size. The reviewer must read it.
+   The command changes each observation to `approved` and `aggregate-report`. It does not identify the reviewer. Only the owner can start it.
+
+An observation is valid for 45 days after the measurement.
+`config/root-sites-v1.json` has the locations of the DNS root sites. If a code is not in this file, the importer ignores the answer.
+
 ## Run an offline assessment
 
 ```sh
