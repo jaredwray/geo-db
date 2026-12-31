@@ -73,8 +73,8 @@ function findProblems(summary: ImportSummary, rules: BenchmarkImport) {
 
 export interface PreparedBenchmark {
 	pin: Omit<RemotePin, "key">;
-	/** Only a new import has this function. Call it after the bucket has the file. */
-	saveAsLatest?: (benchmark: RemotePin) => Promise<void>;
+	/** Call this function after the bucket has the file. A benchmark of an earlier try does not have it. */
+	save?: (benchmark: RemotePin) => Promise<void>;
 }
 
 /** Import new records. If this is not possible, use the last import that obeyed the rules. */
@@ -85,6 +85,27 @@ export async function prepareBenchmark(
 	diagnostic: (message: string) => void,
 ): Promise<PreparedBenchmark> {
 	const { releaseId, path } = options;
+	// The request contains the hash of the benchmark. Thus a second try must use the same file.
+	const recordKey = `runs/${releaseId}/inputs/benchmark-import.json`;
+	const saved = await readRecord(store, recordKey);
+	if (saved !== null) {
+		const { key, ...pin } = remotePinSchema.parse(
+			JSON.parse(saved.text).benchmark,
+		);
+		await downloadObject(store, key, path, pin, pin.bytes);
+		return { pin };
+	}
+	const saveRecord = async (
+		benchmark: RemotePin,
+		summary: ImportSummary | null,
+	) => {
+		await writeExact(
+			store,
+			recordKey,
+			encode({ schemaVersion: "1", benchmark, summary }),
+			"absent",
+		);
+	};
 	const controller = new AbortController();
 	const timer = setTimeout(
 		() => controller.abort(new Error("The import took too much time")),
@@ -114,13 +135,7 @@ export async function prepareBenchmark(
 		);
 		return {
 			pin: { sha256: hash(body), bytes: Buffer.byteLength(body) },
-			saveAsLatest: async (benchmark) => {
-				await writeExact(
-					store,
-					`runs/${releaseId}/inputs/atlas-summary.json`,
-					encode(summary),
-					"absent",
-				);
+			save: async (benchmark) => {
 				const current = await readRecord(store, latestKey);
 				await writeExact(
 					store,
@@ -133,6 +148,7 @@ export async function prepareBenchmark(
 					}),
 					current === null ? "absent" : { etag: current.etag },
 				);
+				await saveRecord(benchmark, summary);
 			},
 		};
 	} catch (error) {
@@ -156,7 +172,7 @@ export async function prepareBenchmark(
 		diagnostic(
 			`Benchmark warning: This build uses the benchmark from ${latest.importedAt}. ${reason}`,
 		);
-		return { pin };
+		return { pin, save: (benchmark) => saveRecord(benchmark, null) };
 	} finally {
 		clearTimeout(timer);
 		// Stop each download that continues after a failure.

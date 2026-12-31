@@ -117,8 +117,10 @@ it("freezes a new benchmark for each run and keeps the addresses out of the mess
 			review: { state: "approved", reviewerId: "atlas-import-rules" },
 		});
 	expect(messages).toEqual(["Benchmark import: 3 addresses in 2 networks."]);
-	const summary = stored(`runs/${ticket.releaseId}/inputs/atlas-summary.json`);
-	expect(JSON.parse(summary).addresses.kept).toBe(3);
+	const summary = stored(
+		`runs/${ticket.releaseId}/inputs/benchmark-import.json`,
+	);
+	expect(JSON.parse(summary).summary.addresses.kept).toBe(3);
 	expect(summary).not.toContain("9.0.0.");
 
 	const next = await benchmarkOf(await admit("2"));
@@ -161,6 +163,26 @@ it.each<[string, (value: BenchmarkImport) => void]>([
 		expect([...env.control.objects.keys()].join()).not.toContain(
 			"execution.json",
 		);
+	},
+);
+it.each(["benchmarks/latest.json", "execution.json"])(
+	"permits a second try after the first try stops at %s",
+	async (name) => {
+		const write = env.control.put.bind(env.control);
+		const failing = vi
+			.spyOn(env.control, "put")
+			.mockImplementation(async (key, ...rest) => {
+				if (key.endsWith(name)) throw new Error("bucket fault");
+				return write(key, ...rest);
+			});
+		await expect(admit()).rejects.toThrow("bucket fault");
+		failing.mockRestore();
+		const first = env.control.objects.get(latestKey)?.bytes.toString();
+		const benchmark = await benchmarkOf(await admit());
+		const latest = JSON.parse(stored(latestKey)).benchmark;
+		expect(benchmark.sha256).toBe(latest.sha256);
+		// After the request is saved, a second import gives a different request.
+		if (first !== undefined) expect(stored(latestKey)).toBe(first);
 	},
 );
 it("uses the last good benchmark and gives a warning if a filter finds nothing", async () => {

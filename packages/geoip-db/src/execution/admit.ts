@@ -165,7 +165,7 @@ export async function admitExecution(
 			diagnostic,
 		);
 		benchmark = await retain("benchmark", prepared.pin);
-		await prepared.saveAsLatest?.(benchmark);
+		await prepared.save?.(benchmark);
 	} else {
 		await copyConfiguration(
 			stores.control,
