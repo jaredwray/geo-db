@@ -238,6 +238,17 @@ it("selects only allowlisted aggregate fields and escapes public text", async ()
 	);
 });
 
+it.each([
+	[999_000_000, "999 MB"],
+	[1_000_000_000, "1 GB"],
+])("shows a download of %i bytes as %s", async (bytes, size) => {
+	const report = await read();
+	report.manifest.artifacts.cityMmdb.bytes = bytes;
+	expect(renderReleasePage(report, "https://releases.example/")).toContain(
+		`City MMDB</a></th><td>${size}</td>`,
+	);
+});
+
 it("escapes archive links, identifiers, timestamps and provenance at the rendering boundary", async () => {
 	const report = await read();
 	const hostile = '<img src=x onerror="alert(1)">';

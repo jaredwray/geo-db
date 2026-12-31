@@ -72,6 +72,19 @@ const labels = {
 	asnMmdb: "ASN MMDB",
 	sqliteGzip: "SQLite (gzip)",
 };
+const gigabyte = 1_000_000_000;
+/** The units are decimal: 1 MB is 1,000,000 bytes and 1 GB is 1,000 MB. */
+export const fileSize = (bytes: number) => {
+	const [value, unit] =
+		bytes < gigabyte
+			? [bytes / 1_000_000, "megabyte"]
+			: [bytes / gigabyte, "gigabyte"];
+	return value.toLocaleString("en-US", {
+		style: "unit",
+		unit,
+		maximumSignificantDigits: 3,
+	});
+};
 export function renderReleasePage(
 	report: PublicReport,
 	origin: string,
@@ -82,7 +95,7 @@ export function renderReleasePage(
 	const downloads = Object.entries(manifest.artifacts)
 		.map(
 			([name, artifact]) =>
-				`<tr><th scope="row"><a href="${url(artifact.objectKey)}">${labels[name as keyof typeof labels]}</a></th><td>${artifact.bytes.toLocaleString("en-US")} bytes</td><td><code class="hash">${escapeHtml(artifact.sha256)}</code></td></tr>`,
+				`<tr><th scope="row"><a href="${url(artifact.objectKey)}">${labels[name as keyof typeof labels]}</a></th><td>${fileSize(artifact.bytes)}</td><td><code class="hash">${escapeHtml(artifact.sha256)}</code></td></tr>`,
 		)
 		.join("");
 	const sources = manifest.sources
