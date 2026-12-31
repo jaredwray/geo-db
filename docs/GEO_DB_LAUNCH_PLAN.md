@@ -476,3 +476,4 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-31 | The owner decided to start `geo-db-weekly-build` each Tuesday at 14:17 UTC. Added the schedule. |
 | 2026-12-31 | Added the time zone and the postal code to the public release. The SQLite schema is 3. The SQLite gzip file grows by 16.2%. |
 | 2026-12-31 | The owner approved the policy `release-validation-v2`. The limit for the growth of a file changed from 15% to 20%. |
+| 2026-12-31 | The first build with a previous release stopped. The validation used 9.4 GiB of disk, and the budget was 9 GiB. The build now downloads the previous release after the export. The disk budget is 13 GiB. |

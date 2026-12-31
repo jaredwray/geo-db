@@ -55,10 +55,10 @@ Set `baseline` explicitly to `{ "releaseId": "<previous-id>", "manifestSha256": 
 ## Stages, retries, and completion
 
 1. Register the exact request and freeze `runs/<release-id>/build-plan.json`, including input identities, baseline, origin, limits, retries, budgets, and assessment age.
-2. Save private input copies and download the explicitly pinned baseline, if supplied.
+2. Save private input copies.
 3. Fetch the five current source archives through the existing intake implementation, which archives and verifies compressed bytes before ingestion. DB-IP uses the UTC month selected by the original request timestamp; both GeoNames inputs and both IPtoASN inputs use current upstream bytes.
 4. Build the compact schema-3 SQLite, export City/ASN MMDB and deterministic SQLite gzip, and bind measurements to their exact hashes.
-5. Run complete E2 validation against the frozen sources, reviewed benchmark/policy, measurements, and optional baseline.
+5. Download the explicitly pinned baseline, if supplied. Only the validation uses it, thus its files are not on the disk during steps 3 and 4. Then run complete E2 validation against the frozen sources, reviewed benchmark/policy, measurements, and optional baseline.
 6. Upload available assessment JSON/HTML, public source notices, archive/export records, measurements, and all three exports to private attempt keys. Verify every saved file by downloading and hashing it.
 7. For a passing assessment, check every publisher input against the frozen metadata/artifact limits and the canonical SQLite against the decompression limit. Write a private handoff, commit its readiness receipt conditionally on the request's active publication-state ETag, and then save the durable `ready` outcome. Failed or incomplete assessments produce `failed` outcomes and retain available evidence.
 
@@ -92,7 +92,7 @@ The remote handoff contains verified private file keys, digests, sizes, ETags, t
 
 The Linux observer samples supervisor/descendant RSS and logical bytes under the output directory every 250 ms and at stage boundaries. Symlinks are not followed, so installed baseline links are not counted twice. These are sampled high-water marks, not kernel-enforced quotas or guaranteed instantaneous peaks; process exit/file removal races are tolerated, while other observation failures block completion. RSS sums can include shared pages more than once, and logical file sizes differ from allocated disk usage.
 
-E2 build measurements span registration through export, including private inputs, baseline, and intake. The initial local pin copy/preflight, validation, evidence uploads, and future public publication are outside that measurement interval. The handoff contains later observations, and outcome timings cover the named stages. Stage-boundary budget checks do not replace executor memory/disk quotas or a whole-job deadline: source requests and R2 calls have their own timeouts, and a transfer can exceed the remaining overall duration before the next check. The [weekly build](./RELEASE_EXECUTION.md) requires resource headroom and supplies an outer deadline.
+E2 build measurements span registration through export, including private inputs and intake. The initial local pin copy/preflight, the baseline download, validation, evidence uploads, and future public publication are outside that measurement interval. The handoff contains later observations, and outcome timings cover the named stages. Stage-boundary budget checks do not replace executor memory/disk quotas or a whole-job deadline: source requests and R2 calls have their own timeouts, and a transfer can exceed the remaining overall duration before the next check. The [weekly build](./RELEASE_EXECUTION.md) requires resource headroom and supplies an outer deadline.
 
 ## Evidence and remaining deployment work
 
