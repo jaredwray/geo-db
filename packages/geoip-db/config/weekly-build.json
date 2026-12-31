@@ -6,14 +6,28 @@
     "origin": "https://download.geo-db.org/"
   },
   "policy": {
-    "key": "configuration/release-validation-policy-v2.json",
-    "sha256": "5acfa1053fcfa47422b39a9fa0a058ffa1d2df7c8291bc9f2b90ef337278c725",
-    "bytes": 1969
+    "key": "configuration/release-validation-policy-v3.json",
+    "sha256": "3ef5c8495de9da636b15587d3eaf0d42c6bd6805cd991d91697520c1498c806a",
+    "bytes": 3552
   },
   "benchmark": {
-    "key": "configuration/benchmark-unseeded-v1.json",
-    "sha256": "cc83fbb01f54edd8d92d074a487f40d2e3576d85c750b72f312c727eca0ae11f",
-    "bytes": 378
+    "source": "ripe-atlas",
+    "approval": {
+      "reviewerId": "jaredwray",
+      "reviewedAt": "2026-12-31T22:49:52Z"
+    },
+    "minimumAddresses": {
+      "all": 10000,
+      "ipv4": 6500,
+      "ipv6": 3500,
+      "residential": 2200,
+      "hosting": 1800
+    },
+    "minimumKeptPercent": 60,
+    "minimumRemovedProbes": {
+      "geoipLocation": 1000,
+      "impossibleLocation": 20
+    }
   },
   "publicationEnabled": true,
   "limits": {

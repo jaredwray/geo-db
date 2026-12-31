@@ -2,20 +2,20 @@
   "schemaVersion": "1",
   "version": "release-validation-v3",
   "review": {
-    "state": "pending",
-    "reviewerId": null,
-    "reviewedAt": null
+    "state": "approved",
+    "reviewerId": "jaredwray",
+    "reviewedAt": "2026-12-31T22:49:52Z"
   },
   "calibrationSha256": "b445f30edeea6d81e98829d0068a41fb7f8382b5d7df3514b6a145e55db7437a",
   "quality": {
     "schemaVersion": "1",
     "version": "quality-measured-v1",
     "review": {
-      "state": "pending",
-      "reviewerId": null,
-      "reviewedAt": null
+      "state": "approved",
+      "reviewerId": "jaredwray",
+      "reviewedAt": "2026-12-31T22:49:52Z"
     },
-    "calibrationSha256": null,
+    "calibrationSha256": "898af40600e3bb87727dda785390c09d03c08fbe0009bb575ae746b667d75fba",
     "accuracyStatus": "measured",
     "holdoutAfter": "2026-09-01T00:00:00Z",
     "maxObservationAgeDays": 45,

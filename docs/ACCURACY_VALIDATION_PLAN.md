@@ -7,10 +7,10 @@ Then the site can remove this text: "We did not measure location accuracy for th
 ## Summary
 
 - The code to measure accuracy exists. The evaluator, the policy, the reports, and the site label are complete.
-- The independent test data does not exist. The benchmark file is empty.
+- Each weekly build imports independent test data from RIPE Atlas.
 - The site removes the text without a code change when a release has the status `measured`.
 - RIPE Atlas has sufficient data for a first benchmark. It includes home networks.
-- Two conditions come first: permission from the RIPE NCC, and a private location for the benchmark.
+- The benchmark needs a private location. The WAF rule gives it.
 
 Do not delete the text before a release has a result. The text is correct for the current release.
 
@@ -33,7 +33,7 @@ Show the result for home networks before the total. Data centers are the largest
 
 | Source | Decision | Reason |
 | --- | --- | --- |
-| RIPE Atlas probes and anchors | Use first | A host sets each location. The terms require permission before commercial use. |
+| RIPE Atlas probes and anchors | Use first | A host sets each location. The terms require permission only for commercial use. This project is not commercial. |
 | Observations from net.info users, with consent | Use second | We own this evidence. The contracts exist. It needs a retention policy. |
 | UNICEF Giga school connections | Examine | It has many mobile networks. We must first confirm access and the license. |
 | Geofeeds and cloud address lists | Do not use | DB-IP asks operators to send geofeeds. The test can compare the source with itself. |
@@ -127,7 +127,7 @@ The first calculation used release `2026-12-30.52866232350.1` and eight differen
 | All | 94% | 63% | 69% |
 
 The minimum for `lookup` is 99% in each group. With 100%, one missing address stops a release.
-These values are in `release-validation-policy-v3.json`. The policy is `pending`, and no build uses it.
+These values are in `release-validation-policy-v3.json`. The settings of the weekly build use this policy.
 
 A minimum finds a release that is worse than usual. It does not state that the database is good.
 
@@ -151,7 +151,7 @@ An **[owner]** task needs account access or a decision. A **[code]** task needs 
 ### Step 1. Permission and privacy
 
 - [x] **[owner]** Send the message below to `atlas@ripe.net`. The owner sent it on December 31, 2026.
-- [ ] **[owner]** Save the answer of the RIPE NCC as a file. The approval command needs it.
+- [x] **[owner]** Decide if the project needs permission. The owner decided on December 31, 2026 that it does not, because the project is not commercial. The message was a courtesy.
 - [x] **[owner]** Add the WAF rule. A test on December 31, 2026 found that files in `runs/` return 403 and release files return 200.
 - [x] **[owner]** Approve the claims and the policy proposals in this plan. The owner approved them on December 31, 2026.
 
@@ -161,7 +161,7 @@ An **[owner]** task needs account access or a decision. A **[code]** task needs 
 > We will not publish probe data, IP addresses, or locations. We will not use the data to improve the database.
 > We will credit RIPE Atlas. Do you permit this use? Which credit text do you prefer?
 
-Exit: the RIPE NCC gives permission in writing, and the benchmark location is private.
+Exit: the benchmark location is private.
 
 ### Step 2. Importer
 
@@ -171,7 +171,7 @@ Exit: the RIPE NCC gives permission in writing, and the benchmark location is pr
 - [x] **[code]** Use synthetic probes in the tests. Do not put real probe data in the repository.
 
 The importer writes each record as `pending` and `restricted`. The evaluator does not score such a record.
-The command `quality:approve-benchmark` records the approval of the owner for the full file. It needs the saved permission of the RIPE NCC.
+The command `quality:approve-benchmark` records the approval of the owner for the full file.
 The weekly build does not use this command. The owner approves the import rules one time. See step 6.
 See the [benchmark guide](./QUALITY_BENCHMARK.md#import-ripe-atlas-records) for the commands.
 The current contracts and the evaluator need no change.
@@ -182,21 +182,21 @@ Exit: `quality:report` gives a result for the current public release with a real
 
 - [x] **[code]** Run a trial calibration and the independence test. The results are private.
 - [x] **[code]** Add `release-validation-policy-v3.json` with the new limits and the status `pending`.
-- [ ] **[code]** Write the calibration file from a new import. Put its hash in the policy.
-- [ ] **[owner]** Approve the import rules and the policy.
+- [x] **[code]** Write the calibration file. Put its hash in the policy. The file has no rates, because no release has a result.
+- [x] **[owner]** Approve the import rules and the policy. The merge of the pull request for step 5 confirms the approval.
 
 Exit: an approved policy has the status `measured`.
 
 ### Step 4. Site text
 
-Deploy the site before the first measured release.
+The home page and the report must be on the production site to show the results.
 
 - [x] **[code]** Home page: show one line and a link to the results for a measured release.
 - [x] **[code]** Release report: show home networks first. Show "Not tested" for a metric without data. Put the countries in one table.
-- [ ] **[code]** Method page and sources page: add the text below in the pull request for step 5.
+- [x] **[code]** Method page and sources page: add the text below in the pull request for step 5.
 
 The home page and the report use the status of the release. Thus the first two changes do not show before a measured release.
-The method page and the sources page are the same for each release. Their new text is not true before the RIPE NCC gives permission and a release has a result.
+The method page and the sources page are the same for each release. Their new text is not true before a release has a result. Thus deploy the production site after the first measured release.
 
 **Method page.** Add this text before "How we select test cases":
 
@@ -219,12 +219,12 @@ The method page and the sources page are the same for each release. Their new te
 >
 > We use RIPE Atlas probe locations to test accuracy. The database does not contain them, and we do not use them to improve it.
 
-Use the credit text that the RIPE NCC prefers. Examine this text again if the RIPE NCC sets conditions.
+If the RIPE NCC prefers a different credit text, use it.
 
 ### Step 5. First measured release
 
-- [ ] **[code]** Add the text for the method page and the sources page from step 4.
-- [ ] **[code]** Put the import rules and the pin of the new policy in `weekly-build.json`.
+- [x] **[code]** Add the text for the method page and the sources page from step 4.
+- [x] **[code]** Put the import rules and the pin of the new policy in `weekly-build.json`.
 - [ ] Run the workflow in `build` mode. Read the report.
 - [ ] Run the workflow in `publish` mode.
 - [ ] Make sure that the home page does not show the old text.
@@ -235,13 +235,13 @@ Exit: `https://geo-db.org` shows a measured release.
 
 ### Step 6. Operation
 
-- [x] **[code]** Import new data in each weekly build. See the [weekly build guide](./RELEASE_EXECUTION.md#weekly-benchmark-import). It is off until step 5.
+- [x] **[code]** Import new data in each weekly build. See the [weekly build guide](./RELEASE_EXECUTION.md#weekly-benchmark-import). Step 5 starts it.
 - [x] **[code]** Compare each import with the rules. Use the last good import if there is a problem, and show a warning.
 - [x] **[code]** If the build and the previous release are below the same minimum, tell the reader to examine the benchmark first.
 - [ ] **[code]** Set `requireBaseline` to `true` after the first measured release.
 - [ ] **[owner]** Decide if net.info asks users to share a location for this test. Approve the retention policy first.
 
-## If the RIPE NCC refuses
+## If RIPE Atlas is not available
 
 Keep the text on the site. Start with these two sources:
 

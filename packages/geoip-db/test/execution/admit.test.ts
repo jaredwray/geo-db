@@ -120,7 +120,7 @@ it("allows private builds without a schedule marker for manual requests", async 
 	).toBe(false);
 	expect(await admit()).toEqual(ticket);
 });
-it("admits the committed weekly settings with an empty bucket", async () => {
+it("uses committed files if the bucket is empty", async () => {
 	const committed = JSON.parse(
 		readFileSync(
 			resolve(import.meta.dirname, "../../config/weekly-build.json"),
@@ -128,6 +128,13 @@ it("admits the committed weekly settings with an empty bucket", async () => {
 		),
 	);
 	committed.storage.endpoint = env.settings.storage.endpoint;
+	const name = "benchmark-unseeded-v1.json";
+	const file = readFileSync(resolve(import.meta.dirname, "../../config", name));
+	committed.benchmark = {
+		key: `configuration/${name}`,
+		sha256: hash(file),
+		bytes: file.length,
+	};
 	env.settings = settingsSchema.parse(committed);
 	Object.assign(env.invocation, { mode: "build" });
 	env.control.objects.clear();
@@ -153,6 +160,9 @@ it("publishes with the committed settings and the approved policy", async () => 
 	const policyText = read(basename(committed.policy.key));
 	const approved = JSON.parse(policyText);
 	env.control.set(committed.policy.key, policyText);
+	// A policy that measures accuracy needs the import. A synthetic benchmark replaces its result here.
+	expect(settingsSchema.parse(committed).benchmark).toHaveProperty("source");
+	committed.benchmark = env.settings.benchmark;
 	env.settings = settingsSchema.parse(committed);
 	// DB-IP adds the January edition some hours after this build starts.
 	env.invocation.order.createdAt = "2027-01-01T00:23:00Z";
@@ -164,6 +174,9 @@ it("publishes with the committed settings and the approved policy", async () => 
 	expect(approved.freshness.allowPreviousDbipEdition).toBe(true);
 	expect(approved.calibrationSha256).toBe(
 		hash(read("release-calibration-v1.json")),
+	);
+	expect(approved.quality.calibrationSha256).toBe(
+		hash(read("accuracy-calibration-v1.json")),
 	);
 });
 it("captures the direct API baseline rather than public cached discovery", async () => {

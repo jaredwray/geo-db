@@ -32,7 +32,6 @@ const rules = (): BenchmarkImport => ({
 	approval: {
 		reviewerId: "fixture-reviewer",
 		reviewedAt: "2026-12-31T00:00:00Z",
-		permissionSha256: "a".repeat(64),
 	},
 	minimumAddresses: { all: 3, ipv4: 2, ipv6: 1, residential: 2, hosting: 1 },
 	minimumKeptPercent: 50,

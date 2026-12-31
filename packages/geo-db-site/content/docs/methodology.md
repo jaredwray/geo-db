@@ -30,9 +30,22 @@ Reports show totals for IPv4, IPv6, countries and network types. Each required g
 
 When we compare releases, we use the same cases and policy for both. The baseline checksum identifies the database we used for comparison. Without a comparison, you cannot tell whether accuracy changed.
 
+## Where the known locations come from
+
+We compare the database with [RIPE Atlas](https://atlas.ripe.net/) probes. These are small devices that volunteers and companies host. Each host tells RIPE Atlas where the device is.
+
+We remove a probe if:
+
+- its location came from an IP location database
+- its location is disputed
+- it answers too quickly to be where its host says it is
+- we could not confirm its address in the last 24 hours
+
+The test has limits. Europe has more probes than other regions, and few probes use mobile networks. RIPE Atlas does not give us city names, so we test the country and the distance instead. We test only the network types that hosts tell us.
+
 ## How we select test cases
 
-We fix the test data and policy version before the test. We review each observation for permission, independence, age and uncertainty. A VPN, mobile network or shared connection can hide a device’s location.
+We fix the test data and policy version before the test. Automatic rules check each observation for independence, age and uncertainty. A VPN, mobile network or shared connection can hide a device’s location.
 
 We exclude the observations and networks we used to improve the database. We limit the number of cases per network. Reports show how many cases we received, kept and excluded, with reasons for exclusions. We omit IP addresses, private coordinates and links to private evidence.
 

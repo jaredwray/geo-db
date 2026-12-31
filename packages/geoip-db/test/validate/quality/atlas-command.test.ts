@@ -120,34 +120,23 @@ it("uses the clock of the computer and does not replace an earlier import", asyn
 	await expect(runAtlasImport(importOptions())).rejects.toThrow("EEXIST");
 });
 
-it("approves the exact file if the permission is on record", async () => {
+it("approves only the exact file", async () => {
 	serve(1);
 	const { benchmark } = await runAtlasImport(importOptions(), {
 		now: () => now,
 	});
-	const permission = await save("permission.txt", "Synthetic permission");
 	const options = {
 		benchmark,
-		permission,
 		reviewerId: "reviewer",
 		reviewedAt: "2027-01-01T00:00:00Z",
 		outputPath: join(directory, "approved.json"),
 	};
-	await expect(
-		runBenchmarkApproval({ ...options, permission: undefined }),
-	).rejects.toThrow();
 	await expect(
 		runBenchmarkApproval({
 			...options,
 			benchmark: { ...benchmark, sha256: "0".repeat(64) },
 		}),
 	).rejects.toThrow("Pinned benchmark digest or size mismatch");
-	await expect(
-		runBenchmarkApproval({
-			...options,
-			permission: { ...permission, bytes: permission.bytes + 1 },
-		}),
-	).rejects.toThrow("Pinned permission digest or size mismatch");
 	const pin = await runBenchmarkApproval(options);
 	const approved = benchmarkSchema.parse(read("approved.json"));
 	expect(approved.observations).toMatchObject([

@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "1",
+  "kind": "accuracy-limit-calibration",
+  "measuredOn": "2026-12-31",
+  "release": {
+    "releaseId": "2026-12-30.52866232350.1",
+    "sqliteSha256": "0557d684f0e9660cafed6a1f24db1ff3470f54e8063cb3acac479261e59dc1bb"
+  },
+  "benchmark": {
+    "version": "atlas-2026-12-31",
+    "sha256": "1dbe249833572fc991956dda3fc8bb877e12845c8b946812c0bf1562270e29ce",
+    "source": "RIPE Atlas probes. docs/ACCURACY_VALIDATION_PLAN.md gives the filters."
+  },
+  "samples": 8,
+  "groups": [
+    {
+      "value": "all",
+      "observations": 4430,
+      "networks": 1966
+    },
+    {
+      "value": "4",
+      "observations": 2765,
+      "networks": 1875
+    },
+    {
+      "value": "6",
+      "observations": 1665,
+      "networks": 1258
+    },
+    {
+      "value": "residential",
+      "observations": 1540,
+      "networks": 689
+    },
+    {
+      "value": "hosting",
+      "observations": 2443,
+      "networks": 1172
+    },
+    {
+      "value": "institutional",
+      "observations": 337,
+      "networks": 241
+    },
+    {
+      "value": "mobile",
+      "observations": 110,
+      "networks": 64
+    }
+  ],
+  "results": {
+    "description": "The rates of each group are in a private file. The report of each measured release shows its rates.",
+    "sha256": "e294c33d36570a05e47cd1bda42d775456cbd1ed26e2cb76a517fe18736d61e2"
+  },
+  "limits": "For each group and metric, the first minimum was the lowest 95% interval end of the eight samples. The owner then selected lower minimums. The policy has the selected values.",
+  "independence": {
+    "releaseId": "2026-12-30.52866232350.1",
+    "misplacedSha256": "89651e2b54a8db7de63850bd07292702fa69390198fe1c03a68714206a96be27",
+    "all": {
+      "addresses": 151,
+      "withCoordinates": 151,
+      "nearFalseLocation": 11
+    },
+    "farMisplaced": {
+      "addresses": 67,
+      "withCoordinates": 67,
+      "nearFalseLocation": 4
+    }
+  },
+  "monthlyChange": {
+    "description": "The DB-IP City Lite editions of November and December 2026, with the same addresses. No rate changed by 0.6 points or more.",
+    "sources": {
+      "dbip-2026-11": "f796ba4f3e999259080cc90fb695633bc22c524b1e72e804c96029a79dc1f637",
+      "dbip-2026-12": "2abbd3e236894e0ac2e4c618da9a9eb107409a9a672dc6cdb23537bb08882584"
+    }
+  },
+  "limitations": [
+    "The sample is not a random sample of internet users.",
+    "The measurements include one change of the DB-IP edition.",
+    "A low count in the independence test does not prove independence."
+  ]
+}

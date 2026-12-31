@@ -283,7 +283,7 @@ The [location accuracy plan](./ACCURACY_VALIDATION_PLAN.md) gives the steps for 
 
 **The recommendation before this decision: do B. Use A only if RIPE NCC refuses.**
 
-- The RIPE Atlas terms require permission for commercial use. Ask RIPE NCC in writing before publication.
+- The RIPE Atlas terms require permission for commercial use. The owner decided on December 31, 2026 that this project is not commercial.
 - Set `requireBaseline` to `false` for the first release. No previous release exists.
 - The draft policy rejects an observation that is more than 30 days old. Import new data each month.
 - The report must state that the sample contains data center networks.
@@ -416,7 +416,7 @@ The Worker alert does not use the agent. A failure of the agent must not hide a 
 | The `geo-db.org` registration ends. | Set automatic renewal at Namecheap. |
 | The runner has too little free disk for the second release. | Measure in Phase 2. Remove unused runner software, or use a larger runner. |
 | New source data contains a value that the parser rejects. This occurred three times in September. | Phase 2 finds these faults before publication. |
-| RIPE NCC does not give permission. | Use D6 option A. |
+| RIPE Atlas stops the service or changes its terms. | Use D6 option A. |
 | The benchmark becomes old and the weekly build fails. | Import new data each month. Send an alert before the limit. |
 | The license of a source changes. | The agent reports it. A person decides. |
 
@@ -483,3 +483,4 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-31 | The owner approved the accuracy claims and selected looser limits than the calculated minimum. Added the draft policy `release-validation-v3`. |
 | 2026-12-31 | The owner decided to import new accuracy data in each weekly build. The owner approves the rules, and not each file. The import is off until the first measured release. |
 | 2026-12-31 | The owner approved the minimum counts for each import. The [weekly build guide](./RELEASE_EXECUTION.md#weekly-benchmark-import) shows them. |
+| 2026-12-31 | The owner decided that the RIPE Atlas terms do not require permission, because this project is not commercial. The message to the RIPE NCC was a courtesy. The weekly build now measures accuracy with the policy `release-validation-v3`. |
