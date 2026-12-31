@@ -12,6 +12,7 @@ interface Place {
 	admin1: string;
 	name: string;
 	asciiName?: string;
+	alternates?: string[];
 	lat: number;
 	lng: number;
 	population?: number;
@@ -44,6 +45,36 @@ const KANSAS_CITY_MO: Place = {
 	lat: 39.09973,
 	lng: -94.57857,
 	population: 508090,
+};
+const SEATTLE: Place = {
+	geonameId: 5809844,
+	country: "US",
+	admin1: "WA",
+	name: "Seattle",
+	lat: 47.60621,
+	lng: -122.33207,
+	population: 737015,
+};
+// GeoNames has "New York" and "Washington D.C." only as alternate names.
+const NEW_YORK_CITY: Place = {
+	geonameId: 5128581,
+	country: "US",
+	admin1: "NY",
+	name: "New York City",
+	alternates: ["New York", "NYC", "Nueva York"],
+	lat: 40.71427,
+	lng: -74.00597,
+	population: 8804190,
+};
+const WASHINGTON_DC: Place = {
+	geonameId: 4140963,
+	country: "US",
+	admin1: "DC",
+	name: "Washington",
+	alternates: ["Washington D.C.", "District of Columbia"],
+	lat: 38.89511,
+	lng: -77.03637,
+	population: 689545,
 };
 const KANSAS_CITY_KS: Place = {
 	geonameId: 4273837,
@@ -80,6 +111,15 @@ describe("createGeonameIdResolver", () => {
 			normalizePlaceName(place.name),
 			normalizePlaceName(place.asciiName ?? place.name),
 		);
+		const insertAlternate = db.prepare(
+			"INSERT INTO geonames_place_alternates (countryCode, nameKey, geonameId) VALUES (?, ?, ?)",
+		);
+		for (const alternate of place.alternates ?? [])
+			insertAlternate.run(
+				place.country,
+				normalizePlaceName(alternate),
+				place.geonameId,
+			);
 	}
 
 	function insertAdmin1(
@@ -102,6 +142,10 @@ describe("createGeonameIdResolver", () => {
 		insertAdmin1("US", "ME", ["Maine"], ["ME"]);
 		insertAdmin1("US", "MO", ["Missouri"], ["MO"]);
 		insertAdmin1("US", "KS", ["Kansas"], ["KS"]);
+		insertAdmin1("US", "WA", ["Washington"], ["WA"]);
+		insertAdmin1("US", "NY", ["New York"], ["NY"]);
+		insertAdmin1("US", "NJ", ["New Jersey"], ["NJ"]);
+		insertAdmin1("US", "DC", ["District of Columbia"], ["Washington, D.C."]);
 	}
 
 	it.each([
@@ -296,6 +340,145 @@ describe("createGeonameIdResolver", () => {
 				PORTLAND_OR.lng,
 			),
 		).toBe(10);
+	});
+
+	it("finds the city of a district that DB-IP gives in parentheses", () => {
+		insertPlace(SEATTLE);
+		insertUsStates();
+		const resolver = createGeonameIdResolver(db);
+		expect(
+			resolver.resolve(
+				"US",
+				"Washington",
+				"Seattle (Downtown Seattle)",
+				47.6157,
+				-122.336,
+			),
+		).toBe(SEATTLE.geonameId);
+		expect(
+			resolver.resolve(
+				"US",
+				"",
+				"Seattle  (South Lake Union) ",
+				47.62,
+				-122.34,
+			),
+		).toBe(SEATTLE.geonameId);
+		// DB-IP has districts with parentheses, for example "Seoul (Euljiro 2(i)-ga)".
+		expect(
+			resolver.resolve(
+				"US",
+				"",
+				"Seattle (Pike (east) / Pine)",
+				47.61,
+				-122.33,
+			),
+		).toBe(SEATTLE.geonameId);
+	});
+
+	it("finds a place by an alternate name", () => {
+		insertPlace(NEW_YORK_CITY);
+		insertPlace(WASHINGTON_DC);
+		insertUsStates();
+		const resolver = createGeonameIdResolver(db);
+		expect(resolver.resolve("US", "New York", "New York", 40.71, -74.01)).toBe(
+			NEW_YORK_CITY.geonameId,
+		);
+		expect(
+			resolver.resolve(
+				"US",
+				"District of Columbia",
+				"Washington D.C.",
+				38.9072,
+				-77.0369,
+			),
+		).toBe(WASHINGTON_DC.geonameId);
+		// The district is not a name of the city, but the text before it is an alternate name.
+		expect(
+			resolver.resolve("US", "New York", "New York (Midtown)", 40.75, -73.98),
+		).toBe(NEW_YORK_CITY.geonameId);
+	});
+
+	it.each([
+		// The row gives a different division than the division of the place.
+		[
+			"district",
+			"region",
+			"Maine",
+			"Seattle (Downtown Seattle)",
+			47.61,
+			-122.33,
+		],
+		["alternate name", "region", "New Jersey", "New York", 40.71, -74.01],
+		// One degree of latitude is approximately 111 km.
+		["district", "distance", "Washington", "Seattle (Ballard)", 48.61, -122.33],
+		["alternate name", "distance", "New York", "New York", 41.71, -74.01],
+	])(
+		"applies the %s step with the same %s check",
+		(_step, _check, region, city, lat, lng) => {
+			insertPlace(SEATTLE);
+			insertPlace(NEW_YORK_CITY);
+			insertUsStates();
+			const resolver = createGeonameIdResolver(db);
+			expect(resolver.resolve("US", region, city, lat, lng)).toBe(0);
+		},
+	);
+
+	it("keeps the place that a more exact step finds", () => {
+		// Each place is farther from the coordinates than the place of the next step.
+		const exact = {
+			...SEATTLE,
+			geonameId: 1,
+			name: "Halle (Saale)",
+			lat: 47.9,
+		};
+		const city = { ...SEATTLE, geonameId: 2, name: "Halle", lat: 47.8 };
+		const alternate = {
+			...SEATTLE,
+			geonameId: 3,
+			name: "Other name",
+			alternates: ["Halle (Saale)"],
+			lat: 47.7,
+		};
+		const cityAlternate = {
+			...SEATTLE,
+			geonameId: 4,
+			name: "Different name",
+			alternates: ["Halle"],
+			lat: 47.6,
+		};
+		for (const place of [exact, city, alternate, cityAlternate]) {
+			insertPlace(place);
+		}
+		for (const expected of [1, 2, 3, 4]) {
+			expect(
+				createGeonameIdResolver(db).resolve(
+					"US",
+					"",
+					"Halle (Saale)",
+					47.6,
+					SEATTLE.lng,
+				),
+			).toBe(expected);
+			db.prepare("DELETE FROM geonames_places WHERE geonameId = ?").run(
+				expected,
+			);
+		}
+	});
+
+	it("removes only a complete part in parentheses at the end of the name", () => {
+		insertPlace(SEATTLE);
+		const resolver = createGeonameIdResolver(db);
+		expect(
+			resolver.resolve("US", "", "Seattle (Downtown) East", 47.61, -122.33),
+		).toBe(0);
+		// The last parenthesis has no start.
+		expect(
+			resolver.resolve("US", "", "Seattle Downtown)", 47.61, -122.33),
+		).toBe(0);
+		// The name has no text before the parentheses, thus it is not the name of a place without a name.
+		insertPlace({ ...SEATTLE, geonameId: 9, name: "" });
+		expect(resolver.resolve("US", "", "(Downtown)", 47.61, -122.33)).toBe(0);
 	});
 
 	it("caches each row's answer, including a miss", () => {

@@ -62,6 +62,19 @@ A second measurement on December 30 includes these files. It used the same sourc
 
 The two databases have the same content. Only the change counters in the file header are different.
 
+A measurement on December 31 compares the SQLite stage before and after the change to the place matcher.
+It used the same source files for the two versions: DB-IP City Lite of December 2026 and the other sources of December 31.
+The memory values include the `tsx` process.
+
+| SQLite stage | Time | Peak memory | Peak disk | SQLite file |
+| --- | --- | --- | --- | --- |
+| Name and ASCII name only | 7 min 0 s and 7 min 7 s (two runs) | 2.46 GiB | 5.68 GiB | 2.26 GiB |
+| With districts in parentheses and alternate names | 8 min 21 s | 2.57 GiB | 6.07 GiB | 2.35 GiB |
+
+The table `geonames_place_alternates` adds 164 MiB to the work database, and its import adds approximately 30 seconds.
+The build deletes the table before it writes the public file.
+The new file has a place and a time zone for 1,341,057 more location ranges. This is the cause of the remaining growth.
+
 ## Decisions
 
 ### D1. Run the build in GitHub Actions
@@ -484,3 +497,4 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-31 | The owner decided to import new accuracy data in each weekly build. The owner approves the rules, and not each file. The import is off until the first measured release. |
 | 2026-12-31 | The owner approved the minimum counts for each import. The [weekly build guide](./RELEASE_EXECUTION.md#weekly-benchmark-import) shows them. |
 | 2026-12-31 | The owner decided that the RIPE Atlas terms do not require permission, because this project is not commercial. The message to the RIPE NCC was a courtesy. The weekly build now measures accuracy with the policy `release-validation-v3`. |
+| 2026-12-31 | The place matcher now also uses the city without its district in parentheses, and the alternate names of populated places. On the December sources, the IPv4 addresses with a time zone increase from 71.9% to 98.1%. No previous match changes. The SQLite stage uses 81 seconds and 0.4 GiB of disk more. |

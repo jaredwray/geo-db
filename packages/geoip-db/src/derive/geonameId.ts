@@ -37,16 +37,68 @@ interface Admin1Names {
 	alternate: Set<string>;
 }
 
+/**
+ * The name without the part in parentheses at its end, or the full name if it has no
+ * such part. The part can contain parentheses, as in "Seoul (Euljiro 2(i)-ga)".
+ */
+function withoutDistrict(city: string): string {
+	const name = city.trimEnd();
+	if (!name.endsWith(")")) {
+		return name;
+	}
+	let depth = 0;
+	for (let index = name.length - 1; index >= 0; index--) {
+		if (name[index] === ")") {
+			depth++;
+		} else if (name[index] === "(" && --depth === 0) {
+			return name.slice(0, index);
+		}
+	}
+	return name;
+}
+
+/**
+ * The keys to find a city by: the full name, then the name without a district in
+ * parentheses at its end. DB-IP writes "Seattle (Downtown Seattle)" for a district of Seattle.
+ */
+function cityKeys(city: string): string[] {
+	const fullKey = normalizePlaceName(city);
+	const cityKey = normalizePlaceName(withoutDistrict(city));
+	return cityKey === fullKey || cityKey === "" ? [fullKey] : [fullKey, cityKey];
+}
+
+/**
+ * The resolver tries these steps in sequence and stops at the first step that finds a place:
+ *
+ * 1. The name or the ASCII name of a place is the city name.
+ * 2. The name or the ASCII name is the city name without a district in parentheses.
+ * 3. An alternate name of a populated place is the city name.
+ * 4. An alternate name is the city name without a district in parentheses.
+ *
+ * Each step applies the same region check and the same distance limit.
+ */
 export function createGeonameIdResolver(
 	db: Database.Database,
 	maxDistanceKm = DEFAULT_MAX_DISTANCE_KM,
 	zeroCoordinatesAreKnown = false,
 ): GeonameIdResolver {
 	const admin1Names = loadAdmin1Names(db);
-	const candidatesStmt = db.prepare(
-		`SELECT geonameId, admin1Code, lat, lng, population FROM geonames_places WHERE countryCode = ? AND nameKey = ?
-		 UNION SELECT geonameId, admin1Code, lat, lng, population FROM geonames_places WHERE countryCode = ? AND asciiNameKey = ?`,
+	const columns = "geonameId, admin1Code, lat, lng, population";
+	const nameStmt = db.prepare(
+		`SELECT ${columns} FROM geonames_places WHERE countryCode = ? AND nameKey = ?
+		 UNION SELECT ${columns} FROM geonames_places WHERE countryCode = ? AND asciiNameKey = ?`,
 	);
+	const alternateStmt = db.prepare(
+		`SELECT ${columns} FROM geonames_places WHERE geonameId IN
+		 (SELECT geonameId FROM geonames_place_alternates WHERE countryCode = ? AND nameKey = ?)`,
+	);
+	// The steps are in the sequence of their precision. A later step cannot change the result of an earlier step.
+	const steps = [
+		(country: string, key: string) =>
+			nameStmt.all(country, key, country, key) as PlaceCandidate[],
+		(country: string, key: string) =>
+			alternateStmt.all(country, key) as PlaceCandidate[],
+	];
 	const cache = new Map<string, number>();
 
 	function lookup(
@@ -56,37 +108,42 @@ export function createGeonameIdResolver(
 		lat: number,
 		lng: number,
 	): number {
-		const cityKey = normalizePlaceName(city);
-		let candidates = candidatesStmt.all(
-			country,
-			cityKey,
-			country,
-			cityKey,
-		) as PlaceCandidate[];
-
 		// A region that names one of the country's first-order divisions must be the
 		// place's division; an unknown or ambiguous region name constrains nothing.
 		const admin1Code = admin1ForRegion(admin1Names, country, region);
-		if (admin1Code !== undefined) {
-			candidates = candidates.filter(
-				(candidate) => candidate.admin1Code === admin1Code,
-			);
+
+		/** The nearest of the candidates that the region and the distance limit permit, or 0. */
+		function nearest(candidates: PlaceCandidate[]): number {
+			const consistent = candidates
+				.filter(
+					(candidate) =>
+						admin1Code === undefined || candidate.admin1Code === admin1Code,
+				)
+				.map((candidate) => ({
+					candidate,
+					distance: haversineDistance(lat, lng, candidate.lat, candidate.lng),
+				}))
+				.filter((entry) => entry.distance <= maxDistanceKm)
+				.sort(
+					(a, b) =>
+						a.distance - b.distance ||
+						b.candidate.population - a.candidate.population ||
+						a.candidate.geonameId - b.candidate.geonameId,
+				);
+
+			return consistent[0]?.candidate.geonameId ?? 0;
 		}
 
-		const consistent = candidates
-			.map((candidate) => ({
-				candidate,
-				distance: haversineDistance(lat, lng, candidate.lat, candidate.lng),
-			}))
-			.filter((entry) => entry.distance <= maxDistanceKm)
-			.sort(
-				(a, b) =>
-					a.distance - b.distance ||
-					b.candidate.population - a.candidate.population ||
-					a.candidate.geonameId - b.candidate.geonameId,
-			);
-
-		return consistent[0]?.candidate.geonameId ?? 0;
+		const keys = cityKeys(city);
+		for (const step of steps) {
+			for (const key of keys) {
+				const geonameId = nearest(step(country, key));
+				if (geonameId !== 0) {
+					return geonameId;
+				}
+			}
+		}
+		return 0;
 	}
 
 	return {

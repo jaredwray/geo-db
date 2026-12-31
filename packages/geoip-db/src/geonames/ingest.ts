@@ -43,7 +43,9 @@ export interface IngestGeoNamesOptions {
 
 const DEFAULT_URL =
 	"https://download.geonames.org/export/dump/allCountries.zip";
-const DEFAULT_FEATURE_CLASSES = ["P"];
+/** The GeoNames feature class of a city, a village, and each other populated place. */
+const POPULATED_PLACE_CLASS = "P";
+const DEFAULT_FEATURE_CLASSES = [POPULATED_PLACE_CLASS];
 
 /** A GeoNames run always carries its skipped count: a new run starts at 0 and a stored run reads the NOT NULL column. */
 type GeoNamesRun = IngestRun & { recordsSkipped: number };
@@ -338,7 +340,7 @@ export async function splitAndFilterFile(
 	const input = createReadStream(sourcePath);
 	const hash = createHash("sha256").update(
 		JSON.stringify({
-			version: 2,
+			version: 3,
 			chunkSize,
 			featureClasses: [...new Set(featureClasses)].sort(),
 		}),
@@ -400,6 +402,7 @@ export async function splitAndFilterFile(
  * Load one chunk: places of the wanted feature classes go to `geonames_places`, and
  * every first-order division goes to `geonames_admin1` under each of its names. A
  * line stored in neither table (a division without a country or code) is skipped.
+ * The alternate names of a populated place go to `geonames_place_alternates`.
  */
 export function processChunk(
 	db: Database.Database,
@@ -415,6 +418,9 @@ export function processChunk(
 	);
 	const insertAdmin1Stmt = db.prepare(
 		"INSERT OR IGNORE INTO geonames_admin1 (countryCode, nameKey, admin1Code, geonameId, preferred) VALUES (?, ?, ?, ?, ?)",
+	);
+	const insertAlternateStmt = db.prepare(
+		"INSERT OR IGNORE INTO geonames_place_alternates (countryCode, nameKey, geonameId) VALUES (?, ?, ?)",
 	);
 
 	let batch: GeoNamePlace[] = [];
@@ -436,6 +442,9 @@ export function processChunk(
 				place.asciiNameKey,
 				place.timezone,
 			);
+			for (const key of place.alternateKeys) {
+				insertAlternateStmt.run(place.countryCode, key, place.geonameId);
+			}
 		}
 	});
 
@@ -571,6 +580,9 @@ export function parseGeoNameLine(fields: string[]): GeoNamePlace {
 		);
 	}
 
+	const nameKey = normalizePlaceName(name);
+	const asciiNameKey = normalizePlaceName(asciiName);
+
 	return {
 		geonameId: Number.parseInt(fields[0], 10) || 0,
 		countryCode,
@@ -579,10 +591,27 @@ export function parseGeoNameLine(fields: string[]): GeoNamePlace {
 		lat: coordinates.lat,
 		lng: coordinates.lng,
 		population: Number.parseInt(fields[14], 10) || 0,
-		nameKey: normalizePlaceName(name),
-		asciiNameKey: normalizePlaceName(asciiName),
+		nameKey,
+		asciiNameKey,
+		// The matcher finds a place only in its country, and it uses these keys only for a populated place.
+		alternateKeys:
+			countryCode !== "" && fields[6] === POPULATED_PLACE_CLASS
+				? alternateNameKeys(fields[3], new Set([nameKey, asciiNameKey]))
+				: [],
 		timezone,
 	};
+}
+
+/** The distinct keys of a comma-separated alternate name field, without the blank key and the primary keys. */
+function alternateNameKeys(field: string, primary: Set<string>): string[] {
+	return [
+		...new Set(
+			field
+				.split(",")
+				.map(normalizePlaceName)
+				.filter((key) => key !== "" && !primary.has(key)),
+		),
+	];
 }
 
 /** Whether a GeoNames line describes a first-order administrative division. */
@@ -613,15 +642,7 @@ export function parseAdmin1Line(fields: string[]): GeoNameAdmin1 | undefined {
 			[name, fields[2] || name].map(normalizePlaceName).filter(Boolean),
 		),
 	];
-	const preferred = new Set(nameKeys);
-	const alternateKeys = [
-		...new Set(
-			(fields[3] || "")
-				.split(",")
-				.map(normalizePlaceName)
-				.filter((key) => key !== "" && !preferred.has(key)),
-		),
-	];
+	const alternateKeys = alternateNameKeys(fields[3], new Set(nameKeys));
 
 	return {
 		geonameId: Number.parseInt(fields[0], 10) || 0,

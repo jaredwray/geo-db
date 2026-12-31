@@ -150,6 +150,34 @@ describe("parseGeoNameLine", () => {
 		expect(result.asciiNameKey).toBe("zurich");
 	});
 
+	it("keys the distinct alternate names of a populated place in a known country", () => {
+		const fields = [
+			"5128581",
+			"New York City",
+			"New York City",
+			"New York,NYC,,new york city,Nueva  York,NEW YORK,纽约",
+			"40.71427",
+			"-74.00597",
+			"P",
+			"PPL",
+			"US",
+			"",
+			"NY",
+		];
+		// The blank name, the name of the place, and the second "New York" are not in the list.
+		expect(parseGeoNameLine(fields).alternateKeys).toEqual([
+			"new york",
+			"nyc",
+			"nueva york",
+			"纽约",
+		]);
+		// The matcher uses alternate names only for a populated place, and only in its country.
+		expect(
+			parseGeoNameLine(fields.with(6, "A").with(7, "ADM2")).alternateKeys,
+		).toEqual([]);
+		expect(parseGeoNameLine(fields.with(8, "")).alternateKeys).toEqual([]);
+	});
+
 	it("should handle missing fields with defaults", () => {
 		const fields = [
 			"",
@@ -567,7 +595,7 @@ describe("splitAndFilterFile", () => {
 		writeFileSync(sourcePath, source);
 		const identity = createHash("sha256")
 			.update(
-				JSON.stringify({ version: 2, chunkSize: 300, featureClasses: ["P"] }),
+				JSON.stringify({ version: 3, chunkSize: 300, featureClasses: ["P"] }),
 			)
 			.update(source)
 			.digest("hex");
@@ -707,6 +735,30 @@ describe("processChunk", () => {
 			.prepare("SELECT COUNT(*) as count FROM geonames_places")
 			.get() as { count: number };
 		expect(count.count).toBe(2);
+	});
+
+	it("stores a populated place under each of its alternate names", () => {
+		const chunkPath = path.join(TEST_DATA_DIR, "alternates.txt");
+		const place = (id: number, alternates: string) =>
+			`${id}\tNew York City\tNew York City\t${alternates}\t40.71427\t-74.00597\tP\tPPL\tUS\t\tNY`;
+		// The second line has the same place again, as a second import of a chunk has.
+		writeFileSync(
+			chunkPath,
+			`${place(5128581, "New York,NYC")}\n${place(5128581, "New York,NYC")}\n${place(7, "New York")}\n`,
+		);
+
+		expect(processChunk(db, chunkPath, 2).processed).toBe(3);
+		expect(
+			db
+				.prepare(
+					"SELECT * FROM geonames_place_alternates ORDER BY nameKey, geonameId",
+				)
+				.all(),
+		).toEqual([
+			{ countryCode: "US", nameKey: "new york", geonameId: 7 },
+			{ countryCode: "US", nameKey: "new york", geonameId: 5128581 },
+			{ countryCode: "US", nameKey: "nyc", geonameId: 5128581 },
+		]);
 	});
 
 	it("should handle batch boundary correctly", () => {
