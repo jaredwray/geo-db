@@ -1,6 +1,32 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { sha256 } from "../src/files.js";
+
+/** Wait for the animations that end. The text of the home page appears with one. */
+const settle = (page: Page) =>
+	page.evaluate(() =>
+		Promise.all(
+			document
+				.getAnimations()
+				.filter(
+					(animation) =>
+						animation.timeline === document.timeline &&
+						animation.effect?.getComputedTiming().endTime !== Infinity,
+				)
+				.map((animation) => animation.finished),
+		),
+	);
+const movingParts = (page: Page) =>
+	page.evaluate(
+		() =>
+			document
+				.getAnimations()
+				.filter(
+					(animation) =>
+						animation.playState === "running" &&
+						animation.effect?.getComputedTiming().endTime === Infinity,
+				).length,
+	);
 
 for (const theme of ["light", "dark"] as const) {
 	for (const width of [390, 1440]) {
@@ -24,7 +50,7 @@ for (const theme of ["light", "dark"] as const) {
 				await page.goto(`/${state}/`);
 				await expect(page).toHaveTitle("geo-db.org");
 				await expect(page.locator("h1")).toContainText(
-					"A location is an estimate",
+					"IP geolocation. Open by design.",
 				);
 				if (state === "empty") {
 					await expect(
@@ -76,6 +102,7 @@ for (const theme of ["light", "dark"] as const) {
 					paths.add(`/${state}/${release.path}index.html`);
 				for (const path of paths) {
 					await page.goto(path);
+					await settle(page);
 					expect(
 						await page.evaluate(
 							() => document.documentElement.scrollWidth <= window.innerWidth,
@@ -108,6 +135,7 @@ for (const theme of ["light", "dark"] as const) {
 					}
 				}
 				await page.goto(`/${state}/`);
+				await settle(page);
 				await page.screenshot({
 					path: info.outputPath(`${state}.png`),
 					fullPage: true,
@@ -147,7 +175,57 @@ test("works with JavaScript disabled and returns real 404s", async ({
 		expect((await request.get(`/latest/${path}`)).status()).toBe(404);
 	await context.close();
 });
-test("the production Worker shows the published release without a script", async ({
+test("the globe turns, and a visitor can turn it by hand or stop it", async ({
+	page,
+}) => {
+	const turn = () =>
+		page
+			.locator(".globe-land")
+			.evaluate((globe) => getComputedStyle(globe).transform);
+	await page.goto("/empty/");
+	await settle(page);
+	const first = await turn();
+	await expect.poll(turn).not.toBe(first);
+	expect(await movingParts(page)).toBeGreaterThan(0);
+	const angle = () =>
+		page.locator(".globe-land").evaluate((globe) => {
+			const matrix = new DOMMatrix(getComputedStyle(globe).transform);
+			return (Math.atan2(-matrix.m13, matrix.m11) * 180) / Math.PI;
+		});
+	const box = await page.locator(".stage").boundingBox();
+	if (!box) throw new Error("The globe has no box");
+	const [x, y] = [box.x + box.width / 2, box.y + box.height * 0.6];
+	await page.mouse.move(x, y);
+	await page.mouse.down();
+	const before = await angle();
+	await page.mouse.move(x + box.width / 6, y, { steps: 8 });
+	const turned = () =>
+		angle().then((now) => (((now - before) % 360) + 360) % 360);
+	await expect.poll(turned).toBeGreaterThan(15);
+	expect(await turned()).toBeLessThan(90);
+	await page.mouse.up();
+	await page.getByLabel("Pause motion").check();
+	await expect.poll(() => movingParts(page)).toBe(0);
+	// A visitor who asks the system for less motion gets a globe that does not move.
+	await page.getByLabel("Pause motion").uncheck();
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await expect.poll(() => movingParts(page)).toBe(0);
+	await expect(page.getByLabel("Pause motion")).toBeHidden();
+	await expect(page.locator(".globe-land svg").first()).toBeAttached();
+});
+test("the pages use the fonts of the site", async ({ page }) => {
+	for (const path of ["/latest/", "/latest/reports/index.html"]) {
+		await page.goto(path);
+		const loaded = await page.evaluate(async () => {
+			await document.fonts.ready;
+			return [...document.fonts]
+				.filter((font) => font.status === "loaded")
+				.map((font) => font.family.replaceAll('"', ""));
+		});
+		expect(new Set(loaded)).toEqual(new Set(["Geist", "Geist Mono"]));
+	}
+});
+test("the production Worker shows the published release under the content policy", async ({
 	page,
 	request,
 }) => {
@@ -156,7 +234,8 @@ test("the production Worker shows the published release without a script", async
 	page.on("console", (message) => {
 		if (message.type() === "error") errors.push(message.text());
 	});
-	const audit = async () => {
+	const audit = async (scripts: number) => {
+		await settle(page);
 		expect(
 			(
 				await new AxeBuilder({ page })
@@ -164,7 +243,7 @@ test("the production Worker shows the published release without a script", async
 					.analyze()
 			).violations,
 		).toEqual([]);
-		expect(await page.locator("script").count()).toBe(0);
+		expect(await page.locator("script").count()).toBe(scripts);
 	};
 	const home = await page.goto(`${origin}/`);
 	expect(home?.headers()).toMatchObject({
@@ -176,18 +255,18 @@ test("the production Worker shows the published release without a script", async
 		page.getByText("Latest verified release", { exact: true }),
 	).toBeVisible();
 	await expect(page.getByRole("link", { name: /^Download / })).toHaveCount(3);
-	await audit();
+	await audit(1);
 	// The Worker verifies the release metadata in the Cloudflare runtime.
 	await page.getByRole("link", { name: /Read this release/ }).click();
 	await expect(
 		page.getByRole("heading", { name: "Release verification" }),
 	).toBeVisible();
-	await audit();
+	await audit(0);
 	await page.getByRole("link", { name: "Release archive" }).click();
 	await expect(
 		page.getByRole("heading", { name: "Release archive" }),
 	).toBeVisible();
-	await audit();
+	await audit(0);
 	expect((await request.get(`${origin}/docs/formats/`)).status()).toBe(200);
 	// A later build reads these two files with `publishedSite`. They must agree.
 	const snapshot = await (await request.get(`${origin}/snapshot.json`)).json();

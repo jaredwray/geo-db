@@ -23,9 +23,12 @@ export const compatibilityDate = "2026-10-24";
 
 export const assetIgnore = "**/.DS_Store\n**/.git\n**/node_modules\n";
 
-/** The site has no script. A browser must not run one. */
+/** The one script of the site. A page must not have a different script. */
+export const siteScript = '<script type="module" src="/site.js"></script>';
+
+/** A browser runs only the script files of the site. It does not run a script in a page. */
 export const contentSecurityPolicy =
-	"default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+	"default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 export function environmentName(value: string): Environment {
 	if ((environments as readonly string[]).includes(value))

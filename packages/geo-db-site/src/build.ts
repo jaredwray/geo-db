@@ -2,10 +2,12 @@ import {
 	cpSync,
 	mkdirSync,
 	mkdtempSync,
+	readFileSync,
 	rmSync,
 	symlinkSync,
 	writeFileSync,
 } from "node:fs";
+import { stripTypeScriptTypes } from "node:module";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -25,6 +27,7 @@ import {
 import { siteConfigSchema } from "./config.js";
 import { runDocula } from "./docula.js";
 import { cleanupAfter, encode, inventory, sha256 } from "./files.js";
+import { globeStyle } from "./globe.js";
 import { renderHome } from "./home.js";
 import { fetchLatest } from "./latest.js";
 import { publishedPages } from "./pages.js";
@@ -98,6 +101,11 @@ export async function buildSite(
 				}),
 			);
 			await (dependencies.render ?? runDocula)(content, output);
+			writeFileSync(join(output, "globe.css"), globeStyle());
+			writeFileSync(
+				join(output, "site.js"),
+				`${stripTypeScriptTypes(readFileSync(join(packageRoot, "src/client.ts"), "utf8"))}\nstartMotion(window);\n`,
+			);
 			const reports = join(output, "reports");
 			mkdirSync(reports);
 			for (const report of selection.reports) {
@@ -112,7 +120,11 @@ export async function buildSite(
 					encode({ schemaVersion: "1", ...report }),
 				);
 			}
-			writeFileSync(join(reports, "report.css"), reportStyle);
+			writeFileSync(
+				join(reports, "report.css"),
+				// The reports are in a different directory, thus the font paths change.
+				`${readFileSync(join(packageRoot, "content/public/fonts/fonts.css"), "utf8").replaceAll('url("', 'url("../fonts/')}${reportStyle}`,
+			);
 			writeFileSync(
 				join(reports, "index.html"),
 				renderReportIndex(

@@ -2,7 +2,7 @@
 
 `packages/geo-db-site` builds a static Docula 3.0.0 website around H1's [verified release reports](./PUBLIC_RELEASE_REPORTS.md). The home page contains downloads, sizes and hashes from the selected manifest. The version archive keeps every release the site has published: once published, a page stays published (see [Published pages](#published-pages)). Six guides cover first lookups, field mappings, benchmark methodology, source credits, updates/corrections and privacy/use. Cross-product navigation links net.info and Hyphen AI.
 
-The site has no client JavaScript, analytics, cookies or geolocation requests. A Cloudflare Worker adds the [current release](#current-release) to the static pages. The build can also read public metadata. The database artifacts themselves are not downloaded by the website builder; readers must verify downloaded bytes, and database publication still requires F2's complete artifact read-back. HTTPS origin configuration and manifest pins provide the trust boundary; a digest discovered from the same origin is an integrity binding, not an independent signature.
+The site has one small script, for motion on the home page. It has no analytics, cookies or geolocation requests. A Cloudflare Worker adds the [current release](#current-release) to the static pages. The build can also read public metadata. The database artifacts themselves are not downloaded by the website builder; readers must verify downloaded bytes, and database publication still requires F2's complete artifact read-back. HTTPS origin configuration and manifest pins provide the trust boundary; a digest discovered from the same origin is an integrity binding, not an independent signature.
 
 ## Build and configuration
 
@@ -81,6 +81,32 @@ The Worker has these rules:
 `config/development.json` and `config/production.json` have no release settings, because the Worker reads the releases.
 A deployment thus does not need a published release. The e2e tests run the Worker in the Cloudflare runtime.
 
+## Design and motion
+
+CSS does the continuous motion. `src/client.ts` does the motion that needs a script:
+
+- A visitor can turn the globe by hand. A scroll also turns it.
+- Each section comes into view when the visitor scrolls to it.
+- A light goes with the pointer across the cells.
+
+The home page is the only page with a script, and it is complete without the script. The build removes the types from `src/client.ts` and writes `site.js`. The policy has `script-src 'self'`, thus a browser refuses a script in a page and a script from a different server. The script makes no request.
+
+- `content/public/site.css` has the design of the home page and the guides. `reportStyle` in `packages/geoip-db/src/reporting/render.ts` has the design of the report pages. Change the two together.
+- `src/globe.ts` makes the globe. The globe turns without the script. Its facets are flat images in a CSS 3D scene. The browser paints each facet one time and then turns the scene.
+- The build writes the positions of the facets to `globe.css`, because the policy also refuses inline styles.
+- The land data in `src/land.ts` comes from Natural Earth (public domain). The arcs and the places on the globe are an illustration. They do not show release data.
+- Each data source has one color. The globe, the pipeline, and the source credits use the same color.
+- The Geist fonts are in `content/public/fonts`, with their license. The policy permits fonts from the site only (`font-src 'self'`).
+
+These rules keep the motion accessible:
+
+- If the visitor asks the system for less motion, the globe does not move and the other motion stops.
+- The **Pause motion** control stops all continuous motion.
+- In these two conditions, the script adds no motion of its own. A visitor can still turn the globe by hand.
+- Without the script, all text is visible.
+
+`social.png` is the preview image for links. `social.svg` is its source. Install the Geist font before you change it to PNG.
+
 ## Snapshot boundary and reproducibility
 
 Use an operator-owned private output parent whose ancestors cannot be modified by other users. This is a prerequisite, not an ownership/ACL check performed by the CLI. The CLI creates a missing parent with mode 0700; it does not repair permissions of an existing directory. Inputs, templates, metadata scratch and generated output initially live under a unique `.site-*` staging directory.
@@ -118,7 +144,7 @@ Before enabling refresh, approve the public origin and retained pins, run latest
 
 Cloudflare Workers hosts the static files. The `deploy-geodb-development` workflow deploys `main` to `https://dev.geo-db.org`. The `deploy-geodb` workflow deploys a release tag to `https://geo-db.org`.
 
-The `prepare` command of `packages/site-host` copies the built site and writes the response headers. It stops if a page contains a script.
+The `prepare` command of `packages/site-host` copies the built site and writes the response headers. It stops if a page contains a script that is not `/site.js`.
 
 To roll back the site, start `deploy-geodb` by hand and select an older release tag. The Worker of that tag reads the current `index.json`. Tag `v0.1.0` has no Worker. A database rollback is a separate operation. See [release publication](./RELEASE_PUBLICATION.md).
 
