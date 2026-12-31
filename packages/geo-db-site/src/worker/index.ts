@@ -13,6 +13,7 @@ import {
 	renderUnavailableDownloads,
 	replaceDownloads,
 } from "../home.js";
+import { reportTheme } from "../theme.js";
 import { cacheable, loadReleaseList, type PageCache } from "./release-list.js";
 
 interface Environment {
@@ -22,6 +23,7 @@ interface Environment {
 }
 
 const reportSeconds = 60 * 60;
+const theme = reportTheme("/");
 
 /** Verify the release metadata against its manifest hash before a page shows it. */
 async function readReport(
@@ -105,6 +107,7 @@ async function handleRequest(
 				list.releases,
 				list.currentReleaseId,
 				"This list has each published release. It changes when we publish a release.",
+				theme,
 			),
 		);
 	const release = list.releases.find((entry) =>
@@ -126,7 +129,7 @@ async function handleRequest(
 		const report = await readReport(origin, { releaseId, manifestSha256 });
 		const body =
 			name === ""
-				? renderReleasePage(report, origin)
+				? renderReleasePage(report, origin, theme)
 				: `${JSON.stringify({ schemaVersion: "1", ...report })}\n`;
 		await cache.put(key, cacheable(body, reportSeconds));
 		return respond(body, type);

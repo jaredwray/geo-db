@@ -264,6 +264,29 @@ it("escapes archive links, identifiers, timestamps and provenance at the renderi
 	}
 });
 
+it("has a script only if the site gives a theme", async () => {
+	const report = await read();
+	const origin = "https://releases.example/";
+	const theme = { control: "<i>control</i>", script: "/theme.js" };
+	for (const html of [
+		renderReleasePage(report, origin),
+		renderReportIndex([], null),
+	]) {
+		expect(html).not.toContain("<script");
+		expect(html).not.toContain("script-src");
+	}
+	for (const html of [
+		renderReleasePage(report, origin, theme),
+		renderReportIndex([], null, undefined, theme),
+	]) {
+		expect(html).toContain('<script src="/theme.js"></script>');
+		expect(html).toContain(
+			"script-src 'self' https://static.cloudflareinsights.com; connect-src 'self'; ",
+		);
+		expect(html).toContain("<i>control</i></header>");
+	}
+});
+
 it("describes the archive as its builder chose it", async () => {
 	const report = await read();
 	expect(renderReportIndex([archivedRelease(report)], null)).toContain(

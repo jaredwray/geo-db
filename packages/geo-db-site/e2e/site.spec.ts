@@ -160,6 +160,63 @@ for (const theme of ["light", "dark"] as const) {
 		});
 	}
 }
+test("a visitor selects a theme, and each page keeps it", async ({
+	page,
+}, info) => {
+	const color = () =>
+		page
+			.locator("body")
+			.evaluate((body) => getComputedStyle(body).backgroundColor);
+	const [white, black] = ["rgb(255, 255, 255)", "rgb(0, 0, 0)"];
+	const choice = (name: string) =>
+		page.getByRole("group", { name: "Color theme" }).getByLabel(name);
+	const cookie = async () =>
+		(await page.context().cookies()).map(({ name, value, path }) => ({
+			name,
+			value,
+			path,
+		}));
+	await page.emulateMedia({ colorScheme: "light" });
+	await page.goto("/latest/");
+	await expect(choice("System")).toBeChecked();
+	expect(await color()).toBe(white);
+	await page.emulateMedia({ colorScheme: "dark" });
+	expect(await color()).toBe(black);
+	expect(await cookie()).toEqual([]);
+
+	await page.emulateMedia({ colorScheme: "light" });
+	await choice("Dark").check();
+	expect(await color()).toBe(black);
+	expect(await cookie()).toEqual([{ name: "theme", value: "dark", path: "/" }]);
+	await settle(page);
+	await page.screenshot({ path: info.outputPath("dark.png") });
+	for (const path of ["docs/privacy/", "reports/index.html"]) {
+		await page.goto(`/latest/${path}`);
+		await expect(choice("Dark")).toBeChecked();
+		expect(await color()).toBe(black);
+		await page.screenshot({
+			path: info.outputPath(`${path.split("/")[0]}.png`),
+		});
+	}
+	await page.getByRole("rowheader").getByRole("link").first().click();
+	await expect(choice("Dark")).toBeChecked();
+	expect(await color()).toBe(black);
+
+	// A visitor can also use the arrow keys.
+	await choice("Dark").focus();
+	await page.keyboard.press("ArrowLeft");
+	await expect(choice("Light")).toBeChecked();
+	await page.emulateMedia({ colorScheme: "dark" });
+	expect(await color()).toBe(white);
+	await page.goBack();
+	await expect(choice("Light")).toBeChecked();
+	expect(await color()).toBe(white);
+	await choice("System").check();
+	expect(await color()).toBe(black);
+	expect(await cookie()).toEqual([
+		{ name: "theme", value: "system", path: "/" },
+	]);
+});
 test("works with JavaScript disabled and returns real 404s", async ({
 	browser,
 	request,
@@ -167,6 +224,7 @@ test("works with JavaScript disabled and returns real 404s", async ({
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();
 	await page.goto("http://127.0.0.1:4187/latest/");
+	await expect(page.locator(".theme")).toBeHidden();
 	await page.getByRole("link", { name: "Read the quick start" }).click();
 	await expect(
 		page.getByRole("heading", { name: "Getting started", exact: true }),
@@ -255,18 +313,18 @@ test("the production Worker shows the published release under the content policy
 		page.getByText("Latest verified release", { exact: true }),
 	).toBeVisible();
 	await expect(page.getByRole("link", { name: /^Download / })).toHaveCount(3);
-	await audit(1);
+	await audit(2);
 	// The Worker verifies the release metadata in the Cloudflare runtime.
 	await page.getByRole("link", { name: /Read this release/ }).click();
 	await expect(
 		page.getByRole("heading", { name: "Release verification" }),
 	).toBeVisible();
-	await audit(0);
+	await audit(1);
 	await page.getByRole("link", { name: "Release archive" }).click();
 	await expect(
 		page.getByRole("heading", { name: "Release archive" }),
 	).toBeVisible();
-	await audit(0);
+	await audit(1);
 	expect((await request.get(`${origin}/docs/formats/`)).status()).toBe(200);
 	// A later build reads these two files with `publishedSite`. They must agree.
 	const snapshot = await (await request.get(`${origin}/snapshot.json`)).json();

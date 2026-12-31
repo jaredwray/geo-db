@@ -1,49 +1,30 @@
 /*
  * CSS does the continuous motion. src/client.ts does the motion that needs a script.
  * --tone is the color of a data source: 1 is locations, 2 is places, 3 is networks.
+ * light-dark() has the light color and then the dark color. theme.css has the theme control.
  */
 :root {
 	color-scheme: light dark;
-	--bg: #fff;
-	--raised: #fafafa;
-	--ink: #0a0a0a;
-	--muted: #5c5c5c;
-	--line: #e6e6e6;
-	--line-strong: #c4c4c4;
-	--accent: #0062d6;
-	--on-ink: #fff;
-	--locations: #0062d6;
-	--places: #c4126f;
-	--networks: #a34a00;
-	--globe-top: #fff;
-	--globe-edge: #e9edf3;
-	--globe-dot: #3d3d3d;
-	--globe-air: rgba(0, 98, 214, 0.26);
-	--globe-shade: rgba(255, 255, 255, 0.75);
+	--bg: light-dark(#fff, #000);
+	--raised: light-dark(#fafafa, #0a0a0a);
+	--ink: light-dark(#0a0a0a, #ededed);
+	--muted: light-dark(#5c5c5c, #a1a1a1);
+	--line: light-dark(#e6e6e6, #242424);
+	--line-strong: light-dark(#c4c4c4, #4a4a4a);
+	--accent: light-dark(#0062d6, #52a8ff);
+	--on-ink: light-dark(#fff, #000);
+	--locations: light-dark(#0062d6, #38bdf8);
+	--places: light-dark(#c4126f, #ff5ca8);
+	--networks: light-dark(#a34a00, #ffb224);
+	--globe-top: light-dark(#fff, #17181d);
+	--globe-edge: light-dark(#e9edf3, #020203);
+	--globe-dot: light-dark(#3d3d3d, #e4e4e4);
+	--globe-air: light-dark(rgba(0, 98, 214, 0.26), rgba(82, 168, 255, 0.5));
+	--globe-shade: light-dark(rgba(255, 255, 255, 0.75), rgba(0, 0, 0, 0.62));
 	--sans: Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
 	--mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 	--ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 	--gutter: 32px;
-}
-@media (prefers-color-scheme: dark) {
-	:root {
-		--bg: #000;
-		--raised: #0a0a0a;
-		--ink: #ededed;
-		--muted: #a1a1a1;
-		--line: #242424;
-		--line-strong: #4a4a4a;
-		--accent: #52a8ff;
-		--on-ink: #000;
-		--locations: #38bdf8;
-		--places: #ff5ca8;
-		--networks: #ffb224;
-		--globe-top: #17181d;
-		--globe-edge: #020203;
-		--globe-dot: #e4e4e4;
-		--globe-air: rgba(82, 168, 255, 0.5);
-		--globe-shade: rgba(0, 0, 0, 0.62);
-	}
 }
 .tone-1 { --tone: var(--locations); }
 .tone-2 { --tone: var(--places); }
@@ -71,11 +52,11 @@ code, pre { font-family: var(--mono); overflow-wrap: anywhere; }
 /* Header */
 .site-header { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: saturate(180%) blur(14px); }
 .site-header-row, .frame, .site-footer-row, .docs-layout { width: min(100% - 32px, 1200px); margin-inline: auto; }
-.site-header-row { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
+.site-header-row { display: flex; align-items: center; gap: 12px; min-height: 64px; }
 .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; font-size: 1.05rem; letter-spacing: -0.035em; text-decoration: none; }
 .brand img { border-radius: 7px; box-shadow: 0 0 0 1px var(--line); }
 .brand span { margin-left: -9px; font-weight: 400; color: var(--muted); }
-.site-header nav { display: flex; gap: 2px; font-size: 0.875rem; }
+.site-header nav { display: flex; gap: 2px; margin-left: auto; font-size: 0.875rem; }
 .site-header nav a { padding: 6px 12px; border-radius: 999px; color: var(--muted); text-decoration: none; transition: color 0.15s, background 0.15s; }
 .site-header nav a:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
 
@@ -119,10 +100,9 @@ code, pre { font-family: var(--mono); overflow-wrap: anywhere; }
 
 /* Hero */
 .hero { overflow: hidden; text-align: center; }
-.hero-text { position: relative; z-index: 2; padding: 76px var(--gutter) 0; }
-.pill { display: inline-flex; align-items: center; gap: 9px; padding: 5px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font-size: 0.84rem; color: var(--muted); }
+.hero-text { position: relative; z-index: 2; padding: 104px var(--gutter) 0; }
 .status-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-.hero h1 { margin: 28px 0 24px; }
+.hero h1 { margin: 0 0 24px; }
 .hero h1 span, .hero h1 em { display: block; font-style: normal; }
 .hero h1 span { color: var(--muted); }
 .lede { max-width: 680px; margin-inline: auto; font-size: 1.1rem; line-height: 1.6; color: var(--muted); text-wrap: pretty; }
@@ -288,11 +268,11 @@ details code { display: block; margin-top: 6px; font-size: 0.72rem; }
 	:root { --gutter: 22px; }
 	.site-header { position: static; }
 	html { scroll-padding-top: 20px; }
-	.site-header-row { flex-direction: column; align-items: start; gap: 6px; padding: 14px 0 8px; }
-	.site-header nav { width: 100%; justify-content: space-between; }
+	.site-header-row { flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 14px 0 8px; }
+	.site-header nav { order: 1; width: 100%; justify-content: space-between; }
 	.site-header nav a { padding: 6px 0; }
 	.site-header nav a:hover { background: none; }
-	.hero-text { padding-top: 56px; }
+	.hero-text { padding-top: 72px; }
 	.lede { font-size: 1.02rem; }
 	.stage { --r: 64vw; }
 	.globe-arcs path { stroke-width: 5; }
@@ -316,7 +296,6 @@ details code { display: block; margin-top: 6px; font-size: 0.72rem; }
 	.hero-text > * { animation: enter 0.8s var(--ease) both; }
 	.hero-text > :nth-child(2) { animation-delay: 0.06s; }
 	.hero-text > :nth-child(3) { animation-delay: 0.12s; }
-	.hero-text > :nth-child(4) { animation-delay: 0.18s; }
 	.globe { animation: ascend 1.4s var(--ease) both; }
 	.wires .beam { animation: beam 3.2s linear infinite; }
 	.wires :nth-child(2) > .beam { animation-delay: -1.1s; }

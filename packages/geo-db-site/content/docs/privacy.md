@@ -3,7 +3,9 @@ title: Privacy & use
 order: 6
 ---
 
-These pages do not request access to your device's location and do not set cookies. Following a download or external link sends a request to that service. Hosting and download providers may receive normal request metadata, including an IP address.
+These pages do not request access to your device's location and do not set tracking cookies. The theme control in the header sets one cookie, `theme`, only when you change it. It contains `light`, `dark` or `system`, and it expires after one year. Your browser sends it to this site with each request. We do not use it to identify you.
+
+Following a download or external link sends a request to that service. Hosting and download providers may receive normal request metadata, including an IP address.
 
 ## Web analytics
 
