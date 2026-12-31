@@ -93,7 +93,7 @@ It also shows the free disk and the memory of the runner.
 | `incomplete` | All files are saved, but the policy or the benchmark has no approval. | Success with a warning in `build` and `replay`. Failure in `publish`. |
 | `failed` | A stage or a check failed. | Failure |
 
-The owner approved the current policy on December 30, 2026. A build with a policy that has no approval is `incomplete`.
+The owner approved the current policy on December 31, 2026. A build with a policy that has no approval is `incomplete`.
 
 R2 keeps the last 16 MiB of each log under `dispatches/`.
 The GitHub log shows the last 20 lines only after a failure. These lines can contain a source record or a file path.

@@ -474,3 +474,5 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-31 | The owner selected Cloudflare Web Analytics. The content policy permits its script, and the privacy page describes it. |
 | 2026-12-31 | Prepared the release `v0.2.0`. The GitHub release deploys the new site to `https://geo-db.org`. |
 | 2026-12-31 | The owner decided to start `geo-db-weekly-build` each Tuesday at 14:17 UTC. Added the schedule. |
+| 2026-12-31 | Added the time zone and the postal code to the public release. The SQLite schema is 3. The SQLite gzip file grows by 16.2%. |
+| 2026-12-31 | The owner approved the policy `release-validation-v2`. The limit for the growth of a file changed from 15% to 20%. |

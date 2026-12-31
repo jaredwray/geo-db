@@ -34,7 +34,7 @@ The command snapshots the actual Go verifier executable and checks its version/m
 - **Independent quality:** E1 evaluates candidate and baseline on the identical selected observations using the nested reviewed policy. Missing predictions stay in denominators. The nested policy's canonical JSON digest is reported inside the detailed benchmark result; the version-2 release report binds the entire outer policy's exact file digest.
 - **Release changes:** row/address coverage loss, unknown-field increases by both row and address count, coalesced range churn, artifact growth, build duration, peak process RSS, and peak scratch. Limits use integer basis points. IPv6 counts are decimal strings and comparisons use integer arithmetic, including single-address changes above JavaScript's safe-integer range. Churn counts added/removed/changed/unchanged coalesced intervals; it is not an estimate of affected people or traffic.
 
-An approved release policy requires an approved benchmark policy, calibration evidence, all release-change limits, and absolute resource budgets. The checked-in [policy](../packages/geoip-db/config/release-validation-policy-v1.json) has limits from the [calibration file](../packages/geoip-db/config/release-calibration-v1.json). `calibrationSha256` is the hash of that file. The owner approved the policy on December 30, 2026. A change to the policy needs a new approval. It uses `accuracyStatus: "not-measured"`; see the [benchmark guide](./QUALITY_BENCHMARK.md). Unsupported or unreviewed evidence cannot become passing merely because the files open successfully.
+An approved release policy requires an approved benchmark policy, calibration evidence, all release-change limits, and absolute resource budgets. The checked-in [policy](../packages/geoip-db/config/release-validation-policy-v2.json) has limits from the [calibration file](../packages/geoip-db/config/release-calibration-v1.json). `calibrationSha256` is the hash of that file. The owner approved the policy on December 31, 2026. A change to the policy needs a new approval. It uses `accuracyStatus: "not-measured"`; see the [benchmark guide](./QUALITY_BENCHMARK.md). Unsupported or unreviewed evidence cannot become passing merely because the files open successfully.
 
 ### Limits of the checked-in policy
 
@@ -46,7 +46,7 @@ The largest measured change is between the DB-IP editions of November and Decemb
 | Address decrease | 1.2% (IPv6 ASN) | 10% |
 | Increase of unknown fields | 0.8 percentage points | 5 percentage points |
 | Range churn | 56.6% (IPv6 locations) | 75% |
-| Growth of a file | Not measured | 15% |
+| Growth of a file | 16.2% (SQLite gzip, the change to schema 3) | 20% |
 | Growth of the build time | Not measured | 100% |
 | Growth of memory and scratch | Not measured | 50% |
 | Build time, without validation | 37 minutes | 2 hours |
