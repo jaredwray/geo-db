@@ -4,6 +4,8 @@ This is E1 of the database build plan. It evaluates a pinned canonical SQLite da
 
 The repository has no reviewed real-world benchmark or calibrated production accuracy floors. The checked-in [empty benchmark](../packages/geoip-db/config/benchmark-unseeded-v1.json) and [draft policy](../packages/geoip-db/config/quality-policy-v1.draft.json) intentionally produce an **incomplete** result. The draft sample counts, age, uncertainty, and network cap are starting configuration for review, not measured or approved quality targets. Its accuracy/regression thresholds remain unset. Synthetic fixtures and agreement with build-input providers cannot establish independent accuracy.
 
+The [location accuracy plan](./ACCURACY_VALIDATION_PLAN.md) gives the steps to add a real benchmark.
+
 ## Release without an accuracy measurement
 
 The policy field `accuracyStatus` has two values:

@@ -279,6 +279,7 @@ This review compared the December 29 database with the public locations of conne
 
 The owner selected option A for the first release on December 30, 2026. The policy field `accuracyStatus` controls the label.
 Option B stays the goal. Do it when RIPE NCC answers.
+The [location accuracy plan](./ACCURACY_VALIDATION_PLAN.md) gives the steps for option B.
 
 **The recommendation before this decision: do B. Use A only if RIPE NCC refuses.**
 

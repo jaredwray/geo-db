@@ -1,0 +1,221 @@
+# Location accuracy plan
+
+This plan completes option B of decision D6 in the [launch plan](./GEO_DB_LAUNCH_PLAN.md#d6-owner-decision-accuracy-evidence-for-the-first-release).
+Its goal is to measure location accuracy for each release.
+Then the site can remove this text: "We did not measure location accuracy for this release."
+
+## Summary
+
+- The code to measure accuracy exists. The evaluator, the policy, the reports, and the site label are complete.
+- The independent test data does not exist. The benchmark file is empty.
+- The site removes the text without a code change when a release has the status `measured`.
+- RIPE Atlas has sufficient data for a first benchmark. It includes home networks.
+- Two conditions come first: permission from the RIPE NCC, and a private location for the benchmark.
+
+Do not delete the text before a release has a result. The text is correct for the current release.
+
+## What we will claim
+
+| Claim | Decision |
+| --- | --- |
+| Correct country | Yes. |
+| Distance to the known location: within 50 km and within 100 km | Yes. |
+| Correct network (ASN) | Yes. |
+| Correct city name or region name | No. RIPE Atlas does not give a city name for each probe. |
+| Accuracy for mobile networks | No minimum. The sample is too small. The report shows the result. |
+| Accuracy for all internet users | No. The sample is not a random sample. |
+
+Show the result for home networks before the total. Data centers are the largest group in the total.
+
+## Test data
+
+### Sources
+
+| Source | Decision | Reason |
+| --- | --- | --- |
+| RIPE Atlas probes and anchors | Use first | A host sets each location. The terms require permission before commercial use. |
+| Observations from net.info users, with consent | Use second | We own this evidence. The contracts exist. It needs a retention policy. |
+| UNICEF Giga school connections | Examine | It has many mobile networks. We must first confirm access and the license. |
+| Geofeeds and cloud address lists | Do not use | DB-IP asks operators to send geofeeds. The test can compare the source with itself. |
+| MaxMind, IP2Location, and other databases | Do not use | They are estimates. Their licenses also have limits. |
+
+### Sample size
+
+We counted the public, connected RIPE Atlas probes on December 31, 2026.
+The API returned 15,046 probes. The count uses the filters below and a maximum of five addresses for each network.
+
+| Group | Addresses | Networks | Sufficient? |
+| --- | --- | --- | --- |
+| All | 4,745 | 2,069 | Yes |
+| IPv4 | 2,918 | 1,972 | Yes |
+| IPv6 | 1,827 | 1,359 | Yes |
+| Home | 1,683 | 754 | Yes |
+| Data center | 2,558 | 1,192 | Yes |
+| Office and academic | 374 | 262 | Yes, for a report |
+| Mobile | 130 | 77 | No, not for a minimum |
+
+### Filters
+
+The importer applies these filters before the review. The evaluator cannot find a location that came from a GeoIP database, thus the importer must remove it.
+
+1. Keep only public, connected probes that have an address, an ASN, and coordinates.
+2. Remove each probe with the tag `system-auto-geoip-city` or `system-auto-geoip-country`.
+   - RIPE Atlas set these locations from a GeoIP database. Thus they are not independent.
+   - On the count date, 2,218 probes had the city tag and 433 probes had the country tag.
+3. Remove each probe with the tag `system-geoloc-disputed`. On the count date, 109 probes had it.
+4. Remove each probe that cannot be at its stated location.
+   - Compare the round-trip time with the speed of light in fiber.
+   - [A 2024 study](https://arxiv.org/html/2409.19109v2) found that 1.5% of the probes fail this test. Half of them were more than 1,000 miles from the stated location.
+5. Set the network type from the tags of the host.
+   - `home` becomes `residential`.
+   - `datacentre`, and each anchor, becomes `hosting`.
+   - `office` and `academic` become `institutional`.
+   - `mobile`, `lte`, `4g`, and `5g` become `mobile`.
+   - A VPN tag becomes `vpn`. No tag, or tags that disagree, becomes `unknown`. The evaluator excludes these two types.
+6. Set the uncertainty to 5 km. RIPE Atlas moves each location by a maximum of 1 km. The host can also make a small error.
+7. Set the region and the city to `null`.
+
+### Independence test
+
+DB-IP can copy the locations of RIPE Atlas probes, because they are public. Then the result is too high.
+Do this test before the approval of the first policy:
+
+1. Take the probes that filter 4 removes. Their stated locations are false.
+2. Look up their addresses in the database.
+3. Count how many results are within 50 km of the false location.
+
+If many results agree with a false location, DB-IP possibly copies this data. Do not publish a result from this source.
+If few results agree, record the count in the calibration file. The test decreases the risk but does not prove independence.
+
+## Policy
+
+These values are proposals. The owner approves the final values after the calibration.
+
+| Setting | Proposal | Reason |
+| --- | --- | --- |
+| `accuracyStatus` | `measured` | It removes the text from the site. |
+| Required segments | All, IPv4, IPv6, residential, hosting | The sample is sufficient for each one. |
+| `minSamples` and `minNetworks` | 500 and 200 | The smallest required group has three times this size. |
+| Minimum rates | `lookup`, `country`, `within50km`, `within100km` | These are the claims in this plan. |
+| `maxSamplesPerNetwork` | 5 | One large network cannot control the result. |
+| `maxObservationAgeDays` | 45 | The data changes monthly. This value gives two weeks to correct a problem. |
+| `requireBaseline` | `false` for the first measured release, then `true` | The first run establishes the comparison. |
+
+Calculate each minimum from the current public release, before the candidate exists:
+
+1. Run `quality:report` with the current release and the new benchmark. The command can read its SQLite schema.
+2. For each required segment and metric, find the lower end of the 95% interval.
+3. Round it down to a full percent. This value is the minimum.
+4. Permit a maximum drop of 2 points for `country` and 4 points for the distance metrics.
+5. Record the inputs, the results, and the independence test in a calibration file.
+
+A minimum finds a release that is worse than usual. It does not state that the database is good.
+
+**A failed check stops the publication.** This is also true for a benchmark that is too old.
+Thus the monthly refresh needs an alert at 35 days.
+
+## Privacy
+
+The benchmark contains IP addresses and approximate home locations. It must not be public.
+
+- `download.geo-db.org` makes the full bucket readable. We read a file in `runs/` without a login on December 31, 2026.
+- The build copies the benchmark to `runs/<release-id>/inputs/`. The public file `execution.json` gives its exact key.
+- Thus add the WAF rule in [D3](./GEO_DB_LAUNCH_PLAN.md#d3-use-one-bucket-and-downloadgeo-dborg) **before** the first upload of a benchmark.
+- Do not commit a benchmark to the repository. Commit only its key, hash, and size in `weekly-build.json`.
+- The public report has only totals. It has no IP address and no location.
+
+## Work
+
+An **[owner]** task needs account access or a decision. A **[code]** task needs a pull request.
+
+### Step 1. Permission and privacy
+
+- [ ] **[owner]** Send the message below to `atlas@ripe.net`.
+- [ ] **[owner]** Add the WAF rule. Then make sure that a file in `runs/` returns 403 and a release file returns 200.
+- [ ] **[owner]** Approve the claims and the policy proposals in this plan.
+
+> We publish geo-db.org, a free IP location database with the license CC BY 4.0. A company sponsors the project.
+> We want to compare each release with the public locations of RIPE Atlas probes and anchors.
+> We will publish only totals, for example the percentage of correct countries for each network type.
+> We will not publish probe data, IP addresses, or locations. We will not use the data to improve the database.
+> We will credit RIPE Atlas. Do you permit this use? Which credit text do you prefer?
+
+Exit: the RIPE NCC gives permission in writing, and the benchmark location is private.
+
+### Step 2. Importer
+
+- [ ] **[code]** Add `quality:import-atlas`. It downloads the probes, saves the source file and its hash, applies the filters, and writes a benchmark file.
+- [ ] **[code]** Write a private summary. It gives the count for each filter, network type, and country.
+- [ ] **[code]** Add the independence test.
+- [ ] **[code]** Use synthetic probes in the tests. Do not put real probe data in the repository.
+
+The importer writes each record with the review state `pending`.
+A separate command records the approval of the owner for the full file.
+The current contracts and the evaluator need no change.
+
+Exit: `quality:report` gives a result for the current public release with a real benchmark.
+
+### Step 3. Calibration
+
+- [ ] **[code]** Run the calibration and the independence test. Write the calibration file.
+- [ ] **[code]** Add `release-validation-policy-v3.json` with the new quality policy.
+- [ ] **[owner]** Approve the benchmark and the policy.
+
+Exit: an approved policy has the status `measured`.
+
+### Step 4. Site text
+
+Deploy the site before the first measured release.
+
+- [ ] **[code]** Home page: replace the notice with one line that links to the result. The page shows no text for a measured release now.
+- [ ] **[code]** Method page: replace the "Not measured" paragraph. State the source, the filters, and the limits of the sample.
+- [ ] **[code]** Sources page: credit RIPE Atlas as test data. State that the database does not contain it.
+- [ ] **[code]** Release report: show home networks first. Show the metrics without data as "Not tested".
+
+Proposed home page text: "We tested this release against known locations. See the results and their limits."
+
+### Step 5. First measured release
+
+- [ ] **[code]** Upload the benchmark. Change the two pins in `weekly-build.json`.
+- [ ] Run the workflow in `build` mode. Read the report.
+- [ ] Run the workflow in `publish` mode.
+- [ ] Make sure that the home page does not show the old text.
+
+Earlier releases keep the label "Not measured" in the archive. We did not measure them, and their reports do not change.
+
+Exit: `https://geo-db.org` shows a measured release.
+
+### Step 6. Operation
+
+- [ ] **[code]** Add a monthly workflow. It imports new data and opens a pull request with the new pins and the summary.
+- [ ] **[owner]** Approve each new benchmark.
+- [ ] **[code]** Send an alert when the benchmark is more than 35 days old.
+- [ ] **[code]** Set `requireBaseline` to `true` after the first measured release.
+- [ ] **[owner]** Decide if net.info asks users to share a location for this test. Approve the retention policy first.
+
+## If the RIPE NCC refuses
+
+Keep the text on the site. Start with these two sources:
+
+1. Ask net.info users to confirm or correct their location, with consent. This source includes home and mobile networks.
+2. Rent small servers in known data centers for a short time. This source is quick, but it covers only data centers.
+
+A `measured` policy needs sufficient samples in each required segment. Servers alone are not sufficient for a claim about home networks.
+
+## Risks
+
+| Risk | Control |
+| --- | --- |
+| DB-IP copies RIPE Atlas locations. | Do the independence test. Add net.info observations later. |
+| The sample has too many probes from Europe and from technical users. | State this limit beside the result. Show the result for each country. |
+| A host moves a probe and does not change its location. | Use filters 3 and 4. Import new data each month. |
+| The benchmark becomes old and stops the weekly release. | Use a limit of 45 days and an alert at 35 days. |
+| A person uses the result as a promise for one address. | Keep the text about estimates on the site. |
+
+## Sources for this plan
+
+- [RIPE Atlas terms, version 3.5](https://www.ripe.net/about-us/legal/ripe-atlas-service-terms-and-conditions/), article 4.5: commercial use needs prior permission.
+- [DB-IP questions and answers](https://db-ip.com/faq.php): DB-IP accepts geofeeds. The Lite files have lower accuracy than the paid files.
+- [Trust, But Verify, Operator-Reported Geolocation](https://arxiv.org/html/2409.19109v2): the errors in RIPE Atlas locations.
+- [Lost in the Prefix](https://arxiv.org/abs/2605.21937): a 2026 test of DB-IP Lite with RIPE Atlas and UNICEF Giga data.
+- [RIPE Atlas Measurements and Geolocation Providers](https://arxiv.org/abs/2610.27318): a provider can copy the public probe locations.
