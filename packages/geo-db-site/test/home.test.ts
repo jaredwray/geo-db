@@ -1,7 +1,7 @@
 import type { PublicReport } from "@geo-db/geoip-db/reporting";
 import { expect, it } from "vitest";
 import { renderHome, replaceDownloads } from "../src/home.js";
-import { type Selection, selectReleases } from "../src/releases.js";
+import { selectReleases } from "../src/releases.js";
 import { checkedAt, empty, fixtures, pointer } from "./fixtures.js";
 
 const data = fixtures();
@@ -17,8 +17,8 @@ it.each(["empty", "archive"] as const)(
 		});
 		expect(html).toContain(
 			state === "empty"
-				? "Downloads are not available yet"
-				: "No current release has been selected",
+				? "No releases yet"
+				: "You can still download earlier releases",
 		);
 		expect(html).not.toContain("Download City MMDB");
 	},
@@ -41,9 +41,13 @@ it.each(["latest", "pinned", "fallback"] as const)(
 		expect(html).toContain("Download City MMDB");
 		expect(html).toContain("Download ASN MMDB");
 		expect(html).toContain("Download SQLite");
-		expect(html.includes("Published ")).toBe(state === "latest");
-		expect(html.includes("pinned fallback")).toBe(state === "fallback");
-		expect(html.includes("discovery is disabled")).toBe(state === "pinned");
+		expect(html.includes("Published Sep 22, 2026 UTC")).toBe(
+			state === "latest",
+		);
+		expect(html.includes("an earlier release that passed our checks")).toBe(
+			state === "fallback",
+		);
+		expect(html.includes("always shows this version")).toBe(state === "pinned");
 		for (const artifact of Object.values(data.current.manifest.artifacts))
 			expect(html).toContain(artifact.sha256);
 	},
@@ -64,7 +68,9 @@ it.each([
 		if (selection.current)
 			selection.current.report.accuracyStatus = accuracyStatus;
 		expect(
-			renderHome(data.config, selection).includes("Accuracy not measured."),
+			renderHome(data.config, selection).includes(
+				"We did not measure location accuracy for this release.",
+			),
 		).toBe(labelled);
 	},
 );
@@ -86,6 +92,7 @@ it("shows the size of each download in MB, or in GB from one gigabyte", async ()
 			([, size]) => size,
 		),
 	).toEqual(["138 MB", "14.1 MB", "1.83 GB"]);
+	expect(html).toContain("137,513,489 bytes");
 });
 it("credits and links each data source and its license before a release exists", () => {
 	const html = renderHome(empty, {
@@ -105,15 +112,17 @@ it("credits and links each data source and its license before a release exists",
 	])
 		expect(html).toContain(`href="${link}"`);
 });
-it("escapes HTML and Handlebars delimiters in data before compiling the partial", () => {
-	const selection: Selection = {
-		state: "empty",
-		checkedAt: '<img src=x> {{secret}} & "quoted"',
-		current: null,
-		publishedAt: null,
-		reports: [],
-	};
-	const html = renderHome(empty, selection);
+it("escapes HTML and Handlebars delimiters in the release ID", async () => {
+	const selection = await selectReleases(
+		data.config,
+		data.current.store,
+		data.directory,
+		checkedAt,
+		async () => pointer(data.current),
+	);
+	(selection.current as PublicReport).pin.releaseId =
+		'<img src=x> {{secret}} & "quoted"';
+	const html = renderHome(data.config, selection);
 	expect(html).toContain(
 		"&lt;img src=x&gt; &#123;&#123;secret&#125;&#125; &amp; &quot;quoted&quot;",
 	);

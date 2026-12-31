@@ -63,22 +63,20 @@ function open({ less = false } = {}) {
 		".globe-body": [new Part(".globe-body")],
 		".globe-turn, .globe-arcs span": turns.map((item) => new Part("", [item])),
 	});
-	const dots = [new Part("i"), new Part("i")];
-	const cells = [0, 1].map((index) =>
-		new Part(".cell", [], index ? { ".art-counts i": dots } : {}).add(
-			new Part("h3"),
-			new Part("p"),
-		),
+	const cells = [0, 1].map(() =>
+		new Part(".cell").add(new Part("h3"), new Part("p")),
 	) as [Part, Part];
-	const core = new Part(".core").add(new Part("strong"));
+	const heading = new Part(".section-heading").add(new Part("h2"));
 	new Part(".cells").add(...cells);
-	new Part(".pipeline").add(core);
+	new Part(".section").add(heading);
 	const pause = { checked: false };
 	const document = new Part("document", [], {
 		".stage": [stage],
 		"#pause-motion": [pause as unknown as Part],
-		".section-heading, .release-summary, .section .cell, .nodes, .core, .start":
-			[...cells, core],
+		".section-heading, .release-summary, .section .cell, .start": [
+			...cells,
+			heading,
+		],
 	});
 	const frames: ((now: number) => void)[] = [];
 	const observed = new Set<Part>();
@@ -102,9 +100,8 @@ function open({ less = false } = {}) {
 	startMotion(view as unknown as Parameters<typeof startMotion>[0]);
 	return {
 		cells,
-		core,
+		heading,
 		document,
-		dots,
 		frames,
 		globe,
 		observed,
@@ -207,9 +204,7 @@ it.each([
 	page.scroll(400);
 	page.look(page.cells[1]);
 	expect(page.frames).toHaveLength(0);
-	expect(
-		[...page.cells[1].children, ...page.dots].flatMap((p) => p.shown),
-	).toEqual([]);
+	expect(page.cells[1].children.flatMap((p) => p.shown)).toEqual([]);
 	// A visitor can still turn the globe, but it does not continue.
 	page.point("pointerdown", 0);
 	page.point("pointermove", 100, 0, 16);
@@ -226,14 +221,13 @@ it("shows each group one time, and its parts one after the other", () => {
 	const [first, second] = page.cells;
 	page.look(second, false);
 	expect(page.observed.has(second)).toBe(true);
-	for (const group of [first, second, page.core]) page.look(group);
+	for (const group of [first, second, page.heading]) page.look(group);
 	expect(page.observed.size).toBe(0);
 	const delays = (part: Part) =>
 		part.children.map((child) => child.shown.map(({ delay }) => delay));
 	expect(delays(first)).toEqual([[0], [60]]);
 	expect(delays(second)).toEqual([[90], [150]]);
-	expect(page.dots.map((dot) => dot.shown.length)).toEqual([1, 1]);
-	expect(page.core.shown).toHaveLength(1);
+	expect(delays(page.heading)).toEqual([[0]]);
 });
 
 it("puts the light of a cell at the pointer", () => {
@@ -246,11 +240,11 @@ it("puts the light of a cell at the pointer", () => {
 				clientY: { value: 70 },
 			}),
 		);
-	move(page.core);
+	move(page.heading);
 	move(page.cells[0]);
 	expect(Object.fromEntries(page.cells[0].styles)).toEqual({
 		"--x": "30px",
 		"--y": "20px",
 	});
-	expect(page.core.styles.size).toBe(0);
+	expect(page.heading.styles.size).toBe(0);
 });

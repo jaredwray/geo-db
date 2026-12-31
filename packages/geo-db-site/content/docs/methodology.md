@@ -1,51 +1,47 @@
 ---
-title: Quality & methodology
+title: How we check the data
+description: Learn how we check the files, measure coverage and test location accuracy. See how we count a lookup with no result.
 order: 3
 ---
 
-Coverage asks whether a database represents an address or field. Accuracy asks whether a prediction agrees with reviewed evidence. A large database can have poor accuracy; a high benchmark score can still leave important groups unvalidated.
+**Coverage** tells you whether a lookup returns a result. **Accuracy** tells you how often that result is right. An IP address can have a city listed even when the city is wrong.
 
-## Look for the accuracy label
+## What we check before publication
 
-Each release report says if a benchmark measured the accuracy of that release. The label "Accuracy not measured" means that we do not know how often its locations are correct. Such a release passed the source, format, and integrity checks only.
+We check the source files, database formats and file integrity. We check that the MMDB exports agree with SQLite. We also check the compressed file, license notices and build records.
 
-The sections below about samples, intervals, and distances apply to releases with a measured accuracy.
+The website checks the report and its recorded hashes. It does not download the databases or repeat the private tests. [Check your file](../getting-started/#verify-the-download) against its SHA-256 checksum.
 
-## Read the sample before the score
+Look for the accuracy status in [All releases](../../reports/index.html). **Not measured** means we did not test those locations against an independent set of known locations. Tests with sample files can check the software. They cannot tell us how often real locations are correct.
 
-Per-release reports show supplied and selected observations, every exclusion reason, observation counts and network counts. Public reports contain aggregates, not raw IP addresses, private coordinates or evidence links.
+## How we count missing results
 
-Evaluation uses a frozen benchmark and a versioned policy. Observations must satisfy the configured review, independence, permitted-use, time and uncertainty rules. Build observations and their networks are excluded from evaluation. Samples are capped per network to limit concentration.
+**Example only.** Imagine a test with 100 addresses that have a known city. The database gets 80 right, gets 10 wrong and has no answer for 10.
 
-Synthetic tests check that the software behaves correctly. They do not establish production accuracy. No production benchmark result is advertised when a reviewed release is unavailable.
+It returns a city for 90% of the addresses and gets 80% right. The 10 missing answers still count.
 
-## Keep improvement and evaluation separate
+Country, region, city, ASN and distance each have their own rules for which test cases count. Read the counts for eligible cases, matches and correct results beside each percentage.
 
-1. **Review the evidence.** Check the permission, the time, and the uncertainty of each observation. A VPN, a shared exit, or a mobile network can hide the location of a public IP address. One report cannot prove the location of a full address range.
-2. **Separate improvement from evaluation.** Use some observations to improve the data. Use other observations to test it. The evaluator excludes each network that the build used, for IPv4 and IPv6.
-3. **Compare the same evidence.** Use the same benchmark and quality policy for the candidate and the previous release. A better result in one group must not hide a failed check in a different group.
-4. **Publish the totals.** Release reports show sample sizes, exclusions, limits, and measured changes. They do not show IP addresses or device coordinates.
+## How to read a benchmark
 
-A candidate must pass all required release checks before publication. We do not make claims about production accuracy now. First we need a reviewed benchmark of real locations and approved quality limits. Until then, each release has the label "Accuracy not measured".
+Check which countries and networks the test includes. Look at the number of examples in each group. A result for one group may tell you very little about another.
 
-## Missing predictions count
+Reports show totals for IPv4, IPv6, countries and network types. Each required group must meet its own limits for sample size, network count, accuracy and any drop in performance. Other groups may have no approved minimum. The report identifies those groups.
 
-Missing predictions remain in eligible denominators. Country, region, city, ASN and distance metrics have their own eligibility rules. Read the correct, eligible and found counts alongside every percentage.
+When we compare releases, we use the same cases and policy for both. The baseline checksum identifies the database we used for comparison. Without a comparison, you cannot tell whether accuracy changed.
 
-The reports include overall, IPv4/IPv6, country and network-type segments. Required segments must pass the approved sample, network, accuracy and regression thresholds. Descriptive segments without an approved floor are labelled accordingly; a global pass does not validate every population.
+## How we select test cases
 
-## Uncertainty and distance
+We fix the test data and policy version before the test. We review each observation for permission, independence, age and uncertainty. A VPN, mobile network or shared connection can hide a device’s location.
 
-Confidence intervals use deterministic ASN-cluster bootstrap sampling with percentile 95% bounds. An interval is produced only when at least two eligible networks are present. Grouping by ASN reduces one source of dependence, but selection bias and correlations across networks can remain.
+We exclude the observations and networks we used to improve the database. We limit the number of cases per network. Reports show how many cases we received, kept and excluded, with reasons for exclusions. We omit IP addresses, private coordinates and links to private evidence.
 
-Distance checks use great-circle centre distance plus the observation's uncertainty. Distance percentiles use paired coordinates only, so read their count separately from the full sample. They are not accuracy radii for individual addresses.
+## How we calculate confidence intervals
 
-## Compare the same observations
+We group observations by ASN because addresses on one network can have related results. We use a deterministic bootstrap by ASN and report the 95% percentile interval. We need at least two eligible networks to calculate an interval.
 
-When a baseline is supplied, candidate and baseline columns evaluate the same selected observations. The baseline digest identifies the compared database. Without a baseline, the report explicitly says so; an absent comparison is not a zero regression.
+The sample can still have selection bias. Results on different networks can also be related.
 
-## What verification establishes
+## How we compare distances
 
-Required release checks bind the source set, canonical SQLite, MMDB exports, compressed SQLite, notices, validation evidence and build measurements to one release. Website builds verify the public metadata and its recorded hashes. They do not download the database files or rerun the private benchmark.
-
-After downloading a file, verify its advertised SHA-256 yourself. A passing report describes the recorded checks and, if there is one, the reviewed sample; it does not guarantee a household location or population-wide accuracy.
+We calculate the great-circle distance between the two coordinates and add the uncertainty of the reference location. Distance percentiles cover only pairs with both coordinates. Check the pair count separately. These percentiles cannot give you an accuracy radius for a specific address.

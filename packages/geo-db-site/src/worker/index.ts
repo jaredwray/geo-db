@@ -70,7 +70,7 @@ async function handleRequest(
 	};
 	const unavailable = () =>
 		respond(
-			"This page is not available now. Try again in some minutes.\n",
+			"We couldn’t load this report. Please try again in a minute.\n",
 			"text/plain; charset=utf-8",
 			503,
 		);
@@ -96,18 +96,16 @@ async function handleRequest(
 	if (list === null) return environment.ASSETS.fetch(request);
 	if (pathname === "/")
 		return respond(
-			replaceDownloads(
-				await (await asset()).text(),
-				renderLiveDownloads(list, origin),
-			),
+			replaceDownloads(await (await asset()).text(), renderLiveDownloads(list)),
 		);
 	if (pathname === "/reports/")
 		return respond(
 			renderReportIndex(
 				list.releases,
 				list.currentReleaseId,
-				"This list has each published release. It changes when we publish a release.",
+				"Use the release marked Current unless you need a specific version.",
 				theme,
+				"Current",
 			),
 		);
 	const release = list.releases.find((entry) =>

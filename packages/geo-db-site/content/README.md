@@ -1,3 +1,3 @@
 # geo-db.org
 
-Versioned geolocation databases with source attribution and measured quality.
+Free IP geolocation databases for local IPv4 and IPv6 lookups.

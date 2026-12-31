@@ -46,15 +46,15 @@ export function renderQualityContent(report: PublicQualityResult): string {
 					`<tr><th scope="row">${escapeHtml(check.id)}</th><td>${escapeHtml(check.status)}${check.required ? "" : " (optional)"}</td><td>${escapeHtml(check.reason)}</td></tr>`,
 			)
 			.join("");
-		const checksTable = `<section><h2>Checks</h2><table><thead><tr><th>Check</th><th>Result</th><th>Requirement</th></tr></thead><tbody>${checks}</tbody></table></section>`;
-		const digests = `<section><h2>Frozen input digests</h2><dl>${Object.entries(
+		const checksTable = `<details><summary>Quality checks</summary><section><table><thead><tr><th>Check</th><th>Result</th><th>Requirement</th></tr></thead><tbody>${checks}</tbody></table></section></details>`;
+		const digests = `<details><summary>Checksums for the files we tested</summary><dl>${Object.entries(
 			report.inputs,
 		)
 			.map(
 				([key, value]) =>
 					`<dt>${escapeHtml(key)}</dt><dd>${value === null ? "No baseline" : escapeHtml(value)}</dd>`,
 			)
-			.join("")}</dl></section>`;
+			.join("")}</dl></details>`;
 		// A segment table without a sample can look like a result. Do not show one.
 		if (report.accuracyStatus === "not-measured")
 			return `<h1>Accuracy not measured</h1><p class="notice">We did not measure how often the locations in this release are correct. Result of the other quality checks: ${escapeHtml(report.verdict)}.</p>${checksTable}${digests}`;
@@ -64,7 +64,7 @@ export function renderQualityContent(report: PublicQualityResult): string {
 		const limits = report.methodology.limitations
 			.map((value) => `<li>${escapeHtml(value)}</li>`)
 			.join("");
-		content = `<p class="eyebrow">geo-db.org · Quality report</p><h1>Benchmark quality: ${escapeHtml(report.verdict)}</h1><p>Release <strong>${escapeHtml(report.releaseId)}</strong> · assessed ${escapeHtml(report.assessedAt)}</p><p>${report.selection.selected} of ${report.selection.supplied} observations selected. Benchmark ${escapeHtml(report.benchmarkVersion)} · policy ${escapeHtml(report.policyVersion)}.</p><p class="notice">This evaluates a canonical database against a reviewed benchmark. It is one part of release validation. A passing benchmark does not establish artifact integrity or authorize publication.</p><section><h2>Selection and limitations</h2><p>${escapeHtml(report.methodology.selection)}</p><ul>${limits}</ul><p>Results describe this sample. They do not establish population-wide accuracy. Small or underrepresented groups remain unvalidated. ASNs are the clustering unit; correlated observations and selection bias can remain across ASNs.</p><p>${escapeHtml(report.methodology.confidence)} (${report.methodology.replicates} replicates). ${escapeHtml(report.methodology.distance)}. Missing predictions remain in eligible denominators; distance percentiles use only paired coordinates.</p><h3>Excluded observations</h3>${excluded ? `<ul>${excluded}</ul>` : "<p>None.</p>"}</section>${checksTable}${segments}${digests}`;
+		content = `<p class="eyebrow">geo-db.org · Quality report</p><h1>Benchmark quality: ${escapeHtml(report.verdict)}</h1><p>Release <strong>${escapeHtml(report.releaseId)}</strong> · assessed ${escapeHtml(report.assessedAt)}</p><p>${report.selection.selected} of ${report.selection.supplied} observations selected. Benchmark ${escapeHtml(report.benchmarkVersion)} · policy ${escapeHtml(report.policyVersion)}.</p><p class="notice">This evaluates a canonical database against a reviewed benchmark. It is one part of release validation. A passing benchmark does not establish artifact integrity or authorize publication.</p><section><h2>Selection and limitations</h2><p>${escapeHtml(report.methodology.selection)}</p><ul>${limits}</ul><p>Results describe this sample. They do not establish population-wide accuracy. Small or underrepresented groups remain unvalidated. ASNs are the clustering unit; correlated observations and selection bias can remain across ASNs.</p><p>${escapeHtml(report.methodology.confidence)} (${report.methodology.replicates} replicates). ${escapeHtml(report.methodology.distance)}. A missing result counts as a miss. We calculate distances only when both coordinates are available.</p><h3>Excluded observations</h3>${excluded ? `<ul>${excluded}</ul>` : "<p>None.</p>"}</section>${checksTable}${segments}${digests}`;
 	}
 	return content;
 }

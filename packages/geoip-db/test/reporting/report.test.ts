@@ -77,6 +77,9 @@ it("creates a deterministic report snapshot with checksum-bound downloads, aggre
 	const html = readFileSync(join(pagePath, "index.html"), "utf8");
 	expect(html).toContain("City MMDB");
 	expect(html).toContain("Independent benchmark results");
+	expect(html).toContain('href="#accuracy"');
+	expect(html).toContain('id="accuracy"');
+	expect(html).toContain("IPv4 locations");
 	expect(html).toContain(fixture.manifest.artifacts.cityMmdb.sha256);
 	expect(html).toContain(fixture.manifest.sources[0].attribution);
 	expect(html).toContain("baseline");
@@ -114,7 +117,7 @@ it("builds an offline empty state without inventing a published release", async 
 		featuredReleaseId: null,
 	});
 	expect(readFileSync(join(result.path, "index.html"), "utf8")).toContain(
-		"No published releases configured",
+		"No releases yet.",
 	);
 	expect(result.releases).toBe(0);
 	expect(get).not.toHaveBeenCalled();
@@ -146,7 +149,7 @@ it("orders retained releases by workflow identity and permits an archive with no
 		index.releases.map((row: { releaseId: string }) => row.releaseId),
 	).toEqual([fixture.manifest.releaseId, previous.manifest.releaseId]);
 	expect(readFileSync(join(result.path, "index.html"), "utf8")).not.toContain(
-		" · Featured",
+		" · Selected",
 	);
 	expect(
 		readFileSync(
@@ -255,6 +258,7 @@ it("escapes archive links, identifiers, timestamps and provenance at the renderi
 	report.pin.releaseId = hostile;
 	report.pin.manifestSha256 = hostile;
 	report.manifest.releaseId = hostile;
+	report.details.baselineReleaseId = hostile;
 	report.manifest.order.createdAt = hostile;
 	report.report.createdAt = hostile;
 	Object.assign(report.manifest.build, {
@@ -301,17 +305,15 @@ it("has a script only if the site gives a theme", async () => {
 it("describes the archive as its builder chose it", async () => {
 	const report = await read();
 	expect(renderReportIndex([archivedRelease(report)], null)).toContain(
-		"<p>This is a curated snapshot of explicitly pinned releases, not a live latest-release feed. Keep a release ID",
+		"<p>This page shows selected releases. New releases won’t appear here automatically.</p>",
 	);
 	const html = renderReportIndex(
 		[archivedRelease(report)],
 		null,
 		"Every published release stays listed.",
 	);
-	expect(html).toContain(
-		"<p>Every published release stays listed. Keep a release ID",
-	);
-	expect(html).not.toContain("curated");
+	expect(html).toContain("<p>Every published release stays listed.</p>");
+	expect(html).not.toContain("selected releases");
 });
 
 it("labels a verified release without an accuracy measurement and shows no result table", async () => {
@@ -325,18 +327,27 @@ it("labels a verified release without an accuracy measurement and shows no resul
 	);
 	expect(report.report.verdict).toBe("pass");
 	const html = renderReleasePage(report, "https://releases.example/");
-	expect(html).toContain("<strong>Accuracy not measured.</strong>");
-	expect(html).toContain("The release passed the source, format");
+	expect(html).toContain(
+		"<strong>We did not measure location accuracy for this release.</strong>",
+	);
+	expect(html).toContain(
+		"We checked the sources, file formats and file integrity.",
+	);
 	expect(html).toContain("<h2>Accuracy not measured</h2>");
 	expect(html).toContain("accuracy-not-measured");
+	expect(html).toContain(
+		"We did not compare this release with an earlier release.",
+	);
+	expect(html).toContain("<summary>Missing values</summary>");
+	expect(html).not.toContain('href="#accuracy"');
 	expect(html).not.toContain("Independent benchmark results");
 	expect(html).not.toContain("95% interval");
 	expect(renderReportIndex([archivedRelease(report)], null)).toContain(
-		"Passing release checks · Accuracy not measured",
+		"<td>Passed</td><td>Not measured</td>",
 	);
-	expect(
-		renderReportIndex([archivedRelease(await read())], null),
-	).not.toContain("Accuracy not measured");
+	expect(renderReportIndex([archivedRelease(await read())], null)).toContain(
+		"<td>Passed</td><td>Measured</td>",
+	);
 });
 
 it("fails before publication if metadata cleanup fails after a successful read", async () => {

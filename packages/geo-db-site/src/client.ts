@@ -105,13 +105,13 @@ function turnGlobe(view: View, still: () => boolean) {
 function showGroups(view: View, still: () => boolean) {
 	const groups = new Map<Element, { parts: Element[]; wait: number }>();
 	for (const group of view.document.querySelectorAll(
-		".section-heading, .release-summary, .section .cell, .nodes, .core, .start",
+		".section-heading, .release-summary, .section .cell, .start",
 	)) {
 		const column = [...(group.parentElement as Element).children].indexOf(
 			group,
 		);
 		groups.set(group, {
-			parts: group.matches(".core") ? [group] : [...group.children],
+			parts: [...group.children],
 			wait: group.matches(".cell") ? column * 90 : 0,
 		});
 	}
@@ -136,9 +136,6 @@ function showGroups(view: View, still: () => boolean) {
 					opacity: 0,
 					transform: "translateY(36px)",
 				});
-			});
-			target.querySelectorAll(".art-counts i").forEach((dot, index) => {
-				show(dot, wait + index * 14, { transform: "scale(0)" });
 			});
 		}
 	});

@@ -1,17 +1,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>{{#if title}}{{title}} · {{/if}}geo-db.org</title>
-<meta name="description" content="{{siteDescription}}">
-<meta property="og:title" content="{{#if title}}{{title}} · {{/if}}geo-db.org">
-<meta property="og:description" content="{{siteDescription}}">
+<title>{{#if title}}{{title}}{{else}}Free IP geolocation databases for IPv4 and IPv6{{/if}} · geo-db.org</title>
+<meta name="description" content="{{#if description}}{{description}}{{else}}{{siteDescription}}{{/if}}">
+<meta property="og:title" content="{{#if title}}{{title}}{{else}}Free IP geolocation databases for IPv4 and IPv6{{/if}} · geo-db.org">
+<meta property="og:description" content="{{#if description}}{{description}}{{else}}{{siteDescription}}{{/if}}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ogUrl}}">
 <link rel="canonical" href="{{ogUrl}}">
 <meta property="og:image" content="{{siteUrl}}{{baseUrl}}/social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="geo-db.org — versioned downloads, traceable sources, measured quality">
+<meta property="og:image:alt" content="geo-db.org — IP geolocation. Open by design. Free with attribution. Works offline. IPv4 and IPv6.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="{{baseUrl}}/mark.svg">
 <meta name="theme-color" data-scheme="light" media="(prefers-color-scheme: light)" content="#ffffff">

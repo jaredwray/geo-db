@@ -20,7 +20,7 @@ it("builds real Docula guides offline with no releases and inventories only publ
 	expect(fetch).not.toHaveBeenCalled();
 	expect(result).toMatchObject({ state: "empty", current: null, checkedAt });
 	const html = readFileSync(join(result.path, "index.html"), "utf8");
-	expect(html).toContain("Downloads are not available yet");
+	expect(html).toContain("No releases yet");
 	const scripts = (page: string) => page.match(/<script.*?<\/script>/g);
 	expect(new Set(scripts(html))).toEqual(new Set(siteScripts));
 	// A browser cannot read types, and the script must start itself.
@@ -37,15 +37,41 @@ it("builds real Docula guides offline with no releases and inventories only publ
 		"utf8",
 	);
 	expect(guide).toContain("sha256sum");
+	expect(guide).toContain('id="table-of-contents">On this page');
+	expect(guide).toContain('id="make-a-first-lookup"');
+	expect(guide).toContain(
+		'name="description" content="Download the City database',
+	);
+	const firstLookup = guide.split('id="find-the-network-optional"')[0];
+	expect(firstLookup).toContain("city.mmdb");
+	expect(firstLookup).not.toContain("asn.mmdb");
+	expect(guide).toContain("asn.mmdb");
+	expect(html).toContain('href="/docs/sources/">Free with attribution');
+	expect(html).toContain("city.mmdb");
+	expect(html).not.toContain("asn.mmdb");
 	const archive = readFileSync(join(result.path, "reports/index.html"), "utf8");
 	for (const page of [guide, archive])
 		expect(scripts(page)).toEqual([themeScript]);
 	for (const page of [html, guide, archive])
 		expect(page.match(/name="theme" value="\w+"/g)).toHaveLength(3);
-	// The menu of the guides shows the current guide only.
-	expect(guide.match(/href="[^"]+" aria-current="page"/g)).toEqual([
-		'href="/docs/getting-started/" aria-current="page"',
-	]);
+	// Invalid front matter can leave a guide with an empty title and no active link.
+	const descriptions = new Set<string>();
+	for (const name of readdirSync(join(result.path, "docs"))) {
+		const page = readFileSync(
+			join(result.path, "docs", name, "index.html"),
+			"utf8",
+		);
+		expect(page).toMatch(/<h1>[^<]+<\/h1>/);
+		expect(page.match(/href="[^"]+" aria-current="page"/g)).toEqual([
+			`href="/docs/${name}/" aria-current="page"`,
+		]);
+		const description = page.match(/name="description" content="([^"]+)"/);
+		expect(description).not.toBeNull();
+		const summary = (description as RegExpMatchArray)[1];
+		expect(html).not.toContain(summary);
+		expect(descriptions.has(summary)).toBe(false);
+		descriptions.add(summary);
+	}
 	expect(readFileSync(join(result.path, "sitemap.xml"), "utf8")).toContain(
 		"https://geo-db.org/docs/methodology/",
 	);
@@ -82,7 +108,7 @@ it("integrates verified report assets, latest discovery and a site URL prefix", 
 	expect(result.state).toBe("latest");
 	expect(index.releases).toHaveLength(2);
 	const html = readFileSync(join(result.path, "index.html"), "utf8");
-	expect(html).toContain("Latest verified release");
+	expect(html).toContain("Current release");
 	expect(html).toContain('href="/database/site.css"');
 	expect(html).toContain('href="/database/docs/getting-started/"');
 	for (const artifact of Object.values(data.current.manifest.artifacts)) {
@@ -92,6 +118,9 @@ it("integrates verified report assets, latest discovery and a site URL prefix", 
 	const reportIndex = JSON.parse(
 		readFileSync(join(result.path, "reports/index.json"), "utf8"),
 	);
+	expect(
+		readFileSync(join(result.path, "reports/index.html"), "utf8"),
+	).toContain(`${index.current.releaseId}</a> · Selected`);
 	for (const [i, entry] of index.releases.entries()) {
 		const report = JSON.parse(
 			readFileSync(join(result.path, entry.path, "report.json"), "utf8"),
@@ -254,10 +283,10 @@ it("continues the published site, keeping every release page it published", asyn
 	for (const page of pages) expect(kept).toContain(page);
 	expect(
 		readFileSync(join(first.path, "reports/index.html"), "utf8"),
-	).toContain("curated snapshot of explicitly pinned releases");
+	).toContain("This page shows selected releases.");
 	expect(
 		readFileSync(join(second.path, "reports/index.html"), "utf8"),
-	).toContain("Every release this site has published stays listed");
+	).toContain("all releases available when we built this page");
 	// A failed latest check keeps the published site, rather than replacing
 	// its current release with an older one.
 	const entries = readdirSync(data.directory);

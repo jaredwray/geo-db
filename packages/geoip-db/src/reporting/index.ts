@@ -8,6 +8,7 @@ export {
 	accuracyNotMeasured,
 	archivedRelease,
 	fileSize,
+	releaseDate,
 	renderReleasePage,
 	renderReportIndex,
 	reportPath,
