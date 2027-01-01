@@ -92,6 +92,7 @@ for (const theme of ["light", "dark"] as const) {
 						"getting-started",
 						"formats",
 						"methodology",
+						"compare",
 						"sources",
 						"updates",
 						"privacy",

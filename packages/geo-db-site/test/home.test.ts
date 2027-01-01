@@ -83,6 +83,9 @@ it.each([
 				`/reports/releases/${report.pin.releaseId}.${report.pin.manifestSha256}/index.html#accuracy"`,
 			),
 		).toBe(accuracyStatus === "measured");
+		expect(html.includes('href="/docs/compare/"')).toBe(
+			accuracyStatus === "measured",
+		);
 	},
 );
 it("shows the size of each download in MB, or in GB from one gigabyte", async () => {

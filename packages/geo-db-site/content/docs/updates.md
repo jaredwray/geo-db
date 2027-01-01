@@ -1,7 +1,7 @@
 ---
 title: Updates & reporting problems
 description: Check for new databases, select a release for your app or report a problem without sharing private data.
-order: 5
+order: 6
 ---
 
 We check our sources every week. Some sources change less often. We publish a new release only when it passes the required checks. If a check fails, the previous release stays available.

@@ -1,7 +1,7 @@
 ---
 title: Privacy & data use
 description: Learn what stays on your computer, how the theme cookie works and what Cloudflare receives when you visit Geo DB.
-order: 6
+order: 7
 ---
 
 We don’t ask for your device’s location or set tracking cookies. An IP lookup with a local database stays on your computer unless your app sends it elsewhere.
