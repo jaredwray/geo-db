@@ -91,7 +91,7 @@ export async function buildSite(
 			writeFileSync(
 				join(content, "docula.config.json"),
 				encode({
-					siteTitle: "geo-db.org",
+					siteTitle: "Geo DB",
 					siteDescription:
 						"Download free City and ASN databases for local IP lookups. Choose MMDB or SQLite, check the sources and see how to use the data in your app.",
 					siteUrl: siteUrl.origin,

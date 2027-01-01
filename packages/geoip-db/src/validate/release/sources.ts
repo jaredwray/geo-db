@@ -137,9 +137,9 @@ export function checkSources(
 	}));
 }
 
-const databaseNotice = `geo-db.org database
+const databaseNotice = `Geo DB database
 CC-BY-4.0: https://creativecommons.org/licenses/by/4.0/
-Credit geo-db.org, https://geo-db.org/, and keep the source credits below.
+Credit Geo DB, https://geo-db.org/, and keep the source credits below.
 Thank you to each source. Each source keeps its own license.
 `;
 

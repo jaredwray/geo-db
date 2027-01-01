@@ -22,8 +22,8 @@ export function renderReleaseValidation(
 			: `<section><h2>Whole-database statistics and changes</h2><p>Address counts are exact decimal integers. Unknown counts include both ranges and addresses. Churn compares coalesced ranges, preserving gaps and value changes. Resource measurements come from the trusted build observer; validation timings describe this assessment.</p><pre>${escapeHtml(JSON.stringify({ current: details.statistics, baseline: details.baselineStatistics, rangeChurn: details.churn, buildResources: details.buildMetrics, baselineResources: details.baselineBuildMetrics, verification: details.verification }, null, 2))}</pre></section>`;
 	return renderQualityReport(quality)
 		.replace(
-			"<title>geo-db.org quality report</title>",
-			"<title>geo-db.org release validation</title>",
+			"<title>Geo DB quality report</title>",
+			"<title>Geo DB release validation</title>",
 		)
 		.replace(
 			"<main>",

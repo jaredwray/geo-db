@@ -62,7 +62,7 @@ describe("release source policy", () => {
 		const value = input();
 		expect(run(value).every((check) => check.status === "pass")).toBe(true);
 		expect(sourceNotices(value.archive)).toMatch(
-			/^geo-db\.org database\nCC-BY-4\.0: https:\/\/creativecommons\.org\/licenses\/by\/4\.0\//,
+			/^Geo DB database\nCC-BY-4\.0: https:\/\/creativecommons\.org\/licenses\/by\/4\.0\//,
 		);
 		expect(sourceNotices(value.archive)).toContain("IP Geolocation by DB-IP");
 		expect(sourceNotices(value.archive)).toContain("SHA-256:");

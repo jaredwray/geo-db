@@ -49,7 +49,7 @@ for (const theme of ["light", "dark"] as const) {
 			for (const state of ["empty", "latest", "fallback", "pinned"]) {
 				await page.goto(`/${state}/`);
 				await expect(page).toHaveTitle(
-					"Free IP geolocation databases for IPv4 and IPv6 · geo-db.org",
+					"Free IP geolocation databases for IPv4 and IPv6 · Geo DB",
 				);
 				await expect(page.locator("h1")).toContainText(
 					"IP geolocation. Open by design.",
