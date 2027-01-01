@@ -23,19 +23,47 @@ export function getDbPath(dataDir = "data", date?: Date): string {
 }
 
 export function initSchema(db: Database.Database): void {
-	createTables(db);
+	// The first form of this table had a country column and a different key.
+	// The import cannot write to that form, thus its rows move to the current form.
+	const firstAlternates = "geonames_place_alternates_v1";
+	const moveAlternates = hasColumn(
+		db,
+		"geonames_place_alternates",
+		"countryCode",
+	);
+	db.transaction(() => {
+		if (moveAlternates)
+			db.exec(
+				`ALTER TABLE geonames_place_alternates RENAME TO ${firstAlternates}`,
+			);
+		createTables(db);
+		if (moveAlternates)
+			db.exec(
+				`INSERT OR IGNORE INTO geonames_place_alternates SELECT geonameId, nameKey FROM ${firstAlternates};
+				 DROP TABLE ${firstAlternates}`,
+			);
+	})();
 	// Databases created before the column existed gain it on open, so appending
 	// stages keep working on them.
 	for (const [table, name, definition] of [
 		["ingest_runs", "recordsSkipped", "INTEGER NOT NULL DEFAULT 0"],
 		["geonames_places", "timezone", "TEXT NOT NULL DEFAULT ''"],
 	]) {
-		const columns = db.prepare(`PRAGMA table_info(${table})`).all() as {
-			name: string;
-		}[];
-		if (!columns.some((column) => column.name === name))
+		if (!hasColumn(db, table, name))
 			db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`);
 	}
+}
+
+/** Whether the table has the column. A table that does not exist has no columns. */
+function hasColumn(
+	db: Database.Database,
+	table: string,
+	name: string,
+): boolean {
+	const columns = db.prepare(`PRAGMA table_info(${table})`).all() as {
+		name: string;
+	}[];
+	return columns.some((column) => column.name === name);
 }
 
 function createTables(db: Database.Database): void {
@@ -65,11 +93,11 @@ function createTables(db: Database.Database): void {
 		);
 
 		CREATE TABLE IF NOT EXISTS geonames_place_alternates (
-			countryCode TEXT NOT NULL,
-			nameKey TEXT NOT NULL,
 			geonameId INTEGER NOT NULL,
-			PRIMARY KEY (countryCode, nameKey, geonameId)
+			nameKey TEXT NOT NULL,
+			PRIMARY KEY (geonameId, nameKey)
 		) WITHOUT ROWID;
+		CREATE INDEX IF NOT EXISTS idx_geonames_alternate_name ON geonames_place_alternates(nameKey);
 
 		CREATE TABLE IF NOT EXISTS geonames_alternate_names (
 			alternateNameId INTEGER PRIMARY KEY,

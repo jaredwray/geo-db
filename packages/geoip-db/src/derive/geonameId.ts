@@ -88,16 +88,17 @@ export function createGeonameIdResolver(
 		`SELECT ${columns} FROM geonames_places WHERE countryCode = ? AND nameKey = ?
 		 UNION SELECT ${columns} FROM geonames_places WHERE countryCode = ? AND asciiNameKey = ?`,
 	);
+	// The country comes from the place, thus a place that changed its country cannot match its old country.
 	const alternateStmt = db.prepare(
 		`SELECT ${columns} FROM geonames_places WHERE geonameId IN
-		 (SELECT geonameId FROM geonames_place_alternates WHERE countryCode = ? AND nameKey = ?)`,
+		 (SELECT geonameId FROM geonames_place_alternates WHERE nameKey = ?) AND +countryCode = ?`,
 	);
 	// The steps are in the sequence of their precision. A later step cannot change the result of an earlier step.
 	const steps = [
 		(country: string, key: string) =>
 			nameStmt.all(country, key, country, key) as PlaceCandidate[],
 		(country: string, key: string) =>
-			alternateStmt.all(country, key) as PlaceCandidate[],
+			alternateStmt.all(key, country) as PlaceCandidate[],
 	];
 	const cache = new Map<string, number>();
 

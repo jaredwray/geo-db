@@ -72,6 +72,50 @@ describe("open and close", () => {
 		close(db);
 	});
 
+	it("moves the rows of the first geonames_place_alternates table to the current table", () => {
+		const dbPath = path.join(TEST_DATA_DIR, "first-alternates.db");
+		const first = open(dbPath);
+		// The first form had the country in each row and in the key.
+		first.exec(
+			`DROP TABLE geonames_place_alternates;
+			 CREATE TABLE geonames_place_alternates (countryCode TEXT NOT NULL, nameKey TEXT NOT NULL, geonameId INTEGER NOT NULL, PRIMARY KEY (countryCode, nameKey, geonameId)) WITHOUT ROWID;
+			 INSERT INTO geonames_place_alternates VALUES ('US', 'new york', 5128581), ('CA', 'new york', 5128581), ('US', 'nyc', 5128581)`,
+		);
+		close(first);
+
+		for (let attempt = 0; attempt < 2; attempt++) {
+			const db = open(dbPath);
+			expect(
+				db
+					.prepare(
+						"SELECT * FROM geonames_place_alternates WHERE geonameId = 5128581 ORDER BY nameKey",
+					)
+					.all(),
+			).toEqual([
+				{ geonameId: 5128581, nameKey: "new york" },
+				{ geonameId: 5128581, nameKey: "nyc" },
+			]);
+			// The import writes a row without a country.
+			db.prepare(
+				"INSERT OR REPLACE INTO geonames_place_alternates (geonameId, nameKey) VALUES (7, 'big apple')",
+			).run();
+			// The index that the matcher uses is on the current table, and the first table is gone.
+			expect(
+				db
+					.prepare(
+						"SELECT name, tbl_name FROM sqlite_master WHERE name IN ('idx_geonames_alternate_name', 'geonames_place_alternates_v1')",
+					)
+					.all(),
+			).toEqual([
+				{
+					name: "idx_geonames_alternate_name",
+					tbl_name: "geonames_place_alternates",
+				},
+			]);
+			close(db);
+		}
+	});
+
 	it("should create parent directories for file-based db", () => {
 		const dbPath = path.join(TEST_DATA_DIR, "nested", "deep", "test.db");
 		const db = open(dbPath);

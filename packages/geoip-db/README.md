@@ -115,7 +115,7 @@ Same columns, but `start`/`end` are replaced by `startBin`/`endBin` (16-byte big
 |---|---|
 | `geonames_places` | GeoNames populated places (indexed by `geonameId` and by `countryCode` with `nameKey` or `asciiNameKey`) |
 | `geonames_admin1` | Every name a GeoNames first-order administrative division is known by, mapped to its `admin1Code` (primary key `countryCode`, `nameKey`, `admin1Code`) |
-| `geonames_place_alternates` | The alternate names of each GeoNames populated place, with the keys of `geonames_places` (primary key `countryCode`, `nameKey`, `geonameId`) |
+| `geonames_place_alternates` | The alternate names of each GeoNames populated place, with the keys of `geonames_places` (primary key `geonameId`, `nameKey`; indexed by `nameKey`). A second import of a place replaces its rows |
 | `geoip_v4_ranges` | Canonical IPv4 ranges (indexed by `start`/`end`) |
 | `geoip_v6_ranges` | Canonical IPv6 ranges (indexed by `startBin`/`endBin`) |
 | `geonames_alternate_names` | GeoNames alternate names (indexed by `geonameId`) |
