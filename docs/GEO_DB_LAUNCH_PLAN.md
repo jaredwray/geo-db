@@ -498,3 +498,4 @@ The owner made the decisions in D3, D4, and D8 after this review.
 | 2026-12-31 | The owner approved the minimum counts for each import. The [weekly build guide](./RELEASE_EXECUTION.md#weekly-benchmark-import) shows them. |
 | 2026-12-31 | The owner decided that the RIPE Atlas terms do not require permission, because this project is not commercial. The message to the RIPE NCC was a courtesy. The weekly build now measures accuracy with the policy `release-validation-v3`. |
 | 2026-12-31 | The place matcher now also uses the city without its district in parentheses, and the alternate names of populated places. On the December sources, the IPv4 addresses with a time zone increase from 71.9% to 98.1%. No previous match changes. The SQLite stage uses approximately 75 seconds and 0.5 GiB of disk more. |
+| 2027-01-01 | Prepared the release `v0.3.0`. The GitHub release deploys the new site to `https://geo-db.org`. |

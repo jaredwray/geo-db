@@ -2,7 +2,7 @@
 
 Free IP geolocation databases with the evidence attached. The website is [geo-db.org](https://geo-db.org).
 
-The current release is `v0.2.0`. The site shows each new database without a deployment.
+The current release is `v0.3.0`. The site shows each new database without a deployment.
 
 ## Packages
 
