@@ -43,6 +43,11 @@ export interface GeoNamePlace {
 	nameKey: string;
 	/** The ASCII name as `normalizePlaceName` keys it. */
 	asciiNameKey: string;
+	/**
+	 * Keys of the comma-separated alternate names that differ from `nameKey` and
+	 * `asciiNameKey`. Only a populated place in a known country has them.
+	 */
+	alternateKeys: string[];
 	/** The IANA name, or an empty string if GeoNames does not give one. */
 	timezone: string;
 }

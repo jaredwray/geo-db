@@ -387,6 +387,36 @@ describe("public SQLite build", () => {
 		]);
 	});
 
+	it("gives a time zone to a city that has a district or an alternate GeoNames name", async () => {
+		const options = input();
+		replaceSource(
+			options,
+			"dbip",
+			gzipSync(
+				[
+					"8.8.8.0,8.8.8.255,NA,US,California,Los Angeles (Downtown),34.0407,-118.2468",
+					// The GeoNames place has the name "Los Angeles". "LA" is an alternate name.
+					"8.8.9.0,8.8.9.255,NA,US,California,LA,34.05223,-118.24368",
+					locationRows[6],
+				].join("\n"),
+			),
+		);
+		const build = await buildPublicSQLite(options);
+		expect(
+			query(
+				build.path,
+				"SELECT city, geonameId, timezone FROM locations WHERE family = 4 ORDER BY start",
+			),
+		).toEqual([
+			{
+				city: "Los Angeles (Downtown)",
+				geonameId: 5368361,
+				timezone: "America/Los_Angeles",
+			},
+			{ city: "LA", geonameId: 5368361, timezone: "America/Los_Angeles" },
+		]);
+	});
+
 	it("leaves the time zone unknown if the matched place does not have one", async () => {
 		const ingest = geonames.ingestGeoNames;
 		vi.spyOn(geonames, "ingestGeoNames").mockImplementationOnce(
