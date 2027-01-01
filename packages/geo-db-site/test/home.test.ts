@@ -41,6 +41,10 @@ it.each(["latest", "pinned", "fallback"] as const)(
 		expect(html).toContain("Download City MMDB");
 		expect(html).toContain("Download ASN MMDB");
 		expect(html).toContain("Download SQLite");
+		// The downloads come first. The release details are below them.
+		expect(html.indexOf("View release report")).toBeGreaterThan(
+			html.indexOf("Download SQLite"),
+		);
 		expect(html.includes("Published Sep 22, 2026 UTC")).toBe(
 			state === "latest",
 		);

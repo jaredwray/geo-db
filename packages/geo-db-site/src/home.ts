@@ -171,10 +171,11 @@ function renderRelease(
 		release.publishedAt === null
 			? ""
 			: ` · Published ${releaseDate(release.publishedAt)}`;
-	return `<div class="release-summary">
+	return `${notice}${accuracy}<div class="cells">${cards}</div>
+	<div class="release-summary">
 		<div><p class="eyebrow"><span>${status}</span>${published}</p><h3>${text(release.releaseId)}</h3></div>
 		<a class="text-link" href="${report}">View release report <span aria-hidden="true">→</span></a>
-	</div>${notice}${accuracy}<div class="cells">${cards}</div>
+	</div>
 	<p class="fine-print">Compare the SHA-256 checksum of your file with the one above. <a href="${base}/docs/getting-started/#verify-the-download">See how to check a file</a>.</p>`;
 }
 
