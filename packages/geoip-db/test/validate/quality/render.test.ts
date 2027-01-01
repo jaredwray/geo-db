@@ -70,11 +70,12 @@ describe("public quality reports", () => {
 			segment({ kind: "family", value: "4" }, 1000, true),
 			segment({ kind: "country", value: "DE" }, 30),
 			segment({ kind: "country", value: "FR" }, 29),
+			segment({ kind: "country", value: "VU" }, 1),
 			segment({ kind: "country", value: "US" }, 40, true),
 			segment({ kind: "network", value: "residential" }, 500, true),
 			segment({ kind: "network", value: "hosting" }, 400),
 			segment({ kind: "network", value: "unknown" }, 0),
-			segment({ kind: "network", value: "vpn" }, 60),
+			segment({ kind: "network", value: "vpn" }, 29),
 		];
 		const html = renderQualityReport(report);
 		const row = (label: string) =>
@@ -92,8 +93,12 @@ describe("public quality reports", () => {
 		]);
 		expect(row("All tested addresses")?.[0]).toBe("2,000");
 		expect(row("Country: DE")?.[2]).toBe("96.7%");
-		expect(row("Country: FR")?.[2]).toBe("Too few to show");
-		// Each country has a row. Only a required country has a full table.
+		expect(row("Network type: vpn")?.[2]).toBe("Too few to show");
+		// A country with too few addresses is in the list and not in the table.
+		expect(row("Country: FR")).toBeUndefined();
+		expect(row("Country: VU")).toBeUndefined();
+		expect(html).toContain("<p>FR, VU</p>");
+		// Only a required country has a full table.
 		const headings = [...html.matchAll(/<section><h2>(.*?)<\/h2>/g)].map(
 			([, heading]) => heading,
 		);
@@ -112,6 +117,20 @@ describe("public quality reports", () => {
 			'<th scope="row">Correct city name</th><td>Not tested</td>',
 		);
 	});
+	it.each([
+		{ samples: 29, table: false, list: true },
+		{ samples: 30, table: true, list: false },
+	])(
+		"omits the empty part of the country results when each country has $samples addresses",
+		({ samples, table, list }) => {
+			const report = evaluateQuality(evaluation());
+			for (const { scope, current } of report.segments)
+				if (scope.kind === "country") current.samples = samples;
+			const html = renderQualityReport(report);
+			expect(html.includes("Countries with 30 or more addresses")).toBe(table);
+			expect(html.includes("Countries with too few addresses")).toBe(list);
+		},
+	);
 	it("shows missing baselines, exclusions and incomplete required segments", () => {
 		const options = evaluation();
 		options.policy.requireBaseline = false;
