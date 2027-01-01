@@ -1,6 +1,6 @@
 ---
 title: Privacy & data use
-description: Learn what stays on your computer, how the theme cookie works and what Cloudflare receives when you visit geo-db.org.
+description: Learn what stays on your computer, how the theme cookie works and what Cloudflare receives when you visit Geo DB.
 order: 6
 ---
 

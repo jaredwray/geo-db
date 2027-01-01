@@ -1,12 +1,12 @@
 ---
 title: Sources & licenses
-description: See how to credit geo-db.org, DB-IP, GeoNames and IPtoASN when you use or share a database.
+description: See how to credit Geo DB, DB-IP, GeoNames and IPtoASN when you use or share a database.
 order: 4
 ---
 
 ## Can I use this in a commercial app?
 
-Yes. You can use, adapt and share the geo-db.org database under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit geo-db.org and the required data sources. Link to the license. Say what you changed. Keep the notices that came with your release.
+Yes. You can use, adapt and share the Geo DB database under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit [Geo DB](https://geo-db.org/) and the required data sources. Link to the license. Say what you changed. Keep the notices that came with your release.
 
 ## How do I credit the data?
 
@@ -57,4 +57,4 @@ We use [RIPE Atlas](https://atlas.ripe.net/) probe locations to test accuracy. T
 
 Each release report lists the source editions, dates, checksums, credits and changes. Use the notices for your version when you share the data.
 
-Thanks to DB-IP, the [GeoNames community](https://www.geonames.org/about.html) and IPtoASN for their work. [Hyphen AI](https://hyphen.ai) sponsors geo-db.org.
+Thanks to DB-IP, the [GeoNames community](https://www.geonames.org/about.html) and IPtoASN for their work. [Hyphen AI](https://hyphen.ai) sponsors Geo DB.

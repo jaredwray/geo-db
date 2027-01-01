@@ -6,7 +6,7 @@ order: 1
 
 Start with one file. You’ll download the City database, check your copy and look up an IP address on your computer.
 
-Already use geo-db.org? See [formats and fields](../formats/) or [check for updates](../updates/).
+Already use Geo DB? See [formats and fields](../formats/) or [check for updates](../updates/).
 
 ## Choose a format
 
