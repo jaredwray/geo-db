@@ -129,7 +129,7 @@ Obey these rules:
 - Do not use data from these databases in Geo DB.
 - Read `independence.json` before you publish. A high count shows that a provider possibly copies the probe locations.
 
-To publish new results, copy `comparison.json` to `packages/geo-db-site/data/`. Then open a pull request.
+To publish new results, copy `comparison.json` to `packages/geo-db-site/results/`. Then open a pull request.
 Publish all the results, also if Geo DB is not the best.
 Do this one time each month. A release does not change the page.
 

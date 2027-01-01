@@ -111,7 +111,7 @@ export async function buildSite(
 			);
 			await (dependencies.render ?? runDocula)(content, output);
 			const comparison = readFileSync(
-				join(packageRoot, "data/comparison.json"),
+				join(packageRoot, "results/comparison.json"),
 				"utf8",
 			);
 			const comparePage = join(output, "docs/compare/index.html");

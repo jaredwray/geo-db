@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import published from "../../geo-db-site/data/comparison.json";
+import published from "../../geo-db-site/results/comparison.json";
 import { comparisonSchema } from "../src/index";
 
 const change = (edit: (value: typeof published) => void) => {

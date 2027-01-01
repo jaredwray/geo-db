@@ -104,7 +104,7 @@ Only the home page has this script, and it is complete without the script. The b
 - `content/public/site.css` has the design of the home page and the guides. `content/public/theme.css` has the theme control of all pages. `reportStyle` in `packages/geoip-db/src/reporting/render.ts` has the design of the report pages. Change the two together.
 - `src/globe.ts` makes the globe. The globe turns without the script. Its facets are flat images in a CSS 3D scene. The browser paints each facet one time and then turns the scene.
 - The build writes the positions of the facets to `globe.css`, because the policy also refuses inline styles.
-- The [comparison command](./QUALITY_BENCHMARK.md#compare-geo-db-with-other-free-databases) makes `data/comparison.json`. `src/compare.ts` puts these results in the comparison guide. The bars are SVG images, because the policy refuses inline styles.
+- The [comparison command](./QUALITY_BENCHMARK.md#compare-geo-db-with-other-free-databases) makes `results/comparison.json`. `src/compare.ts` puts these results in the comparison guide. The bars are SVG images, because the policy refuses inline styles.
 - The land data in `src/land.ts` comes from Natural Earth (public domain). The arcs and the places on the globe are an illustration. They do not show release data.
 - Each data source has one color. The globe, the pipeline, and the source credits use the same color.
 - The Geist fonts are in `content/public/fonts`, with their license. The policy permits fonts from the site only (`font-src 'self'`).
