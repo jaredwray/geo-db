@@ -71,6 +71,26 @@ function summaryTable(caption: string, segments: SegmentResult[]): string {
 	return `<table><caption>${caption}</caption><thead><tr><th>Group</th><th>Addresses</th><th>Networks</th>${columns.map((key) => `<th>${metricLabels[key]}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+/** A country with too few addresses has no rate. Put its code in a list, not in the table. */
+function countryResults(countries: SegmentResult[]): string {
+	const isSmall = ({ current }: SegmentResult) =>
+		current.samples < smallestGroup;
+	const large = countries.filter((segment) => !isSmall(segment));
+	const small = countries.filter(isSmall).map(({ scope }) => scope.value);
+	const table =
+		large.length === 0
+			? ""
+			: summaryTable(
+					`Countries with ${smallestGroup} or more addresses`,
+					large,
+				);
+	const list =
+		small.length === 0
+			? ""
+			: `<h3>Countries with too few addresses</h3><p>We do not show a rate for fewer than ${smallestGroup} addresses.</p><p>${escapeHtml(small.join(", "))}</p>`;
+	return `<details><summary>Results by country</summary>${table}${list}</details>`;
+}
+
 function metric(value: Metric): string {
 	if (value.eligible === 0) return "Not tested";
 	const interval =
@@ -109,7 +129,7 @@ export function renderQualityContent(report: PublicQualityResult): string {
 				return `<section><h2>${escapeHtml(segmentLabel(segment.scope))}</h2><p>${segment.required ? `Required segment: ${escapeHtml(segment.status)}` : "Descriptive segment; no quality floor has been approved for this segment."} · ${current.samples} observations across ${current.networks} ASNs</p><table><thead><tr><th>Metric</th><th>This release</th><th>Earlier release, same addresses</th></tr></thead><tbody>${rows}</tbody></table><p>${distance(current.distanceKm)}</p></section>`;
 			})
 			.join("");
-		const summary = `<section><h2>Results by group</h2><p>We compared this release with addresses that have a known location. A missing result counts as wrong. These groups do not represent all internet users.</p>${summaryTable("How often the database is right", groups)}<details><summary>Results by country</summary>${summaryTable(`We do not show a rate for fewer than ${smallestGroup} addresses`, countries)}</details></section>`;
+		const summary = `<section><h2>Results by group</h2><p>We compared this release with addresses that have a known location. A missing result counts as wrong. These groups do not represent all internet users.</p>${summaryTable("How often the database is right", groups)}${countryResults(countries)}</section>`;
 		const checks = report.checks
 			.map(
 				(check) =>
