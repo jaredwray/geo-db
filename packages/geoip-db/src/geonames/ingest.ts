@@ -419,8 +419,11 @@ export function processChunk(
 	const insertAdmin1Stmt = db.prepare(
 		"INSERT OR IGNORE INTO geonames_admin1 (countryCode, nameKey, admin1Code, geonameId, preferred) VALUES (?, ?, ?, ?, ?)",
 	);
+	const deleteAlternatesStmt = db.prepare(
+		"DELETE FROM geonames_place_alternates WHERE geonameId = ?",
+	);
 	const insertAlternateStmt = db.prepare(
-		"INSERT OR IGNORE INTO geonames_place_alternates (countryCode, nameKey, geonameId) VALUES (?, ?, ?)",
+		"INSERT INTO geonames_place_alternates (geonameId, nameKey) VALUES (?, ?)",
 	);
 
 	let batch: GeoNamePlace[] = [];
@@ -442,8 +445,10 @@ export function processChunk(
 				place.asciiNameKey,
 				place.timezone,
 			);
+			// A second import of a place replaces its alternate names, as it replaces the place.
+			deleteAlternatesStmt.run(place.geonameId);
 			for (const key of place.alternateKeys) {
-				insertAlternateStmt.run(place.countryCode, key, place.geonameId);
+				insertAlternateStmt.run(place.geonameId, key);
 			}
 		}
 	});

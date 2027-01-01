@@ -112,14 +112,10 @@ describe("createGeonameIdResolver", () => {
 			normalizePlaceName(place.asciiName ?? place.name),
 		);
 		const insertAlternate = db.prepare(
-			"INSERT INTO geonames_place_alternates (countryCode, nameKey, geonameId) VALUES (?, ?, ?)",
+			"INSERT INTO geonames_place_alternates (geonameId, nameKey) VALUES (?, ?)",
 		);
 		for (const alternate of place.alternates ?? [])
-			insertAlternate.run(
-				place.country,
-				normalizePlaceName(alternate),
-				place.geonameId,
-			);
+			insertAlternate.run(place.geonameId, normalizePlaceName(alternate));
 	}
 
 	function insertAdmin1(
@@ -393,6 +389,8 @@ describe("createGeonameIdResolver", () => {
 				-77.0369,
 			),
 		).toBe(WASHINGTON_DC.geonameId);
+		// An alternate name finds a place only in the country of the row.
+		expect(resolver.resolve("CA", "", "New York", 40.71, -74.01)).toBe(0);
 		// The district is not a name of the city, but the text before it is an alternate name.
 		expect(
 			resolver.resolve("US", "New York", "New York (Midtown)", 40.75, -73.98),

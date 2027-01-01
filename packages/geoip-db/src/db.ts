@@ -65,11 +65,11 @@ function createTables(db: Database.Database): void {
 		);
 
 		CREATE TABLE IF NOT EXISTS geonames_place_alternates (
-			countryCode TEXT NOT NULL,
-			nameKey TEXT NOT NULL,
 			geonameId INTEGER NOT NULL,
-			PRIMARY KEY (countryCode, nameKey, geonameId)
+			nameKey TEXT NOT NULL,
+			PRIMARY KEY (geonameId, nameKey)
 		) WITHOUT ROWID;
+		CREATE INDEX IF NOT EXISTS idx_geonames_alternate_name ON geonames_place_alternates(nameKey);
 
 		CREATE TABLE IF NOT EXISTS geonames_alternate_names (
 			alternateNameId INTEGER PRIMARY KEY,

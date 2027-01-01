@@ -741,23 +741,31 @@ describe("processChunk", () => {
 		const chunkPath = path.join(TEST_DATA_DIR, "alternates.txt");
 		const place = (id: number, alternates: string) =>
 			`${id}\tNew York City\tNew York City\t${alternates}\t40.71427\t-74.00597\tP\tPPL\tUS\t\tNY`;
-		// The second line has the same place again, as a second import of a chunk has.
 		writeFileSync(
 			chunkPath,
-			`${place(5128581, "New York,NYC")}\n${place(5128581, "New York,NYC")}\n${place(7, "New York")}\n`,
+			`${place(5128581, "New York,NYC")}\n${place(7, "New York")}\n`,
 		);
-
-		expect(processChunk(db, chunkPath, 2).processed).toBe(3);
-		expect(
+		const alternates = () =>
 			db
 				.prepare(
 					"SELECT * FROM geonames_place_alternates ORDER BY nameKey, geonameId",
 				)
-				.all(),
-		).toEqual([
-			{ countryCode: "US", nameKey: "new york", geonameId: 7 },
-			{ countryCode: "US", nameKey: "new york", geonameId: 5128581 },
-			{ countryCode: "US", nameKey: "nyc", geonameId: 5128581 },
+				.all();
+
+		expect(processChunk(db, chunkPath, 1).processed).toBe(2);
+		expect(alternates()).toEqual([
+			{ geonameId: 7, nameKey: "new york" },
+			{ geonameId: 5128581, nameKey: "new york" },
+			{ geonameId: 5128581, nameKey: "nyc" },
+		]);
+
+		// A second import replaces the alternate names of a place. It does not keep a name that GeoNames removed.
+		writeFileSync(chunkPath, `${place(5128581, "New York,Big Apple")}\n`);
+		expect(processChunk(db, chunkPath, 1).processed).toBe(1);
+		expect(alternates()).toEqual([
+			{ geonameId: 5128581, nameKey: "big apple" },
+			{ geonameId: 7, nameKey: "new york" },
+			{ geonameId: 5128581, nameKey: "new york" },
 		]);
 	});
 
