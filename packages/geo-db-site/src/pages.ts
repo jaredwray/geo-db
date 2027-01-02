@@ -11,6 +11,7 @@ import type { PageRegister } from "@geo-db/contracts";
 export const publishedPages: PageRegister = {
 	pages: [
 		"/",
+		"/docs/compare/",
 		"/docs/formats/",
 		"/docs/getting-started/",
 		"/docs/methodology/",

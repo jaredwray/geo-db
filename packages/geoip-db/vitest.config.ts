@@ -10,6 +10,7 @@ export default defineConfig({
 				"scripts/profile-export.ts",
 				"scripts/report-quality.ts",
 				"scripts/atlas-benchmark.ts",
+				"scripts/compare-databases.ts",
 				"scripts/validate-release.ts",
 				"scripts/fetch-release.ts",
 				"scripts/publish-release.ts",

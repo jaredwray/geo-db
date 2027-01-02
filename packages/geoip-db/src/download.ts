@@ -13,6 +13,7 @@ export interface DownloadOptions {
 	retries?: number;
 	force?: boolean;
 	signal?: AbortSignal;
+	headers?: Record<string, string>;
 }
 
 /** Beside every cached download, the URL (without credentials) its bytes came from. */
@@ -29,7 +30,7 @@ export async function downloadToFile(
 	destPath: string,
 	options?: DownloadOptions,
 ): Promise<string> {
-	const { retries = 3, force = false, signal } = options ?? {};
+	const { retries = 3, force = false, signal, headers } = options ?? {};
 	const origin = redactUrl(url);
 	const originPath = cacheOriginPath(destPath);
 
@@ -54,7 +55,10 @@ export async function downloadToFile(
 	for (let attempt = 1; attempt <= retries; attempt++) {
 		try {
 			console.log(`Downloading ${origin} (attempt ${attempt}/${retries})...`);
-			const response = await fetch(url, ...(signal ? [{ signal }] : []));
+			const response = await fetch(
+				url,
+				...(signal || headers ? [{ signal, headers }] : []),
+			);
 			if (!response.ok) {
 				throw new Error(`HTTP ${response.status}`);
 			}

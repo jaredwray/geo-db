@@ -72,6 +72,15 @@ it("builds real Docula guides offline with no releases and inventories only publ
 		expect(descriptions.has(summary)).toBe(false);
 		descriptions.add(summary);
 	}
+	// Docula removes HTML from a guide. Thus the build adds the results to the rendered page.
+	const comparison = join(result.path, "docs/compare");
+	const comparePage = readFileSync(join(comparison, "index.html"), "utf8");
+	expect(comparePage).not.toContain("COMPARISON-");
+	expect(comparePage.match(/<table class="compare">/g)).toHaveLength(7);
+	expect(comparePage).toContain('href="comparison.json"');
+	expect(readFileSync(join(comparison, "comparison.json"), "utf8")).not.toMatch(
+		/"(ip|coordinates)"/,
+	);
 	expect(readFileSync(join(result.path, "sitemap.xml"), "utf8")).toContain(
 		"https://geo-db.org/docs/methodology/",
 	);

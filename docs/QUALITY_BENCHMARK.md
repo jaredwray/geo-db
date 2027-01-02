@@ -89,6 +89,52 @@ The output files contain IP addresses and locations. Keep them private. Do not p
 An observation is valid for 45 days after the measurement.
 `config/root-sites-v1.json` has the locations of the DNS root sites. If a code is not in this file, the importer ignores the answer.
 
+## Compare Geo DB with other free databases
+
+The weekly build makes the results for the page `/docs/compare/` of the website. See its [`compare` job](./RELEASE_EXECUTION.md#comparison-with-other-databases).
+
+Use this command to compare the current release by hand, and to read the independence test:
+
+```sh
+pnpm --filter @geo-db/geoip-db quality:compare /private/compare.json
+```
+
+```json
+{
+  "outputDirectory": "/private/compare-2027-01",
+  "geolite2": "/private/GeoLite2-City.mmdb",
+  "ip2location": "/private/IP2LOCATION-LITE-DB11.IPV6.BIN"
+}
+```
+
+The command does these steps:
+
+1. It downloads the current Geo DB release and the two ipapi.is files.
+2. It imports a new RIPE Atlas benchmark. It applies the import rules of the weekly build.
+3. It scores each database with the approved policy. All databases get the same addresses.
+4. It writes `comparison.json` and `independence.json`.
+
+`geolite2` and `ip2location` are optional. These providers need an account, thus you must download their files:
+
+| Option | Database | License |
+| --- | --- | --- |
+| `geolite2` | [GeoLite2 City](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data), MMDB format | GeoLite EULA |
+| `ip2location` | [IP2Location LITE DB11](https://lite.ip2location.com), BIN format, IPv6 file | CC BY-SA 4.0 |
+
+The results do not contain a database that has no file.
+
+Obey these rules:
+
+- Do not commit the output directory. It has private addresses. Only `comparison.json` is public.
+- Delete the GeoLite2 file within 30 days after MaxMind releases a new version. The license requires this.
+- Use only the DB11 file of IP2Location LITE. Other LITE databases have a different license.
+- Do not use data from these databases in Geo DB.
+- Read `independence.json` before you publish. A high count shows that a provider possibly copies the probe locations.
+
+The website uses `packages/geo-db-site/results/comparison.json` only if the recent releases have no comparison.
+To replace that file, copy `comparison.json` to it. Then open a pull request.
+Publish all the results, also if Geo DB is not the best.
+
 ## Run an offline assessment
 
 ```sh

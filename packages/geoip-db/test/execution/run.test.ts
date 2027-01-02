@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
 	publish: vi.fn(),
 	recover: vi.fn(),
 	handoff: vi.fn(),
+	compare: vi.fn(),
 }));
 vi.mock("../../src/orchestrate/build.js", () => ({
 	runReleaseBuild: mocks.build,
@@ -22,6 +23,9 @@ vi.mock("../../src/publish/publisher.js", () => ({
 }));
 vi.mock("../../src/execution/handoff.js", () => ({
 	restoreHandoff: mocks.handoff,
+}));
+vi.mock("../../src/execution/comparison.js", () => ({
+	compareBuild: mocks.compare,
 }));
 let root: string, env: ReturnType<typeof fixture>;
 const seal = () => {
@@ -53,17 +57,19 @@ const run = (action: Parameters<typeof runFrozenExecution>[1]) =>
 			settings: env.settings,
 			runtime: env.runtime,
 			executionId: "https://github.com/jaredwray/geo-db/actions/runs/123",
+			environment: { MAXMIND_ACCOUNT_ID: "1" },
 		},
 		mkdtempSync(join(root, "run-")),
 		vi.fn(),
 	);
-it.each(["build", "publish", "recover", "cancel", "fail"] as const)(
+it.each(["build", "compare", "publish", "recover", "cancel", "fail"] as const)(
 	"records start and durable %s completion",
 	async (action) => {
 		mocks.build.mockResolvedValue({ status: "ready" });
 		mocks.publish.mockResolvedValue({ outcome: "published" });
 		mocks.recover.mockResolvedValue({ outcome: "published" });
 		mocks.handoff.mockResolvedValue({ fixture: true });
+		mocks.compare.mockResolvedValue({ key: "comparison" });
 		const result = await run(action);
 		expect(result.ok).toBe(action !== "fail");
 		const records = [...env.control.objects.keys()].filter((key) =>
@@ -73,6 +79,13 @@ it.each(["build", "publish", "recover", "cancel", "fail"] as const)(
 		expect(
 			JSON.parse(env.control.objects.get(records[1])?.bytes.toString()),
 		).toEqual(result);
+		if (action === "compare")
+			expect(mocks.compare).toHaveBeenCalledWith(
+				expect.objectContaining({ api: env.api }),
+				env.ticket,
+				{ MAXMIND_ACCOUNT_ID: "1" },
+				expect.any(String),
+			);
 		if (action === "publish")
 			expect(mocks.publish).toHaveBeenCalledWith(
 				expect.objectContaining({ api: env.api }),

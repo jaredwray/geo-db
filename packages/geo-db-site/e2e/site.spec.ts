@@ -92,6 +92,7 @@ for (const theme of ["light", "dark"] as const) {
 						"getting-started",
 						"formats",
 						"methodology",
+						"compare",
 						"sources",
 						"updates",
 						"privacy",
@@ -329,6 +330,10 @@ test("the production Worker shows the published release under the content policy
 	await expect(
 		page.getByRole("heading", { name: "All releases" }),
 	).toBeVisible();
+	await audit(1);
+	// The Worker replaces the results in the static guide.
+	await page.goto(`${origin}/docs/compare/`);
+	await expect(page.getByText("Tested Jan 15, 2030 UTC")).toBeVisible();
 	await audit(1);
 	expect((await request.get(`${origin}/docs/formats/`)).status()).toBe(200);
 	// A later build reads these two files with `publishedSite`. They must agree.

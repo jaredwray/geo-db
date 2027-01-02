@@ -37,7 +37,7 @@ Show the result for home networks before the total. Data centers are the largest
 | Observations from net.info users, with consent | Use second | We own this evidence. The contracts exist. It needs a retention policy. |
 | UNICEF Giga school connections | Examine | It has many mobile networks. We must first confirm access and the license. |
 | Geofeeds and cloud address lists | Do not use | DB-IP asks operators to send geofeeds. The test can compare the source with itself. |
-| MaxMind, IP2Location, and other databases | Do not use | They are estimates. Their licenses also have limits. |
+| MaxMind, IP2Location, and other databases | Do not use | They are estimates. Their licenses also have limits. We [compare them with Geo DB](./QUALITY_BENCHMARK.md#compare-geo-db-with-other-free-databases), but they are not test data. |
 
 ### Sample size
 

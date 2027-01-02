@@ -13,6 +13,7 @@
 		"binding": "ASSETS",
 		"run_worker_first": [
 			"/",
+			"/docs/compare/*",
 			"/reports/",
 			"/reports/releases/*"
 		],

@@ -17,6 +17,7 @@
 		"quality:import-atlas": "tsx scripts/atlas-benchmark.ts import",
 		"quality:approve-benchmark": "tsx scripts/atlas-benchmark.ts approve",
 		"quality:test-independence": "tsx scripts/atlas-benchmark.ts independence",
+		"quality:compare": "tsx scripts/compare-databases.ts",
 		"release:validate": "tsx scripts/validate-release.ts",
 		"release:fetch": "tsx scripts/fetch-release.ts",
 		"release:publish": "tsx scripts/publish-release.ts",

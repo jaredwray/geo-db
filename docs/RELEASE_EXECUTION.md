@@ -27,6 +27,7 @@ The code rejects a publication when `publicationEnabled` is `false`.
 | --- | --- |
 | `admit` | Freezes the request, the settings, the policy, the benchmark, and the current release. It gives a small ticket to the next jobs. |
 | `build` | Downloads the sources, makes the three files, checks them, and saves them to R2. |
+| `compare` | Scores the build and [other free databases](#comparison-with-other-databases) on the same addresses. It runs only in the `publish` mode. |
 | `publish` | Restores the saved files, checks them again, publishes them, and then changes `latest.json` and `index.json`. |
 | `record-failure` | Writes a failure record to R2 when a job fails or a person cancels it. |
 
@@ -35,6 +36,23 @@ Admission records the commit, the lockfile hash, and the exporter hash. Each lat
 
 To run a failed job again, use **Re-run failed jobs**. The job then uses the same ticket and the same saved source files.
 **Re-run all jobs** makes a new release request.
+
+### Comparison with other databases
+
+The `compare` job runs before the `publish` job. It does these steps:
+
+1. It restores the saved build, and the benchmark and the policy that assessed it.
+2. It downloads GeoLite2 City, ipapi.is, and IP2Location LITE DB11.
+3. It scores each database on the same addresses.
+4. It saves only the totals, in `releases/<release-id>/comparison.json`. The runner deletes the other databases.
+
+The website shows this file on `/docs/compare/` after the publication. It needs no deployment.
+
+A failure of this job gives a warning and does not stop the release. The website then shows the results of an earlier release.
+The job also fails if a different database has the correct country for less than half of the IPv4 or IPv6 addresses. That database is probably damaged.
+
+The job needs the MaxMind secrets. Without `IP2LOCATION_TOKEN`, the results do not contain IP2Location.
+A second run of the job does not change a saved file.
 
 ## Settings
 
@@ -94,6 +112,9 @@ Set these secrets in GitHub:
 | `CLOUDFLARE_ACCOUNT_ID` | Repository | The Cloudflare account that has the bucket. The site deployments use the same secret. |
 | `R2_ACCESS_KEY_ID` | `production` environment | An R2 key that can read and write only the `geo-db` bucket |
 | `R2_SECRET_ACCESS_KEY` | `production` environment | The secret of that key |
+| `MAXMIND_ACCOUNT_ID` | `production` environment | The number of the MaxMind account. Only the `compare` job uses it. |
+| `MAXMIND_LICENSE_KEY` | `production` environment | A license key of that account. Only the `compare` job uses it. |
+| `IP2LOCATION_TOKEN` | `production` environment | Optional. The download token of an IP2Location LITE account. Only the `compare` job uses it. |
 
 Do not use the key of the `geoip-hyphen-ai` bucket. That bucket has licensed MaxMind files.
 
@@ -105,7 +126,7 @@ One bucket, `geo-db`, contains all data. The WAF rule in the [launch plan](./GEO
 
 | Key | Content | For the public |
 | --- | --- | --- |
-| `latest.json`, `index.json`, `releases/` | Published releases | Yes, at `https://download.geo-db.org/` |
+| `latest.json`, `index.json`, `releases/` | Published releases and their comparisons | Yes, at `https://download.geo-db.org/` |
 | `sources/` | Source files | No |
 | `runs/` | Requests, saved builds, and reports | No |
 | `schedules/`, `dispatches/`, `rollbacks/` | Run records and logs | No |

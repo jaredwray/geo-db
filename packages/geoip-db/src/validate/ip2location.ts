@@ -3,6 +3,8 @@ import type { LookupResult } from "./compare.js";
 
 export interface Ip2Reader {
 	lookup(ip: string): LookupResult | undefined;
+	/** The date of the database, for example 2027.1.1. */
+	version(): string;
 	close(): void;
 }
 
@@ -64,6 +66,7 @@ export function openIp2Reader(binPath: string): Ip2Reader {
 				geonameId: 0,
 			};
 		},
+		version: () => ip2.getDatabaseVersion(),
 		close(): void {
 			ip2.close();
 		},

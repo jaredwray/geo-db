@@ -1,5 +1,6 @@
 export * from "./canonical";
 export * from "./common";
+export * from "./comparison";
 export * from "./contributions";
 export * from "./pages";
 export * from "./quality";

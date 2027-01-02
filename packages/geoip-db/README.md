@@ -39,6 +39,8 @@ The independent benchmark command, `pnpm quality:report CONFIG.json`, evaluates 
 
 `pnpm quality:import-atlas CONFIG.json` makes a private benchmark from RIPE Atlas records. A person must approve it before the evaluator scores it. See the [import steps](../../docs/QUALITY_BENCHMARK.md#import-ripe-atlas-records).
 
+`pnpm quality:compare CONFIG.json` compares the current release with other free databases. See the [comparison steps](../../docs/QUALITY_BENCHMARK.md#compare-geo-db-with-other-free-databases).
+
 `pnpm release:validate CONFIG.json` performs the complete local release assessment: source eligibility/freshness and bytes, every canonical row, City/ASN parity with two readers, canonical gzip, independent quality, published-baseline changes, and bound build measurements. It produces the existing V2 report plus aggregate JSON/HTML evidence. See [release validation](../../docs/RELEASE_VALIDATION.md) for pins, reviewed policies, output semantics, and the remaining R2 publication boundary.
 
 `pnpm release:fetch CONFIG.json` downloads an explicitly pinned published release from a configured HTTPS origin, checks its E2 evidence and every file digest, reopens SQLite and both MMDBs, and atomically installs a versioned local bundle. See [pinned release downloads](../../docs/RELEASE_DOWNLOAD.md) for configuration, byte limits, trusted output paths, and concurrent installation behavior.

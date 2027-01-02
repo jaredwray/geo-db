@@ -1,7 +1,7 @@
 ---
 title: Sources & licenses
 description: See how to credit Geo DB, DB-IP, GeoNames and IPtoASN when you use or share a database.
-order: 4
+order: 5
 ---
 
 ## Can I use this in a commercial app?

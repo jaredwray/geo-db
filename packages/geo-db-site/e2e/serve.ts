@@ -19,6 +19,7 @@ import { updateReleaseIndex } from "../../geoip-db/src/publish/release-index.js"
 import { commit, releaseFixture } from "../../geoip-db/test/publish/fixture.js";
 import { headersDocument } from "../../site-host/src/sites.js";
 import production from "../config/production.json";
+import results from "../results/comparison.json";
 import { buildSite } from "../src/build.js";
 import type { SiteConfig } from "../src/config.js";
 
@@ -66,6 +67,10 @@ for (const state of ["empty", "latest", "fallback", "pinned"]) {
 // and headers. Its release origin has only the synthetic release.
 fixture.store.set("latest.json", encode(latest));
 await updateReleaseIndex(fixture.store, latest);
+fixture.store.set(
+	`releases/${pin.releaseId}/comparison.json`,
+	encode({ ...results, assessedAt: "2030-01-15T12:00:00Z" }),
+);
 const site = await buildSite(production, root, "2026-09-22T17:00:00Z");
 const assets = join(root, "live");
 cpSync(site.path, assets, { recursive: true, dereference: true });

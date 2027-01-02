@@ -16,6 +16,7 @@ import { executionStores, listObjects } from "./storage.js";
 export const executionActionSchema = z.enum([
 	"admit",
 	"build",
+	"compare",
 	"publish",
 	"recover",
 	"cancel",
@@ -45,7 +46,15 @@ export async function runExecutionCommand(
 					z.string().min(1).parse(environment.GEO_DB_WORKSPACE),
 					z.string().min(1).max(2048).parse(environment.GEO_DB_EXECUTION_ID),
 					z
-						.enum(["admit", "build", "publish", "recover", "cancel", "fail"])
+						.enum([
+							"admit",
+							"build",
+							"compare",
+							"publish",
+							"recover",
+							"cancel",
+							"fail",
+						])
 						.parse(environment.GEO_DB_LOG_ACTION),
 				),
 			};
@@ -130,6 +139,7 @@ export async function runExecutionCommand(
 					.min(1)
 					.max(2048)
 					.parse(environment.GEO_DB_EXECUTION_ID),
+				environment,
 			},
 			directory,
 			diagnostic,

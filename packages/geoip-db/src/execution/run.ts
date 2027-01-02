@@ -11,6 +11,7 @@ import { publishRelease, recoverPublication } from "../publish/publisher.js";
 import { encode, writeExact } from "../publish/records.js";
 import { cancelPublication } from "../publish/state.js";
 import type { ObjectStore } from "../release/objects.js";
+import { compareBuild } from "./comparison.js";
 import { privateCompletionKey } from "./completion.js";
 import { restoreHandoff } from "./handoff.js";
 import { readExecution, restoreInputs } from "./inputs.js";
@@ -22,12 +23,13 @@ import type {
 
 export async function runFrozenExecution(
 	stores: { control: ObjectStore; api: ObjectStore; uploader: ReleaseUploader },
-	action: "build" | "publish" | "recover" | "cancel" | "fail",
+	action: "build" | "compare" | "publish" | "recover" | "cancel" | "fail",
 	input: {
 		ticket: ExecutionTicket;
 		settings: ExecutionSettings;
 		runtime: z.infer<typeof runtimeSchema>;
 		executionId: string;
+		environment: NodeJS.ProcessEnv;
 	},
 	directory: string,
 	diagnostic: (message: string) => void,
@@ -98,6 +100,15 @@ export async function runFrozenExecution(
 					);
 				break;
 			}
+			case "compare":
+				result = await compareBuild(
+					stores,
+					ticket,
+					input.environment,
+					directory,
+				);
+				ok = true;
+				break;
 			case "publish": {
 				const options = await restoreHandoff(
 					stores.control,

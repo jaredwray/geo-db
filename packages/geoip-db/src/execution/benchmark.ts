@@ -71,6 +71,26 @@ function findProblems(summary: ImportSummary, rules: BenchmarkImport) {
 	);
 }
 
+/** Import new records and approve them with the rules that the owner approved. */
+export async function importBenchmark(
+	rules: BenchmarkImport,
+	options: { version: string; outputDirectory: string },
+	signal?: AbortSignal,
+): Promise<{ body: string; summary: ImportSummary }> {
+	const { benchmark, ...summary } = await runAtlasImport(options, { signal });
+	const problems = findProblems(summary, rules);
+	if (problems.length > 0)
+		throw new Error(`The import is not usual: ${problems.join("; ")}`);
+	const body = encode(
+		approveBenchmark(
+			JSON.parse(readFileSync(benchmark.path, "utf8")),
+			rulesReviewer,
+			summary.importedAt,
+		),
+	);
+	return { body, summary };
+}
+
 export interface PreparedBenchmark {
 	pin: Omit<RemotePin, "key">;
 	/** Call this function after the bucket has the file. A benchmark of an earlier try does not have it. */
@@ -112,22 +132,13 @@ export async function prepareBenchmark(
 		importTimeoutMs,
 	);
 	try {
-		const { benchmark, ...summary } = await runAtlasImport(
+		const { body, summary } = await importBenchmark(
+			rules,
 			{
 				version: `atlas-${releaseId}`,
 				outputDirectory: join(options.directory, "atlas"),
 			},
-			{ signal: controller.signal },
-		);
-		const problems = findProblems(summary, rules);
-		if (problems.length > 0)
-			throw new Error(`The import is not usual: ${problems.join("; ")}`);
-		const body = encode(
-			approveBenchmark(
-				JSON.parse(readFileSync(benchmark.path, "utf8")),
-				rulesReviewer,
-				summary.importedAt,
-			),
+			controller.signal,
 		);
 		writeFileSync(path, body, { flag: "wx", mode: 0o600 });
 		diagnostic(

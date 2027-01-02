@@ -165,7 +165,7 @@ function renderRelease(
 	const report = `${base}/reports/${text(reportPath(release))}index.html`;
 	const accuracy =
 		release.accuracyStatus === "measured"
-			? `<p class="notice"><strong>${accuracyMeasured}</strong> <a href="${report}#accuracy">See the results and their limits</a>.</p>`
+			? `<p class="notice"><strong>${accuracyMeasured}</strong> <a href="${report}#accuracy">See the results and their limits</a> or <a href="${base}/docs/compare/">compare it with other free databases</a>.</p>`
 			: `<p class="notice"><strong>${accuracyNotMeasured}</strong> We checked the sources, file formats and file integrity.</p>`;
 	const published =
 		release.publishedAt === null

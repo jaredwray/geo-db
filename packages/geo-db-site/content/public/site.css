@@ -203,6 +203,18 @@ details code { display: block; margin-top: 6px; font-size: 0.72rem; }
 .prose table { display: block; max-width: 100%; overflow: auto; border-collapse: collapse; font-size: 0.88rem; }
 .prose :is(th, td) { padding: 12px 16px 12px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 .prose th { font-weight: 500; color: var(--muted); }
+.prose .compare-facts { font-size: 0.88rem; color: var(--muted); }
+.prose .compare { display: table; width: 100%; table-layout: fixed; }
+.compare caption { padding-bottom: 8px; text-align: left; font: 500 0.78rem/1.5 var(--mono); color: var(--muted); }
+.compare th:first-child { width: 29%; }
+.prose .compare td { padding-right: 20px; font-variant-numeric: tabular-nums; }
+.prose .compare tbody th { color: var(--ink); font-weight: 400; }
+.prose .compare .own :is(th, td) { font-weight: 600; }
+.compare svg { display: block; width: 100%; height: 6px; margin-top: 6px; border-radius: 3px; }
+.compare rect { fill: var(--line); }
+.compare .fill { fill: var(--line-strong); }
+.compare .own .fill { fill: var(--accent); }
+.compare-more { margin-top: 24px; font-size: 0.92rem; }
 
 /* Small screens */
 @media (max-width: 960px) {
@@ -238,6 +250,8 @@ details code { display: block; margin-top: 6px; font-size: 0.72rem; }
 	.release-summary { flex-direction: column; align-items: start; gap: 12px; }
 	.site-footer-row { grid-template-columns: 1fr 1fr; padding-inline: 0; gap: 28px; }
 	.footer-about { grid-column: 1 / -1; }
+	.prose .compare { font-size: 0.8rem; }
+	.prose .compare :is(th, td) { padding-right: 10px; }
 }
 
 /* Motion */

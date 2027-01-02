@@ -11,6 +11,7 @@ import { stripTypeScriptTypes } from "node:module";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+	comparisonSchema,
 	keepPublishedPages,
 	type PageRegister,
 	servedPath,
@@ -24,6 +25,7 @@ import {
 	reportPath,
 	reportStyle,
 } from "@geo-db/geoip-db/reporting";
+import { renderComparison } from "./compare.js";
 import { siteConfigSchema } from "./config.js";
 import { runDocula } from "./docula.js";
 import { cleanupAfter, encode, inventory, sha256 } from "./files.js";
@@ -108,6 +110,19 @@ export async function buildSite(
 				}),
 			);
 			await (dependencies.render ?? runDocula)(content, output);
+			const comparison = readFileSync(
+				join(packageRoot, "results/comparison.json"),
+				"utf8",
+			);
+			const comparePage = join(output, "docs/compare/index.html");
+			writeFileSync(
+				comparePage,
+				renderComparison(
+					readFileSync(comparePage, "utf8"),
+					comparisonSchema.parse(JSON.parse(comparison)),
+				),
+			);
+			writeFileSync(join(output, "docs/compare/comparison.json"), comparison);
 			writeFileSync(join(output, "globe.css"), globeStyle());
 			writeFileSync(
 				join(output, "site.js"),
