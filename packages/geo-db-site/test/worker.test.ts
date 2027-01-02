@@ -203,6 +203,7 @@ it("shows the comparison of the current release, or of the newest release before
 	// A rollback must not show the comparison of the release that it removed.
 	const current = compare("current", "2030-01-15T12:00:00Z");
 	saved.clear();
+	fetched = [];
 	expect(await (await get(comparePage)).text()).toContain("Jan 15, 2030");
 	const file = await get(`${comparePage}comparison.json`);
 	expect(file.headers.get("content-type")).toBe("application/json");
