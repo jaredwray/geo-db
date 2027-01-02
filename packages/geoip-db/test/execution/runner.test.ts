@@ -149,6 +149,15 @@ it.each(["ready", "incomplete"])(
 		expect(read("saved-log")).toBe("worker diagnostic\n");
 	},
 );
+it("gives a warning if the comparison fails", () => {
+	expect(run("compare").stdout).toBe("");
+	env.WORKER_STATUS = "1";
+	const result = run("compare");
+	expect(result.status).toBe(1);
+	expect(result.stderr).toContain("worker diagnostic");
+	// GitHub reads a warning from the standard output only.
+	expect(result.stdout).toMatch(/^::warning::This release has no comparison/);
+});
 it.each(["worker", "missing-result", "log"])(
 	"fails and removes its files after a %s failure",
 	(reason) => {

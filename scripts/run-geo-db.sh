@@ -5,8 +5,8 @@ set -euo pipefail
 umask 077
 action=${1:?execution action required}
 case "$action" in
-  admit | build | publish | recover | cancel | fail) ;;
-  *) echo "The action must be admit, build, publish, recover, cancel, or fail." >&2; exit 2 ;;
+  admit | build | compare | publish | recover | cancel | fail) ;;
+  *) echo "The action must be admit, build, compare, publish, recover, cancel, or fail." >&2; exit 2 ;;
 esac
 for key in CLOUDFLARE_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY GEO_DB_EXECUTION_ID; do
   [[ -n ${!key:-} ]] || { echo "Set $key." >&2; exit 2; }
@@ -27,6 +27,7 @@ export GEO_DB_WORKSPACE="$work"
 
 deadline=600
 case "$action" in
+  compare) deadline=1200 ;;
   build | publish | recover)
     deadline=$(setting .resources.timeoutSeconds)
     scratch=$(setting .resources.scratchGiB)
@@ -92,6 +93,9 @@ fi
 if ((status != 0)); then
   echo "The geo-db $action step failed with exit code $status. These are the last lines of its log:" >&2
   tail -n 20 "$log" >&2
+  if [[ $action == compare ]]; then
+    echo "::warning::This release has no comparison with other databases. The site shows the results of an earlier release."
+  fi
 fi
 if ! GEO_DB_LOG_ACTION=$action timeout --signal=TERM --kill-after=10 120 \
   "${execution[@]}" log > "$work/log-result" 2>&1; then

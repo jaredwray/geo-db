@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { basename } from "node:path";
 import { parse } from "csv-parse";
 import { type CityResponse, open } from "maxmind";
 import { Open } from "unzipper";
@@ -28,6 +29,15 @@ const located = (
 	coordinates: Prediction["coordinates"],
 ): Prediction => ({ ...missing, found: true, country, coordinates });
 
+/** Find the one data file of a ZIP archive. */
+export async function findFile(archive: string, extension: string) {
+	const { files } = await Open.file(archive);
+	const file = files.find(({ path }) => path.endsWith(extension));
+	if (file === undefined)
+		throw new Error(`No ${extension} file in ${basename(archive)}`);
+	return file;
+}
+
 /** Fixed-width hexadecimal text. Keys of one family sort in the order of the addresses. */
 const addressKey = (ip: string) =>
 	isIP(ip) === 4
@@ -56,9 +66,7 @@ export async function readIpapi(
 	const results = new Map<string, { size: bigint; prediction: Prediction }>();
 	const dates: string[] = [];
 	for (const archive of archives) {
-		const { files } = await Open.file(archive);
-		const csv = files.find((file) => file.path.endsWith(".csv"));
-		if (csv === undefined) throw new Error(`No CSV file in ${archive}`);
+		const csv = await findFile(archive, ".csv");
 		dates.push(csv.lastModifiedDateTime.toISOString().slice(0, 10));
 		const source = csv.stream();
 		const rows = parse({ columns: true });

@@ -3,7 +3,7 @@ description: Prepare the pinned tools. Run one step of the weekly geo-db build.
 
 inputs:
   step:
-    description: admit, build, publish, or fail
+    description: admit, build, compare, publish, or fail
     required: true
   mode:
     description: Mode for the admit step. An empty value uses the committed settings.
@@ -26,6 +26,18 @@ inputs:
   r2-secret-access-key:
     description: Secret of the R2 key
     required: true
+  maxmind-account-id:
+    description: MaxMind account that can download GeoLite2 (only for the compare step)
+    required: false
+    default: ""
+  maxmind-license-key:
+    description: License key of the MaxMind account
+    required: false
+    default: ""
+  ip2location-token:
+    description: IP2Location LITE download token. Without it, the comparison omits IP2Location.
+    required: false
+    default: ""
 
 outputs:
   ticket:
@@ -98,6 +110,9 @@ runs:
         CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
         R2_ACCESS_KEY_ID: ${{ inputs.r2-access-key-id }}
         R2_SECRET_ACCESS_KEY: ${{ inputs.r2-secret-access-key }}
+        MAXMIND_ACCOUNT_ID: ${{ inputs.maxmind-account-id }}
+        MAXMIND_LICENSE_KEY: ${{ inputs.maxmind-license-key }}
+        IP2LOCATION_TOKEN: ${{ inputs.ip2location-token }}
       run: |
         set -euo pipefail
         if [ "$STEP" = admit ]; then

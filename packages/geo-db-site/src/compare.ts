@@ -64,7 +64,10 @@ function metricCell({
 	return `<td>${percent}%<svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="6"></rect><rect class="fill" width="${percent}" height="6"></rect></svg></td>`;
 }
 
-/** Put the results in the rendered guide. Each COMPARISON paragraph of compare.md is a position. */
+/**
+ * Put the results in the rendered guide. Each COMPARISON paragraph of compare.md is a position.
+ * The comments around each result are also positions. Thus the Worker can replace the results.
+ */
 export function renderComparison(page: string, comparison: Comparison) {
 	const [own, ...others] = comparison.databases;
 	const databases = [
@@ -110,7 +113,10 @@ export function renderComparison(page: string, comparison: Comparison) {
 		VERSIONS: `<table><thead><tr><th scope="col">Database</th><th scope="col">Version</th><th scope="col">License</th></tr></thead><tbody>${versions}</tbody></table>${credits}`,
 	};
 	return page.replaceAll(
-		/<p>COMPARISON-([A-Z]+)<\/p>/g,
-		(_, name: string) => parts[name],
+		/<p>COMPARISON-([A-Z]+)<\/p>|<!--comparison:([A-Z]+)-->.*?<!--\/comparison-->/gs,
+		(_, source: string, rendered: string) => {
+			const name = source ?? rendered;
+			return `<!--comparison:${name}-->${parts[name]}<!--/comparison-->`;
+		},
 	);
 }

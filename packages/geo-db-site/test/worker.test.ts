@@ -1,6 +1,9 @@
+import { comparisonSchema } from "@geo-db/contracts";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { encode } from "../../geoip-db/src/publish/records.js";
 import { updateReleaseIndex } from "../../geoip-db/src/publish/release-index.js";
+import results from "../results/comparison.json";
+import { renderComparison } from "../src/compare.js";
 import { renderHome } from "../src/home.js";
 import worker from "../src/worker/index.js";
 import { checkedAt, empty, fixtures, pointer } from "./fixtures.js";
@@ -8,6 +11,8 @@ import { checkedAt, empty, fixtures, pointer } from "./fixtures.js";
 const data = fixtures();
 const origin = "https://releases.example/";
 const staticHome = `<html><h1>Home</h1>${renderHome(empty, { state: "empty", checkedAt, current: null, publishedAt: null, reports: [] })}</html>`;
+const committed = comparisonSchema.parse(results);
+const staticCompare = renderComparison("<p>COMPARISON-SUMMARY</p>", committed);
 let saved: Map<string, { body: string; expires: number }>;
 let fetched: string[];
 let failure: number | undefined;
@@ -29,8 +34,10 @@ async function get(path: string, init?: RequestInit) {
 		{
 			RELEASE_ORIGIN: origin,
 			ASSETS: {
-				fetch: async (request) =>
-					new URL(request.url).pathname === "/"
+				fetch: async (request) => {
+					const { pathname } = new URL(request.url);
+					if (pathname === "/docs/compare/") return new Response(staticCompare);
+					return pathname === "/"
 						? new Response(staticHome, {
 								headers: {
 									"content-type": "text/html; charset=utf-8",
@@ -38,7 +45,8 @@ async function get(path: string, init?: RequestInit) {
 									etag: '"static"',
 								},
 							})
-						: new Response("static file", { status: 404 }),
+						: new Response("static file", { status: 404 });
+				},
 			},
 		},
 		{ waitUntil: (item) => work.push(item) },
@@ -177,6 +185,41 @@ it.each(["failure", "redirect", "other server"])(
 		expect(page).toContain("We couldn’t load the downloads");
 		expect(page).not.toContain("other.example");
 		expect((await get("/reports/")).status).toBe(503);
+	},
+);
+const comparePage = "/docs/compare/";
+/** Save a comparison with a release, as the weekly build does. */
+function compare(name: "prior" | "current", assessedAt: string) {
+	const key = `releases/${data[name].manifest.releaseId}/comparison.json`;
+	data.current.store.set(key, encode({ ...committed, assessedAt }));
+	return key;
+}
+it("shows the comparison of the current release, or of the newest release before it", async () => {
+	compare("prior", "2030-01-08T12:00:00Z");
+	await publish("prior");
+	await publish("current");
+	expect(await (await get(comparePage)).text()).toContain("Jan 8, 2030");
+
+	// A rollback must not show the comparison of the release that it removed.
+	const current = compare("current", "2030-01-15T12:00:00Z");
+	saved.clear();
+	expect(await (await get(comparePage)).text()).toContain("Jan 15, 2030");
+	const file = await get(`${comparePage}comparison.json`);
+	expect(file.headers.get("content-type")).toBe("application/json");
+	expect((await file.json()).assessedAt).toBe("2030-01-15T12:00:00Z");
+	expect(fetched.filter((key) => key === current)).toHaveLength(1);
+	await publish("prior");
+	expect(await (await get(comparePage)).text()).toContain("Jan 8, 2030");
+});
+it.each(["no comparison", "a damaged comparison", "a failure"])(
+	"shows the static comparison after %s",
+	async (problem) => {
+		await publish("current");
+		const key = compare("current", "2030-01-15T12:00:00Z");
+		if (problem === "no comparison") data.current.store.objects.delete(key);
+		if (problem === "a damaged comparison") data.current.store.set(key, "{}");
+		if (problem === "a failure") failure = 500;
+		expect(await (await get(comparePage)).text()).toBe(staticCompare);
 	},
 );
 it("sends the file address of a report to its page", async () => {

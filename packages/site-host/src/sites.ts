@@ -84,7 +84,12 @@ export function wranglerConfig() {
 			directory: site.assets,
 			binding: "ASSETS",
 			// The Worker adds the current release to these pages. The other pages are static.
-			run_worker_first: ["/", "/reports/", "/reports/releases/*"],
+			run_worker_first: [
+				"/",
+				"/docs/compare/*",
+				"/reports/",
+				"/reports/releases/*",
+			],
 			html_handling: "auto-trailing-slash",
 			not_found_handling: "none",
 		},

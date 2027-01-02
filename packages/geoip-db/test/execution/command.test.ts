@@ -72,7 +72,7 @@ it("admits a request and closes the client", async () => {
 	expect(mocks.stores).toHaveBeenCalledWith(env.settings, environment);
 	expect(destroy).toHaveBeenCalledOnce();
 });
-it.each(["build", "publish", "recover", "cancel", "fail"])(
+it.each(["build", "compare", "publish", "recover", "cancel", "fail"])(
 	"runs %s with the admitted ticket",
 	async (action) => {
 		mocks.run.mockResolvedValue({ ok: false });
@@ -83,6 +83,7 @@ it.each(["build", "publish", "recover", "cancel", "fail"])(
 			expect.objectContaining({
 				ticket: env.ticket,
 				runtime,
+				environment,
 			}),
 			expect.any(String),
 			expect.any(Function),

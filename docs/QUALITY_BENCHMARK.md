@@ -91,7 +91,9 @@ An observation is valid for 45 days after the measurement.
 
 ## Compare Geo DB with other free databases
 
-This command gives the results for the page `/docs/compare/` of the website.
+The weekly build makes the results for the page `/docs/compare/` of the website. See its [`compare` job](./RELEASE_EXECUTION.md#comparison-with-other-databases).
+
+Use this command to compare the current release by hand, and to read the independence test:
 
 ```sh
 pnpm --filter @geo-db/geoip-db quality:compare /private/compare.json
@@ -129,9 +131,9 @@ Obey these rules:
 - Do not use data from these databases in Geo DB.
 - Read `independence.json` before you publish. A high count shows that a provider possibly copies the probe locations.
 
-To publish new results, copy `comparison.json` to `packages/geo-db-site/results/`. Then open a pull request.
+The website uses `packages/geo-db-site/results/comparison.json` only if the recent releases have no comparison.
+To replace that file, copy `comparison.json` to it. Then open a pull request.
 Publish all the results, also if Geo DB is not the best.
-Do this one time each month. A release does not change the page.
 
 ## Run an offline assessment
 

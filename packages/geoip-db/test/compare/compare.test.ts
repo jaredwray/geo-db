@@ -10,7 +10,6 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { crc32, deflateRawSync } from "node:zlib";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import settings from "../../config/weekly-build.json";
 import { compareDatabases } from "../../src/compare/command.js";
@@ -23,6 +22,7 @@ import { snapshotFile } from "../../src/sources/snapshot.js";
 import { fixture } from "../export/fixture.js";
 import { missing } from "../validate/quality/fixtures.js";
 import { policy } from "../validate/release/fixtures.js";
+import { ipapi, zip } from "./zip.js";
 
 // The release download and the two file formats have their own tests.
 const external = vi.hoisted(() => ({
@@ -61,37 +61,6 @@ afterEach(() => {
 	rmSync(directory, { recursive: true, force: true });
 });
 
-/** A ZIP archive with one file. Its date is January 2, 2027. */
-function zip(name: string, text: string) {
-	const data = deflateRawSync(text);
-	const common = Buffer.alloc(26);
-	common.writeUInt16LE(20, 0);
-	common.writeUInt16LE(8, 4);
-	common.writeUInt16LE(((2027 - 1980) << 9) | (1 << 5) | 2, 8);
-	common.writeUInt32LE(crc32(text), 10);
-	common.writeUInt32LE(data.length, 14);
-	common.writeUInt32LE(Buffer.byteLength(text), 18);
-	common.writeUInt16LE(name.length, 22);
-	const local = Buffer.concat([Buffer.from("PK\x03\x04"), common]);
-	const central = Buffer.concat([
-		Buffer.from("PK\x01\x02\x14\x00"),
-		common,
-		Buffer.alloc(14),
-		Buffer.from(name),
-	]);
-	const end = Buffer.alloc(22);
-	end.write("PK\x05\x06");
-	end.writeUInt16LE(1, 8);
-	end.writeUInt16LE(1, 10);
-	end.writeUInt32LE(central.length, 12);
-	end.writeUInt32LE(local.length + name.length + data.length, 16);
-	return Buffer.concat([local, Buffer.from(name), data, central, end]);
-}
-const ipapi = (...rows: string[]) =>
-	zip(
-		"data/locations.csv",
-		["start_ip,end_ip,country_code,latitude,longitude", ...rows].join("\n"),
-	);
 function save(name: string, bytes: Buffer | string) {
 	const path = join(directory, name);
 	writeFileSync(path, bytes);
@@ -137,7 +106,7 @@ it("uses the smallest ipapi.is range, in any order, for IPv4 and IPv6", async ()
 it("refuses an ipapi.is archive that is not complete", async () => {
 	await expect(
 		readIpapi([save("other.zip", zip("readme.txt", "x"))], []),
-	).rejects.toThrow("No CSV file in");
+	).rejects.toThrow("No .csv file in other.zip");
 	const damaged = ipapi("9.0.0.0,9.0.0.255,US,1,1");
 	damaged.fill(0xff, 48, 60);
 	await expect(
@@ -304,7 +273,11 @@ it("scores each database on the same addresses and saves totals only", async () 
 			location: { latitude: london.lat, longitude: london.lng },
 		}),
 	});
-	external.getAll.mockReturnValue(null);
+	external.getAll.mockReturnValue({
+		countryShort: "GB",
+		latitude: 1,
+		longitude: 1,
+	});
 	const geolite2 = save("city.mmdb", "city");
 	const ip2location = save("db11.bin", "db11");
 	const outputDirectory = join(directory, "output");
@@ -317,7 +290,7 @@ it("scores each database on the same addresses and saves totals only", async () 
 	expect(rates(result.comparison, "all")).toEqual({
 		"geo-db": [3, 1, 1, 1],
 		geolite2: [3, 3, 3, 3],
-		ip2location: [3, 0, 0, 0],
+		ip2location: [3, 3, 0, 0],
 		ipapi: [3, 2, 1, 2],
 	});
 	expect(rates(result.comparison, "hosting").ipapi).toEqual([1, 0, 0, 0]);

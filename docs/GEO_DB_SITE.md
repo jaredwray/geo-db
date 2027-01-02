@@ -64,6 +64,7 @@ The Worker in `packages/geo-db-site/src/worker` reads this list for each page. A
 | Path | Content from the Worker |
 |---|---|
 | `/` | The static home page with the current release and its downloads |
+| `/docs/compare/` | The comparison guide with the results of the current release, and its `comparison.json` |
 | `/reports/` | The list of all releases |
 | `/reports/releases/<releaseId>.<manifestSha256>/` | The report of one release, and its `report.json` |
 
@@ -74,6 +75,8 @@ The Worker has these rules:
 - The list cannot select a different server. Each URL must be in the directory of its release at `RELEASE_ORIGIN`.
 - The home page and the release list trust `index.json`. The publisher verified each file before it wrote the list.
 - The Worker verifies the metadata of a release against the manifest hash before it shows the report. It keeps the verified page for one hour.
+- The comparison guide uses `releases/<releaseId>/comparison.json`. If the current release has no such file, it uses one of the four releases before it.
+- If no comparison exists or a read fails, the guide shows the static results of the site build.
 - If the list does not exist, the static pages say that no release exists.
 - If a read fails, the Worker uses the last good list for a maximum of seven days. Each Cloudflare location has its own copy.
 - Without a good list, the home page says that the release list is not available. The report pages return HTTP 503.
@@ -104,7 +107,7 @@ Only the home page has this script, and it is complete without the script. The b
 - `content/public/site.css` has the design of the home page and the guides. `content/public/theme.css` has the theme control of all pages. `reportStyle` in `packages/geoip-db/src/reporting/render.ts` has the design of the report pages. Change the two together.
 - `src/globe.ts` makes the globe. The globe turns without the script. Its facets are flat images in a CSS 3D scene. The browser paints each facet one time and then turns the scene.
 - The build writes the positions of the facets to `globe.css`, because the policy also refuses inline styles.
-- The [comparison command](./QUALITY_BENCHMARK.md#compare-geo-db-with-other-free-databases) makes `results/comparison.json`. `src/compare.ts` puts these results in the comparison guide. The bars are SVG images, because the policy refuses inline styles.
+- The [comparison command](./QUALITY_BENCHMARK.md#compare-geo-db-with-other-free-databases) makes `results/comparison.json`. `src/compare.ts` puts these results in the static comparison guide. The Worker replaces them with the results of the [current release](#current-release). The bars are SVG images, because the policy refuses inline styles.
 - The land data in `src/land.ts` comes from Natural Earth (public domain). The arcs and the places on the globe are an illustration. They do not show release data.
 - Each data source has one color. The globe, the pipeline, and the source credits use the same color.
 - The Geist fonts are in `content/public/fonts`, with their license. The policy permits fonts from the site only (`font-src 'self'`).

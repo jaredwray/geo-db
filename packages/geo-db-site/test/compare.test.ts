@@ -90,6 +90,14 @@ it("shows the results of each database, in an order that is not a ranking", () =
 	// The content policy of the site refuses inline styles.
 	expect(html).not.toContain("style=");
 });
+it("replaces the results of an earlier comparison", () => {
+	const earlier = comparison();
+	earlier.assessedAt = "2026-12-01T12:00:00Z";
+	earlier.databases = [database("geo-db", 700), database("ipapi", 800)];
+	expect(renderComparison(renderComparison(page, earlier), comparison())).toBe(
+		renderComparison(page, comparison()),
+	);
+});
 it("shows only the groups and the databases that have results", () => {
 	const value = comparison();
 	value.databases = value.databases.filter(({ id }) =>

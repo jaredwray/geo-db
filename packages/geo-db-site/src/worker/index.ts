@@ -8,12 +8,14 @@ import {
 	renderReportIndex,
 	reportPath,
 } from "@geo-db/geoip-db/reporting";
+import { renderComparison } from "../compare.js";
 import {
 	renderLiveDownloads,
 	renderUnavailableDownloads,
 	replaceDownloads,
 } from "../home.js";
 import { reportTheme } from "../theme.js";
+import { loadComparison } from "./comparison.js";
 import { cacheable, loadReleaseList, type PageCache } from "./release-list.js";
 
 interface Environment {
@@ -24,6 +26,8 @@ interface Environment {
 
 const reportSeconds = 60 * 60;
 const theme = reportTheme("/");
+const comparePage = "/docs/compare/";
+const comparisonFile = `${comparePage}comparison.json`;
 
 /** Verify the release metadata against its manifest hash before a page shows it. */
 async function readReport(
@@ -78,11 +82,14 @@ async function handleRequest(
 	if (request.method !== "GET" && request.method !== "HEAD")
 		return environment.ASSETS.fetch(request);
 	const origin = environment.RELEASE_ORIGIN;
+	const comparing = pathname === comparePage || pathname === comparisonFile;
 	let list: Awaited<ReturnType<typeof loadReleaseList>>;
 	try {
 		list = await loadReleaseList(origin, url, cache, waitUntil);
 	} catch (error) {
 		console.error(error);
+		// The static guide has the results of an earlier comparison.
+		if (comparing) return environment.ASSETS.fetch(request);
 		return pathname === "/"
 			? respond(
 					replaceDownloads(
@@ -98,6 +105,21 @@ async function handleRequest(
 		return respond(
 			replaceDownloads(await (await asset()).text(), renderLiveDownloads(list)),
 		);
+	if (comparing) {
+		try {
+			const comparison = await loadComparison(origin, list, url, cache);
+			if (comparison !== null)
+				return pathname === comparisonFile
+					? respond(
+							`${JSON.stringify(comparison, null, 2)}\n`,
+							"application/json",
+						)
+					: respond(renderComparison(await (await asset()).text(), comparison));
+		} catch (error) {
+			console.error(error);
+		}
+		return environment.ASSETS.fetch(request);
+	}
 	if (pathname === "/reports/")
 		return respond(
 			renderReportIndex(

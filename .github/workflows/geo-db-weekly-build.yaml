@@ -73,9 +73,36 @@ jobs:
           r2-access-key-id: ${{ secrets.R2_ACCESS_KEY_ID }}
           r2-secret-access-key: ${{ secrets.R2_SECRET_ACCESS_KEY }}
 
-  publish:
+  compare:
     needs: [admit, build]
     if: needs.admit.outputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    # A problem with a different provider must not stop the release.
+    continue-on-error: true
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare the build with other free databases
+        uses: $/.github/actions/run-geo-db
+        with:
+          step: compare
+          ticket: ${{ needs.admit.outputs.ticket }}
+          cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          r2-access-key-id: ${{ secrets.R2_ACCESS_KEY_ID }}
+          r2-secret-access-key: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          maxmind-account-id: ${{ secrets.MAXMIND_ACCOUNT_ID }}
+          maxmind-license-key: ${{ secrets.MAXMIND_LICENSE_KEY }}
+          ip2location-token: ${{ secrets.IP2LOCATION_TOKEN }}
+
+  publish:
+    needs: [admit, build, compare]
+    if: >-
+      !cancelled() && needs.build.result == 'success'
+      && needs.admit.outputs.mode == 'publish'
     runs-on: ubuntu-latest
     timeout-minutes: 355
     environment: production
