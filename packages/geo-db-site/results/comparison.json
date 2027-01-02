@@ -1,10 +1,10 @@
 {
   "schemaVersion": "1",
   "kind": "database-comparison",
-  "assessedAt": "2027-01-01T23:41:54.175Z",
+  "assessedAt": "2027-01-02T01:19:57.947Z",
   "benchmark": {
-    "version": "atlas-2027-01-01",
-    "sha256": "6a06c22b6812430e6732b23a0183145ebe215bdfe368975472a47d6100bd2d38"
+    "version": "atlas-2027-01-02",
+    "sha256": "1bbc9f9f68d264e79cb5f599549e2bb5228701f165d4c7ce2a573ab0f306ed42"
   },
   "policyVersion": "quality-measured-v1",
   "databases": [
@@ -20,31 +20,31 @@
             "kind": "all",
             "value": "all"
           },
-          "samples": 4420,
-          "networks": 1964,
+          "samples": 4414,
+          "networks": 1961,
           "metrics": {
             "country": {
-              "eligible": 4420,
-              "correct": 4286,
+              "eligible": 4414,
+              "correct": 4278,
               "interval95": {
-                "lower": 0.9628447686346022,
-                "upper": 0.976294591484465
+                "lower": 0.9618095021595817,
+                "upper": 0.9756596906278435
               }
             },
             "within50km": {
-              "eligible": 4420,
-              "correct": 3014,
+              "eligible": 4414,
+              "correct": 3015,
               "interval95": {
-                "lower": 0.6632044198895027,
-                "upper": 0.6996594778660613
+                "lower": 0.6636670416197975,
+                "upper": 0.7020408163265306
               }
             },
             "within100km": {
-              "eligible": 4420,
+              "eligible": 4414,
               "correct": 3296,
               "interval95": {
-                "lower": 0.7287186379928315,
-                "upper": 0.7622409473923936
+                "lower": 0.7293284604842394,
+                "upper": 0.7624547101449275
               }
             }
           }
@@ -54,31 +54,31 @@
             "kind": "family",
             "value": "4"
           },
-          "samples": 2777,
-          "networks": 1875,
+          "samples": 2752,
+          "networks": 1872,
           "metrics": {
             "country": {
-              "eligible": 2777,
-              "correct": 2706,
+              "eligible": 2752,
+              "correct": 2678,
               "interval95": {
-                "lower": 0.9678002894356006,
-                "upper": 0.9805102763997166
+                "lower": 0.9665940450254176,
+                "upper": 0.9796137339055794
               }
             },
             "within50km": {
-              "eligible": 2777,
-              "correct": 1885,
+              "eligible": 2752,
+              "correct": 1889,
               "interval95": {
-                "lower": 0.6576704545454546,
-                "upper": 0.6989169675090253
+                "lower": 0.6659340659340659,
+                "upper": 0.7073966642494561
               }
             },
             "within100km": {
-              "eligible": 2777,
-              "correct": 2073,
+              "eligible": 2752,
+              "correct": 2069,
               "interval95": {
-                "lower": 0.7288681948424068,
-                "upper": 0.7640569395017793
+                "lower": 0.7328767123287672,
+                "upper": 0.7691181851445298
               }
             }
           }
@@ -88,31 +88,31 @@
             "kind": "family",
             "value": "6"
           },
-          "samples": 1643,
-          "networks": 1246,
+          "samples": 1662,
+          "networks": 1244,
           "metrics": {
             "country": {
-              "eligible": 1643,
-              "correct": 1580,
+              "eligible": 1662,
+              "correct": 1600,
               "interval95": {
-                "lower": 0.9511301160659743,
-                "upper": 0.9720704310868246
+                "lower": 0.9516794342958161,
+                "upper": 0.9727602905569007
               }
             },
             "within50km": {
-              "eligible": 1643,
-              "correct": 1129,
+              "eligible": 1662,
+              "correct": 1126,
               "interval95": {
-                "lower": 0.6619718309859155,
-                "upper": 0.7109326744904262
+                "lower": 0.6504854368932039,
+                "upper": 0.7004860267314702
               }
             },
             "within100km": {
-              "eligible": 1643,
-              "correct": 1223,
+              "eligible": 1662,
+              "correct": 1227,
               "interval95": {
-                "lower": 0.7219866747425803,
-                "upper": 0.7688073394495413
+                "lower": 0.7135325131810193,
+                "upper": 0.7629107981220657
               }
             }
           }
@@ -122,31 +122,31 @@
             "kind": "network",
             "value": "residential"
           },
-          "samples": 1533,
-          "networks": 684,
+          "samples": 1532,
+          "networks": 683,
           "metrics": {
             "country": {
-              "eligible": 1533,
-              "correct": 1519,
+              "eligible": 1532,
+              "correct": 1518,
               "interval95": {
-                "lower": 0.9862385321100917,
-                "upper": 0.9953917050691244
+                "lower": 0.9854881266490765,
+                "upper": 0.9954007884362681
               }
             },
             "within50km": {
-              "eligible": 1533,
-              "correct": 977,
+              "eligible": 1532,
+              "correct": 983,
               "interval95": {
-                "lower": 0.6047297297297297,
-                "upper": 0.6679438058748404
+                "lower": 0.6102699144173799,
+                "upper": 0.6744186046511628
               }
             },
             "within100km": {
-              "eligible": 1533,
-              "correct": 1120,
+              "eligible": 1532,
+              "correct": 1119,
               "interval95": {
-                "lower": 0.7026143790849673,
-                "upper": 0.7603896103896104
+                "lower": 0.7001321003963011,
+                "upper": 0.7580964970257766
               }
             }
           }
@@ -156,31 +156,31 @@
             "kind": "network",
             "value": "mobile"
           },
-          "samples": 111,
-          "networks": 67,
+          "samples": 106,
+          "networks": 62,
           "metrics": {
             "country": {
-              "eligible": 111,
-              "correct": 109,
+              "eligible": 106,
+              "correct": 104,
               "interval95": {
-                "lower": 0.9464285714285714,
+                "lower": 0.9405940594059405,
                 "upper": 1
               }
             },
             "within50km": {
-              "eligible": 111,
-              "correct": 41,
+              "eligible": 106,
+              "correct": 42,
               "interval95": {
-                "lower": 0.2549019607843137,
-                "upper": 0.4824561403508772
+                "lower": 0.28695652173913044,
+                "upper": 0.5047619047619047
               }
             },
             "within100km": {
-              "eligible": 111,
-              "correct": 56,
+              "eligible": 106,
+              "correct": 57,
               "interval95": {
-                "lower": 0.392,
-                "upper": 0.6095238095238096
+                "lower": 0.43636363636363634,
+                "upper": 0.648936170212766
               }
             }
           }
@@ -190,31 +190,31 @@
             "kind": "network",
             "value": "hosting"
           },
-          "samples": 2438,
+          "samples": 2443,
           "networks": 1177,
           "metrics": {
             "country": {
-              "eligible": 2438,
-              "correct": 2324,
+              "eligible": 2443,
+              "correct": 2327,
               "interval95": {
-                "lower": 0.9415610952186351,
-                "upper": 0.9648829431438127
+                "lower": 0.9402129402129402,
+                "upper": 0.9641652613827993
               }
             },
             "within50km": {
-              "eligible": 2438,
-              "correct": 1778,
+              "eligible": 2443,
+              "correct": 1775,
               "interval95": {
-                "lower": 0.706882255389718,
-                "upper": 0.7520903010033445
+                "lower": 0.7034454470877769,
+                "upper": 0.7489762489762489
               }
             },
             "within100km": {
-              "eligible": 2438,
-              "correct": 1879,
+              "eligible": 2443,
+              "correct": 1880,
               "interval95": {
-                "lower": 0.7488,
-                "upper": 0.7907949790794979
+                "lower": 0.7469979296066253,
+                "upper": 0.7920502092050209
               }
             }
           }
@@ -224,31 +224,278 @@
             "kind": "network",
             "value": "institutional"
           },
-          "samples": 338,
-          "networks": 234,
+          "samples": 333,
+          "networks": 230,
           "metrics": {
             "country": {
-              "eligible": 338,
-              "correct": 334,
+              "eligible": 333,
+              "correct": 329,
               "interval95": {
-                "lower": 0.9758308157099698,
-                "upper": 0.9972067039106145
+                "lower": 0.9750778816199377,
+                "upper": 0.9971014492753624
               }
             },
             "within50km": {
-              "eligible": 338,
-              "correct": 218,
+              "eligible": 333,
+              "correct": 215,
               "interval95": {
-                "lower": 0.5845697329376854,
-                "upper": 0.7020648967551623
+                "lower": 0.5895061728395061,
+                "upper": 0.7058823529411765
               }
             },
             "within100km": {
-              "eligible": 338,
-              "correct": 241,
+              "eligible": 333,
+              "correct": 240,
               "interval95": {
-                "lower": 0.6536144578313253,
-                "upper": 0.7673716012084593
+                "lower": 0.6613924050632911,
+                "upper": 0.7719298245614035
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "geolite2",
+      "version": "2027-01-01",
+      "files": [
+        "c2b16d37fc14fc5a0413aee276078f2a73f458905c17cf38db616e79c612a9c5"
+      ],
+      "segments": [
+        {
+          "scope": {
+            "kind": "all",
+            "value": "all"
+          },
+          "samples": 4414,
+          "networks": 1961,
+          "metrics": {
+            "country": {
+              "eligible": 4414,
+              "correct": 4253,
+              "interval95": {
+                "lower": 0.9556774046150331,
+                "upper": 0.9708061980687177
+              }
+            },
+            "within50km": {
+              "eligible": 4414,
+              "correct": 2729,
+              "interval95": {
+                "lower": 0.5978824059472855,
+                "upper": 0.6365272154745839
+              }
+            },
+            "within100km": {
+              "eligible": 4414,
+              "correct": 3012,
+              "interval95": {
+                "lower": 0.6621741051701282,
+                "upper": 0.7013249494722659
+              }
+            }
+          }
+        },
+        {
+          "scope": {
+            "kind": "family",
+            "value": "4"
+          },
+          "samples": 2752,
+          "networks": 1872,
+          "metrics": {
+            "country": {
+              "eligible": 2752,
+              "correct": 2682,
+              "interval95": {
+                "lower": 0.9674855491329479,
+                "upper": 0.9807692307692307
+              }
+            },
+            "within50km": {
+              "eligible": 2752,
+              "correct": 1819,
+              "interval95": {
+                "lower": 0.6400869880391447,
+                "upper": 0.6811009174311926
+              }
+            },
+            "within100km": {
+              "eligible": 2752,
+              "correct": 2001,
+              "interval95": {
+                "lower": 0.7072271386430679,
+                "upper": 0.7467248908296943
+              }
+            }
+          }
+        },
+        {
+          "scope": {
+            "kind": "family",
+            "value": "6"
+          },
+          "samples": 1662,
+          "networks": 1244,
+          "metrics": {
+            "country": {
+              "eligible": 1662,
+              "correct": 1571,
+              "interval95": {
+                "lower": 0.9314903846153846,
+                "upper": 0.956989247311828
+              }
+            },
+            "within50km": {
+              "eligible": 1662,
+              "correct": 910,
+              "interval95": {
+                "lower": 0.5194410692588093,
+                "upper": 0.5773630343166767
+              }
+            },
+            "within100km": {
+              "eligible": 1662,
+              "correct": 1011,
+              "interval95": {
+                "lower": 0.5784671532846716,
+                "upper": 0.6360929124478857
+              }
+            }
+          }
+        },
+        {
+          "scope": {
+            "kind": "network",
+            "value": "residential"
+          },
+          "samples": 1532,
+          "networks": 683,
+          "metrics": {
+            "country": {
+              "eligible": 1532,
+              "correct": 1518,
+              "interval95": {
+                "lower": 0.9857723577235772,
+                "upper": 0.9953364423717521
+              }
+            },
+            "within50km": {
+              "eligible": 1532,
+              "correct": 1057,
+              "interval95": {
+                "lower": 0.6606799230275818,
+                "upper": 0.7202614379084967
+              }
+            },
+            "within100km": {
+              "eligible": 1532,
+              "correct": 1190,
+              "interval95": {
+                "lower": 0.7511082963901203,
+                "upper": 0.8009259259259259
+              }
+            }
+          }
+        },
+        {
+          "scope": {
+            "kind": "network",
+            "value": "mobile"
+          },
+          "samples": 106,
+          "networks": 62,
+          "metrics": {
+            "country": {
+              "eligible": 106,
+              "correct": 106,
+              "interval95": {
+                "lower": 1,
+                "upper": 1
+              }
+            },
+            "within50km": {
+              "eligible": 106,
+              "correct": 48,
+              "interval95": {
+                "lower": 0.3431372549019608,
+                "upper": 0.5701754385964912
+              }
+            },
+            "within100km": {
+              "eligible": 106,
+              "correct": 66,
+              "interval95": {
+                "lower": 0.5,
+                "upper": 0.7572815533980582
+              }
+            }
+          }
+        },
+        {
+          "scope": {
+            "kind": "network",
+            "value": "hosting"
+          },
+          "samples": 2443,
+          "networks": 1177,
+          "metrics": {
+            "country": {
+              "eligible": 2443,
+              "correct": 2297,
+              "interval95": {
+                "lower": 0.927242662257131,
+                "upper": 0.9534313725490197
+              }
+            },
+            "within50km": {
+              "eligible": 2443,
+              "correct": 1426,
+              "interval95": {
+                "lower": 0.5559144125958821,
+                "upper": 0.6114074681986048
+              }
+            },
+            "within100km": {
+              "eligible": 2443,
+              "correct": 1535,
+              "interval95": {
+                "lower": 0.6019736842105263,
+                "upper": 0.6538785834738617
+              }
+            }
+          }
+        },
+        {
+          "scope": {
+            "kind": "network",
+            "value": "institutional"
+          },
+          "samples": 333,
+          "networks": 230,
+          "metrics": {
+            "country": {
+              "eligible": 333,
+              "correct": 332,
+              "interval95": {
+                "lower": 0.9887005649717514,
+                "upper": 1
+              }
+            },
+            "within50km": {
+              "eligible": 333,
+              "correct": 198,
+              "interval95": {
+                "lower": 0.525679758308157,
+                "upper": 0.6565349544072948
+              }
+            },
+            "within100km": {
+              "eligible": 333,
+              "correct": 221,
+              "interval95": {
+                "lower": 0.5969696969696969,
+                "upper": 0.7196531791907514
               }
             }
           }
@@ -268,31 +515,31 @@
             "kind": "all",
             "value": "all"
           },
-          "samples": 4420,
-          "networks": 1964,
+          "samples": 4414,
+          "networks": 1961,
           "metrics": {
             "country": {
-              "eligible": 4420,
-              "correct": 3654,
+              "eligible": 4414,
+              "correct": 3642,
               "interval95": {
-                "lower": 0.8099568083655376,
-                "upper": 0.8426916221033868
+                "lower": 0.8078413494415319,
+                "upper": 0.8412442396313364
               }
             },
             "within50km": {
-              "eligible": 4420,
-              "correct": 2349,
+              "eligible": 4414,
+              "correct": 2335,
               "interval95": {
-                "lower": 0.5109270761444674,
-                "upper": 0.5536607548885857
+                "lower": 0.5060975609756098,
+                "upper": 0.5509416836850465
               }
             },
             "within100km": {
-              "eligible": 4420,
-              "correct": 2604,
+              "eligible": 4414,
+              "correct": 2594,
               "interval95": {
-                "lower": 0.5670244348024663,
-                "upper": 0.6119642447856979
+                "lower": 0.5659142212189616,
+                "upper": 0.6105504587155963
               }
             }
           }
@@ -302,31 +549,31 @@
             "kind": "family",
             "value": "4"
           },
-          "samples": 2777,
-          "networks": 1875,
+          "samples": 2752,
+          "networks": 1872,
           "metrics": {
             "country": {
-              "eligible": 2777,
-              "correct": 2343,
+              "eligible": 2752,
+              "correct": 2320,
               "interval95": {
-                "lower": 0.8270057306590258,
-                "upper": 0.8604987350921576
+                "lower": 0.8265813788201848,
+                "upper": 0.8601921024546425
               }
             },
             "within50km": {
-              "eligible": 2777,
-              "correct": 1476,
+              "eligible": 2752,
+              "correct": 1462,
               "interval95": {
-                "lower": 0.5096428571428572,
-                "upper": 0.5548823948681397
+                "lower": 0.5107703541438481,
+                "upper": 0.554588320638375
               }
             },
             "within100km": {
-              "eligible": 2777,
-              "correct": 1639,
+              "eligible": 2752,
+              "correct": 1625,
               "interval95": {
-                "lower": 0.5648610121168923,
-                "upper": 0.6140544518027962
+                "lower": 0.5674401740391588,
+                "upper": 0.6136695906432749
               }
             }
           }
@@ -336,31 +583,31 @@
             "kind": "family",
             "value": "6"
           },
-          "samples": 1643,
-          "networks": 1246,
+          "samples": 1662,
+          "networks": 1244,
           "metrics": {
             "country": {
-              "eligible": 1643,
-              "correct": 1311,
+              "eligible": 1662,
+              "correct": 1322,
               "interval95": {
-                "lower": 0.7731453096259964,
-                "upper": 0.8201834862385321
+                "lower": 0.769748928352725,
+                "upper": 0.8188836104513064
               }
             },
             "within50km": {
-              "eligible": 1643,
+              "eligible": 1662,
               "correct": 873,
               "interval95": {
-                "lower": 0.5051173991571343,
-                "upper": 0.5586658725431805
+                "lower": 0.497907949790795,
+                "upper": 0.5532687651331719
               }
             },
             "within100km": {
-              "eligible": 1643,
-              "correct": 965,
+              "eligible": 1662,
+              "correct": 969,
               "interval95": {
-                "lower": 0.556441717791411,
-                "upper": 0.6157151626764886
+                "lower": 0.5543093270365997,
+                "upper": 0.6102850061957868
               }
             }
           }
@@ -370,31 +617,31 @@
             "kind": "network",
             "value": "residential"
           },
-          "samples": 1533,
-          "networks": 684,
+          "samples": 1532,
+          "networks": 683,
           "metrics": {
             "country": {
-              "eligible": 1533,
-              "correct": 1342,
+              "eligible": 1532,
+              "correct": 1331,
               "interval95": {
-                "lower": 0.8493490390576566,
-                "upper": 0.9004584151931893
+                "lower": 0.8395618556701031,
+                "upper": 0.8940650925335035
               }
             },
             "within50km": {
-              "eligible": 1533,
-              "correct": 712,
+              "eligible": 1532,
+              "correct": 702,
               "interval95": {
-                "lower": 0.4278416347381865,
-                "upper": 0.5013513513513513
+                "lower": 0.4217335058214748,
+                "upper": 0.49551282051282053
               }
             },
             "within100km": {
-              "eligible": 1533,
-              "correct": 821,
+              "eligible": 1532,
+              "correct": 813,
               "interval95": {
-                "lower": 0.5003198976327575,
-                "upper": 0.5708474576271186
+                "lower": 0.49557522123893805,
+                "upper": 0.568602425015954
               }
             }
           }
@@ -404,31 +651,31 @@
             "kind": "network",
             "value": "mobile"
           },
-          "samples": 111,
-          "networks": 67,
+          "samples": 106,
+          "networks": 62,
           "metrics": {
             "country": {
-              "eligible": 111,
-              "correct": 99,
+              "eligible": 106,
+              "correct": 97,
               "interval95": {
-                "lower": 0.7899159663865546,
-                "upper": 0.9739130434782609
+                "lower": 0.8235294117647058,
+                "upper": 0.9807692307692307
               }
             },
             "within50km": {
-              "eligible": 111,
-              "correct": 33,
+              "eligible": 106,
+              "correct": 32,
               "interval95": {
-                "lower": 0.1889763779527559,
-                "upper": 0.42016806722689076
+                "lower": 0.1941747572815534,
+                "upper": 0.43137254901960786
               }
             },
             "within100km": {
-              "eligible": 111,
-              "correct": 45,
+              "eligible": 106,
+              "correct": 44,
               "interval95": {
-                "lower": 0.2892561983471074,
-                "upper": 0.5384615384615384
+                "lower": 0.3063063063063063,
+                "upper": 0.5454545454545454
               }
             }
           }
@@ -438,31 +685,31 @@
             "kind": "network",
             "value": "hosting"
           },
-          "samples": 2438,
+          "samples": 2443,
           "networks": 1177,
           "metrics": {
             "country": {
-              "eligible": 2438,
-              "correct": 1917,
+              "eligible": 2443,
+              "correct": 1920,
               "interval95": {
-                "lower": 0.7613168724279835,
-                "upper": 0.8104089219330854
+                "lower": 0.7602876548142229,
+                "upper": 0.809094633346989
               }
             },
             "within50km": {
-              "eligible": 2438,
-              "correct": 1410,
+              "eligible": 2443,
+              "correct": 1406,
               "interval95": {
-                "lower": 0.5504475183075671,
-                "upper": 0.6083507306889353
+                "lower": 0.5469947559499798,
+                "upper": 0.6021913190054783
               }
             },
             "within100km": {
-              "eligible": 2438,
-              "correct": 1525,
+              "eligible": 2443,
+              "correct": 1522,
               "interval95": {
-                "lower": 0.5977814297452753,
-                "upper": 0.6510500807754442
+                "lower": 0.5956663941128373,
+                "upper": 0.649712879409352
               }
             }
           }
@@ -472,31 +719,31 @@
             "kind": "network",
             "value": "institutional"
           },
-          "samples": 338,
-          "networks": 234,
+          "samples": 333,
+          "networks": 230,
           "metrics": {
             "country": {
-              "eligible": 338,
-              "correct": 296,
+              "eligible": 333,
+              "correct": 294,
               "interval95": {
-                "lower": 0.8277777777777777,
-                "upper": 0.9221902017291066
+                "lower": 0.8288288288288288,
+                "upper": 0.9281609195402298
               }
             },
             "within50km": {
-              "eligible": 338,
-              "correct": 194,
+              "eligible": 333,
+              "correct": 195,
               "interval95": {
-                "lower": 0.5028571428571429,
-                "upper": 0.6377245508982036
+                "lower": 0.5222551928783383,
+                "upper": 0.6506024096385542
               }
             },
             "within100km": {
-              "eligible": 338,
-              "correct": 213,
+              "eligible": 333,
+              "correct": 215,
               "interval95": {
-                "lower": 0.5632183908045977,
-                "upper": 0.6972222222222222
+                "lower": 0.5740181268882175,
+                "upper": 0.7057142857142857
               }
             }
           }
